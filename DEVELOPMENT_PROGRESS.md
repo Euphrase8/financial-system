@@ -70,6 +70,7 @@
 
 | Check | Command | Result | Date |
 | --- | --- | --- | --- |
+| Round avatar, larger action icons, colored amount for today: 178 web tests, 6 browser tests, types, lint, build; seen at 390x844 light and dark and 360x640 | see `AGENTS.md` | passed | 2026-12-28 |
 | Sliding pages, action icons, export sheet, one page template: 178 web tests, types, lint, build | see `AGENTS.md` | passed | 2026-12-28 |
 | Same: browser tests | `npm run test:e2e` | 6 passed | 2026-12-28 |
 | Same: every phone page, a page while it slides, an export | browser, 390x844 light and dark, 1366x768 | passed | 2026-12-28 |

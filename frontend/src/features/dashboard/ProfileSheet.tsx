@@ -1,6 +1,6 @@
 import { FileText, LogOut, Moon, ScrollText, ShieldCheck, SlidersHorizontal, UserRound, Wallet } from 'lucide-react';
+import { useId } from 'react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import { initials } from '@/components/ui/Avatar';
 import { Row, RowList } from '@/components/ui/RowList';
 import { Switch } from '@/components/ui/Switch';
 import { toast } from '@/components/ui/toast';
@@ -19,7 +19,7 @@ export function ProfileSheet({ open, onOpenChange }: { open: boolean; onOpenChan
     <>
       <BottomSheet open={open} onOpenChange={onOpenChange} title="Profile" hideTitle>
         <div className="mb-3 flex items-center gap-3 px-1">
-          <Portrait name={me.name} large />
+          <Portrait large />
           <div className="min-w-0">
             <p className="truncate text-lg font-semibold tracking-tight">{me.name}</p>
             <p className="truncate text-[13px] text-muted">{me.email}</p>
@@ -56,11 +56,20 @@ export function ProfileSheet({ open, onOpenChange }: { open: boolean; onOpenChan
   );
 }
 
-/** Initials in the color of the app. */
-export function Portrait({ name, large = false }: { name: string; large?: boolean }) {
+/** A drawn person in a round frame. The name always stands beside it or on its button. */
+export function Portrait({ large = false }: { large?: boolean }) {
+  const clip = useId();
   return (
-    <span aria-hidden className={cn('grid shrink-0 place-items-center bg-money font-semibold text-white', large ? 'size-14 rounded-xl text-xl' : 'size-10 rounded-lg text-sm')}>
-      {initials(name)}
-    </span>
+    <svg aria-hidden viewBox="0 0 40 40" className={cn('shrink-0 rounded-full', large ? 'size-16' : 'size-10')}>
+      <clipPath id={clip}>
+        <circle cx="20" cy="20" r="20" />
+      </clipPath>
+      <g clipPath={`url(#${clip})`}>
+        <rect width="40" height="40" fill="var(--money)" />
+        <circle cx="31" cy="8" r="15" fill="#fff" opacity="0.1" />
+        <path d="M5.5 42c0-9.2 6.2-14.6 14.5-14.6S34.5 32.8 34.5 42z" fill="#a9e8c1" />
+        <circle cx="20" cy="16.2" r="7.4" fill="#fff" />
+      </g>
+    </svg>
   );
 }

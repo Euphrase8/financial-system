@@ -46,7 +46,7 @@ export function LeadCard({ home }: { home: Home }) {
 }
 
 function Today({ home: { daily_limit, spent_today, left_today, today } }: { home: Home }) {
-  const line = 'mt-3 -mx-4 -mb-4 block border-t border-white/20 px-4 pt-2.5 pb-3.5 text-[13px] outline-white focus-visible:-outline-offset-2 active:bg-white/10';
+  const line = 'mt-3 -mx-4 -mb-4 block border-t border-white/20 px-4 pt-2.5 pb-3 text-[13px] outline-white focus-visible:-outline-offset-2 active:bg-white/10';
   if (left_today === null) {
     return (
       <Link to="/settings?view=money" className={line}>
@@ -57,14 +57,18 @@ function Today({ home: { daily_limit, spent_today, left_today, today } }: { home
   const over = left_today < 0;
   return (
     <Link to={`/activity?type=expense&from=${today}&to=${today}`} className={line}>
-      <span className="flex items-baseline justify-between gap-3 tabular-nums">
-        <span>
-          {over ? 'Over today' : 'Left today'} <strong className="ml-1 text-[15px] font-semibold">{moneyText(Math.abs(left_today))}</strong>
+      <span className="flex items-end justify-between gap-3 tabular-nums">
+        <span className="min-w-0">
+          <span className="block text-white/85">{over ? 'Over today' : 'Left today'}</span>{' '}
+          {/* Amber warns, mint is fine. Both read well on the green. */}
+          <strong className={cn('block truncate text-xl leading-7 font-semibold tracking-tight', over ? 'text-[#ffd27a]' : 'text-[#a8f5c8]')}>{moneyText(Math.abs(left_today))}</strong>
         </span>
-        <span className="text-white/85">of {moneyText(daily_limit)}</span>
-      </span>
-      <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/25">
-        <span className={cn('block h-full origin-left animate-extend rounded-full', over ? 'bg-[#ffc46b]' : 'bg-white')} style={{ width: `${Math.min(1, spent_today / daily_limit) * 100}%` }} />
+        <span className="shrink-0 text-right">
+          <span className="block text-white/85">Spent</span>{' '}
+          <span className="block leading-7">
+            <span className="text-[15px] font-semibold">{moneyText(spent_today)}</span> <span className="text-white/85">of {moneyText(daily_limit)}</span>
+          </span>
+        </span>
       </span>
     </Link>
   );

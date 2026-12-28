@@ -14,7 +14,7 @@ import { Portrait, ProfileSheet } from './ProfileSheet';
 import { SpendingCards } from './SpendingCards';
 import { greeting } from './spending';
 
-const round = 'relative grid size-11 shrink-0 place-items-center rounded-lg text-ink transition-[background-color,scale] duration-150 ease-out active:scale-90 active:bg-sunken motion-reduce:active:scale-100 sm:size-11';
+const round = 'relative grid size-11 shrink-0 place-items-center rounded-full text-ink [&>svg]:size-5.5 transition-[background-color,scale] duration-150 ease-out active:scale-90 active:bg-sunken motion-reduce:active:scale-100 sm:size-11';
 
 /** The top line of Home: who it is for, and what waits for them. */
 export function PhoneTop({ home }: { home?: Home }) {
@@ -26,7 +26,7 @@ export function PhoneTop({ home }: { home?: Home }) {
   const warnings = home?.warnings ?? [];
   const count = warnings.length + messages;
   return (
-    <header className="sticky top-[env(safe-area-inset-top)] z-20 flex h-14 items-center gap-0.5 bg-canvas px-3">
+    <header className="sticky top-[env(safe-area-inset-top)] z-20 flex h-14 items-center bg-canvas px-3">
       <h1 className="sr-only">Home</h1>
       <img src="/icon.svg" alt="" className="size-10 shrink-0 rounded-lg" />
       <p className="min-w-0 flex-1 pl-2 leading-[18px]">
@@ -35,14 +35,14 @@ export function PhoneTop({ home }: { home?: Home }) {
       </p>
       <ThemeMenu className={round} />
       <Link to="/receipt" aria-label="Scan a receipt" className={cn(round, 'max-[339px]:hidden')}>
-        <ScanLine aria-hidden size={20} strokeWidth={1.75} />
+        <ScanLine aria-hidden size={22} strokeWidth={1.6} />
       </Link>
       <button type="button" aria-label="Notices" onClick={() => setNews(true)} className={round}>
-        <Bell aria-hidden size={20} strokeWidth={1.75} />
-        {count > 0 && <Badge count={count} className="absolute top-0 right-0" />}
+        <Bell aria-hidden size={22} strokeWidth={1.6} />
+        {count > 0 && <Badge count={count} className="absolute top-0.5 right-0" />}
       </button>
-      <button type="button" aria-label="Profile" onClick={() => setProfile(true)} className="ml-1 grid size-11 shrink-0 place-items-center rounded-lg transition-[scale] duration-150 ease-out active:scale-90 motion-reduce:active:scale-100">
-        <Portrait name={me.name} />
+      <button type="button" aria-label="Profile" onClick={() => setProfile(true)} className="ml-1.5 grid size-11 shrink-0 place-items-center rounded-full transition-[scale] duration-150 ease-out active:scale-90 motion-reduce:active:scale-100">
+        <Portrait />
       </button>
       <BottomSheet open={news} onOpenChange={setNews} title="Notices">
         {count === 0 ? (

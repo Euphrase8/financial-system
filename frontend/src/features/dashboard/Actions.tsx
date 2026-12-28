@@ -44,7 +44,7 @@ export function Actions({ waiting }: { /** Messages that need an answer. */ wait
     else if (action.to) void navigate(action.to, beside);
   };
   return (
-    <section aria-label="Actions" className="px-2 py-2">
+    <section aria-label="Actions" className="px-2 py-1.5">
       <ul className="grid grid-cols-4">
         {first.map((action) => (
           <Tile key={action.label} {...action} badge={action.to === '/capture' ? waiting : 0} onClick={() => run(action)} />
@@ -65,9 +65,9 @@ export function Actions({ waiting }: { /** Messages that need an answer. */ wait
 function Tile({ label, icon: Icon, badge = 0, onClick }: Pick<Action, 'label' | 'icon'> & { badge?: number; onClick: () => void }) {
   return (
     <li>
-      <button type="button" onClick={onClick} className="group flex w-full flex-col items-center gap-2 rounded-lg py-2.5 text-xs font-medium transition-colors duration-150 active:bg-sunken">
+      <button type="button" onClick={onClick} className="group flex w-full flex-col items-center gap-2.5 rounded-lg py-3 text-[13px] font-medium transition-colors duration-150 active:bg-sunken">
         <span className="relative transition-[scale] duration-150 ease-out group-active:scale-90 motion-reduce:group-active:scale-100">
-          <Icon size={28} />
+          <Icon size={30} />
           {badge > 0 && <Badge count={badge} className="absolute -top-2 -right-3" />}
         </span>
         <span className="max-w-full truncate px-0.5">{label}</span>
