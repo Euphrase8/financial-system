@@ -60,6 +60,9 @@ func (s *Service) finish(ctx context.Context, tx *gorm.DB) error {
 
 func (s *Service) UseSetAside(setAside SetAsideFunc) { s.setAside = setAside }
 
+// UseClock replaces the time in tests.
+func (s *Service) UseClock(now func() time.Time) { s.now = now }
+
 func (s *Service) read(ctx context.Context, userID string, fn func(tx *gorm.DB) error) error {
 	return database.InUserTx(ctx, s.db, userID, false, fn)
 }

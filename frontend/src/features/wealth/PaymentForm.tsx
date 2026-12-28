@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { fromMinor, moneyText } from '@/lib/money';
 import { wealthApi, type Debt, type Investment, type PaymentBody } from './api';
-import { NoteField } from './fields';
+import { NoteField } from '@/features/ledger/fields';
 import { FormPanel, type PanelProps } from './FormPanel';
 import { PaymentFields } from './PaymentFields';
 import { usePayment } from './use-payment';

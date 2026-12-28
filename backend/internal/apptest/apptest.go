@@ -14,6 +14,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -42,6 +43,12 @@ type Server struct {
 // Tests run side by side, because every one has its own people.
 func Start(t testing.TB) *Server {
 	t.Helper()
+	return StartAt(t, time.Now)
+}
+
+// StartAt chooses what time it is for the rules about days.
+func StartAt(t testing.TB, now func() time.Time) *Server {
+	t.Helper()
 	url := os.Getenv("TEST_DATABASE_URL")
 	if url == "" {
 		t.Fatal("TEST_DATABASE_URL is required")
@@ -59,7 +66,7 @@ func Start(t testing.TB) *Server {
 	}
 	pool.SetMaxOpenConns(4)
 	t.Cleanup(func() { _ = pool.Close() })
-	handler, err := app.New(config.Config{Env: "test", AllowedOrigin: Origin}, db)
+	handler, err := app.NewAt(config.Config{Env: "test", AllowedOrigin: Origin}, db, now)
 	if err != nil {
 		t.Fatal(err)
 	}

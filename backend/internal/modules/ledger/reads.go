@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"gorm.io/gorm"
+
+	"financial-system/backend/internal/platform/once"
 )
 
 // What other modules may ask, inside their own transaction.
@@ -35,7 +37,7 @@ func (s *Service) Amounts(ctx context.Context, tx *gorm.DB, ids []string) (map[s
 // day to the last. Entries in except are left out.
 func (s *Service) DailySpending(ctx context.Context, tx *gorm.DB, first, last time.Time, location *time.Location, except []string) (map[string]int64, error) {
 	query := `SELECT to_char(t.occurred_at AT TIME ZONE ?, 'YYYY-MM-DD') AS "on", sum(l.amount)::bigint AS change
-		FROM transactions t JOIN transaction_lines l ON l.transaction_id = t.id JOIN categories c ON c.id = l.category_id
+		FROM transactions t JOIN transaction_lines l ON l.user_id = t.user_id AND l.transaction_id = t.id JOIN categories c ON c.id = l.category_id
 		WHERE t.type = 'expense' AND t.voided_at IS NULL AND c.is_daily AND t.occurred_at >= ? AND t.occurred_at < ?`
 	args := []any{location.String(), startOf(first, location), startOf(last.AddDate(0, 0, 1), location)}
 	if len(except) > 0 {
@@ -81,11 +83,12 @@ func (s *Service) DebtSums(ctx context.Context, tx *gorm.DB) (map[string]Sum, er
 }
 
 func targetSums(tx *gorm.DB, column string) (map[string]Sum, error) {
-	var rows []Sum
-	err := tx.Raw(`SELECT l.` + column + ` AS id, coalesce(sum(l.amount) FILTER (WHERE l.amount > 0), 0)::bigint AS "in",
+	rows, err := once.Load(tx, "sum "+column, func() (rows []Sum, err error) {
+		return rows, tx.Raw(`SELECT l.` + column + ` AS id, coalesce(sum(l.amount) FILTER (WHERE l.amount > 0), 0)::bigint AS "in",
 			coalesce(-sum(l.amount) FILTER (WHERE l.amount < 0), 0)::bigint AS "out"
-		FROM transaction_lines l JOIN transactions t ON t.id = l.transaction_id
+		FROM transaction_lines l JOIN transactions t ON t.user_id = l.user_id AND t.id = l.transaction_id
 		WHERE l.` + column + ` IS NOT NULL AND t.voided_at IS NULL AND t.type <> 'reversal' GROUP BY 1`).Scan(&rows).Error
+	})
 	if err != nil {
 		return nil, fmt.Errorf("sum %s: %w", column, err)
 	}

@@ -4,8 +4,8 @@ import { MoneyInput } from '@/components/ui/MoneyInput';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { useMe } from '@/features/identity/queries';
-import { accountIcon } from '@/features/ledger/kinds';
-import { useAccounts } from '@/features/ledger/queries';
+import { accountIcon } from './kinds';
+import { useAccounts } from './queries';
 import { today, type Day } from '@/lib/dates';
 import { moneyText } from '@/lib/money';
 
@@ -54,11 +54,11 @@ export function NoteField({ error, value, onChange, max = 500 }: Omit<FieldProps
   );
 }
 
-export function DayField({ label, hint, error, value, onChange, past = false }: FieldProps<Day | undefined> & { past?: boolean }) {
+export function DayField({ label, hint, error, value, onChange, past = false, min }: FieldProps<Day | undefined> & { past?: boolean; min?: Day }) {
   const { time_zone } = useMe();
   return (
     <FormField label={label} hint={hint} error={error}>
-      {(control) => <DatePicker {...control} timeZone={time_zone} max={past ? today(time_zone) : undefined} value={value} onChange={onChange} />}
+      {(control) => <DatePicker {...control} timeZone={time_zone} min={min} max={past ? today(time_zone) : undefined} value={value} onChange={onChange} />}
     </FormField>
   );
 }

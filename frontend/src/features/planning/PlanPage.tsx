@@ -1,5 +1,5 @@
 import { Banknote, CalendarPlus, ChevronLeft, ChevronRight, HandCoins, Plus, ReceiptText } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/States';
@@ -21,7 +21,14 @@ import { useMonth } from './queries';
 
 type Form = { kind: PlanKind; clientId: string; item?: PlanItem };
 
-export function PlanPage() {
+interface PlanPageProps {
+  /** Below daily use, from the module that predicts. */
+  aside?: ReactNode;
+  /** Beside the New button. */
+  tools?: ReactNode;
+}
+
+export function PlanPage({ aside, tools }: PlanPageProps) {
   const me = useMe();
   const [params, setParams] = useSearchParams();
   const now = today(me.time_zone).slice(0, 7);
@@ -42,11 +49,14 @@ export function PlanPage() {
       <PageHeader
         title="Plan"
         actions={
-          <Menu trigger={<Button icon={Plus} iconMotion="turn">New</Button>}>
-            <MenuItem icon={ReceiptText} onSelect={() => open({ kind: 'bill' })}>Purchase or bill</MenuItem>
-            <MenuItem icon={Banknote} onSelect={() => open({ kind: 'salary' })}>Salary</MenuItem>
-            <MenuItem icon={HandCoins} onSelect={() => open({ kind: 'income' })}>Other income</MenuItem>
-          </Menu>
+          <>
+            {tools}
+            <Menu trigger={<Button icon={Plus} iconMotion="turn">New</Button>}>
+              <MenuItem icon={ReceiptText} onSelect={() => open({ kind: 'bill' })}>Purchase or bill</MenuItem>
+              <MenuItem icon={Banknote} onSelect={() => open({ kind: 'salary' })}>Salary</MenuItem>
+              <MenuItem icon={HandCoins} onSelect={() => open({ kind: 'income' })}>Other income</MenuItem>
+            </Menu>
+          </>
         }
       />
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:divide-x lg:divide-line">
@@ -73,7 +83,10 @@ export function PlanPage() {
           {data && data.length > 0 && <MonthPlan items={data} currency={me.currency} onEdit={edit} />}
           <ArchivedItems />
         </div>
-        <DailyUse />
+        <div>
+          <DailyUse />
+          {aside}
+        </div>
       </div>
       {form && <PlanForm key={form.clientId} {...form} open={formOpen} onOpenChange={setFormOpen} />}
     </>

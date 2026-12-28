@@ -3,11 +3,13 @@ package ledger
 import (
 	"context"
 	"fmt"
+	"slices"
 	"time"
 
 	"gorm.io/gorm"
 
 	"financial-system/backend/internal/platform/database"
+	"financial-system/backend/internal/platform/once"
 	"financial-system/backend/internal/platform/request"
 	"financial-system/backend/internal/platform/response"
 )
@@ -15,6 +17,14 @@ import (
 // Accounts lists every account in the person's own order. With a moment, balances
 // are those of that moment.
 func (s *Service) Accounts(ctx context.Context, tx *gorm.DB, at *time.Time) ([]AccountResponse, error) {
+	if at != nil {
+		return s.accountsAt(ctx, tx, at)
+	}
+	accounts, err := once.Load(tx.WithContext(ctx), "accounts", func() ([]AccountResponse, error) { return s.accountsAt(ctx, tx, nil) })
+	return slices.Clone(accounts), err
+}
+
+func (s *Service) accountsAt(ctx context.Context, tx *gorm.DB, at *time.Time) ([]AccountResponse, error) {
 	setAside, err := s.setAside(ctx, tx)
 	if err != nil {
 		return nil, err
@@ -27,23 +37,29 @@ func (s *Service) Accounts(ctx context.Context, tx *gorm.DB, at *time.Time) ([]A
 		CheckBalance int64
 		CheckedAt    time.Time
 	}
+	// Without a moment, every line counts and the transactions are not needed.
+	balances, args := "SELECT account_id, sum(amount) AS balance FROM transaction_lines WHERE account_id IS NOT NULL GROUP BY account_id", []any{}
+	if at != nil {
+		balances = `SELECT l.account_id, sum(l.amount) AS balance FROM transaction_lines l JOIN transactions t ON t.user_id = l.user_id AND t.id = l.transaction_id
+			WHERE l.account_id IS NOT NULL AND t.occurred_at <= ? GROUP BY l.account_id`
+		args = append(args, *at)
+	}
 	err = tx.WithContext(ctx).Raw(`
 		SELECT a.id, a.name, a.kind, a.provider, a.position, a.archived_at, a.created_at, coalesce(b.balance, 0)::bigint AS balance,
 		       c.id AS check_id, coalesce(c.actual, 0) AS check_actual, coalesce(k.balance, 0)::bigint AS check_balance,
 		       coalesce(c.checked_at, now()) AS checked_at
 		FROM accounts a
 		LEFT JOIN (
-			SELECT l.account_id, sum(l.amount) AS balance FROM transaction_lines l JOIN transactions t ON t.id = l.transaction_id
-			WHERE l.account_id IS NOT NULL AND (?::timestamptz IS NULL OR t.occurred_at <= ?::timestamptz) GROUP BY l.account_id
+			`+balances+`
 		) b ON b.account_id = a.id
 		LEFT JOIN LATERAL (
 			SELECT id, actual, checked_at FROM account_checks WHERE account_id = a.id ORDER BY checked_at DESC, created_at DESC LIMIT 1
 		) c ON true
 		LEFT JOIN LATERAL (
-			SELECT sum(l.amount) AS balance FROM transaction_lines l JOIN transactions t ON t.id = l.transaction_id
+			SELECT sum(l.amount) AS balance FROM transaction_lines l JOIN transactions t ON t.user_id = l.user_id AND t.id = l.transaction_id
 			WHERE l.account_id = a.id AND t.occurred_at <= c.checked_at
 		) k ON c.id IS NOT NULL
-		ORDER BY a.position, a.created_at, a.id`, at, at).Scan(&rows).Error
+		ORDER BY a.position, a.created_at, a.id`, args...).Scan(&rows).Error
 	if err != nil {
 		return nil, fmt.Errorf("list accounts: %w", err)
 	}

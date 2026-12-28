@@ -30,6 +30,9 @@ func NewService(db *gorm.DB, money *ledger.Service) *Service {
 	return s
 }
 
+// UseClock replaces the time in tests.
+func (s *Service) UseClock(now func() time.Time) { s.now = now }
+
 func (s *Service) read(ctx context.Context, userID string, fn func(tx *gorm.DB) error) error {
 	return database.InUserTx(ctx, s.db, userID, false, fn)
 }

@@ -34,6 +34,9 @@ func NewService(db *gorm.DB, money *ledger.Service, plans *planning.Service) *Se
 	return s
 }
 
+// UseClock replaces the time in tests.
+func (s *Service) UseClock(now func() time.Time) { s.now = now }
+
 func (s *Service) read(ctx context.Context, userID string, fn func(tx *gorm.DB) error) error {
 	return database.InUserTx(ctx, s.db, userID, false, fn)
 }
@@ -65,6 +68,25 @@ func (s *Service) SetAside(ctx context.Context, tx *gorm.DB) (map[string]int64, 
 		accounts[row.AccountID] += row.Amount
 	}
 	return accounts, nil
+}
+
+// Overview lists goals and investments inside the transaction of another module.
+func (s *Service) Overview(ctx context.Context, tx *gorm.DB) (goals []GoalResponse, investments []InvestmentResponse, err error) {
+	tx = tx.WithContext(ctx)
+	if goals, err = s.goalViews(ctx, tx, ""); err != nil {
+		return nil, nil, err
+	}
+	investments, err = s.investmentViews(ctx, tx, "")
+	return goals, investments, err
+}
+
+// SetAsideAt is all money that was reserved at a moment.
+func (s *Service) SetAsideAt(ctx context.Context, tx *gorm.DB, at time.Time) (total int64, err error) {
+	err = tx.WithContext(ctx).Raw("SELECT coalesce(sum(amount), 0)::bigint FROM allocations WHERE occurred_at <= ?", at).Scan(&total).Error
+	if err != nil {
+		return 0, fmt.Errorf("sum set aside: %w", err)
+	}
+	return total, nil
 }
 
 func (s *Service) accounts(ctx context.Context, tx *gorm.DB) (map[string]ledger.AccountResponse, error) {

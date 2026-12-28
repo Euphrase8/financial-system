@@ -16,6 +16,7 @@ import (
 	"financial-system/backend/internal/platform/audit"
 	"financial-system/backend/internal/platform/database"
 	"financial-system/backend/internal/platform/middleware"
+	"financial-system/backend/internal/platform/once"
 	"financial-system/backend/internal/platform/ratelimit"
 	"financial-system/backend/internal/platform/response"
 )
@@ -326,7 +327,7 @@ func (s *Service) Export(ctx context.Context, userID string) (map[string]any, er
 
 // LoadSettings gives other modules the money settings, inside their own user transaction.
 func LoadSettings(ctx context.Context, tx *gorm.DB) (Settings, error) {
-	user, err := findUser(ctx, tx)
+	user, err := once.Load(tx.WithContext(ctx), "settings", func() (User, error) { return findUser(ctx, tx) })
 	if err != nil {
 		return Settings{}, err
 	}

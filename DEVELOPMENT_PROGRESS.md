@@ -1,13 +1,13 @@
 # Development progress
 
-**Phase:** Modules 01 to 04 are built and tested. The owner said to build all modules before the real week, so the owner boxes in the gates are still open.
-**Next task:** Module 05, forecast.
+**Phase:** Modules 01 to 05 are built and tested. The owner said to build all modules before the real week, so the owner boxes in the gates are still open.
+**Next task:** Module 06, dashboard.
 
 ## Completed
 - Project structure, design tokens and interface components from the `euphrase` templates
 - Install screen, app manifest, icons and offline opening
 - Database schema for modules 01 to 09, up and down
-- Prediction engine (`backend/internal/modules/forecast/engine.go`), without its API
+- Module 05: Can I buy this?, kept questions, last month against its prediction, `GET /forecast`
 - Module 01: sign-up, sign-in, sessions, profile, money settings, password, export, delete account, theme, frame
 - Module 03: salary, other income, monthly purchases, month status, pay and skip, daily use, planned events for the forecast
 - Module 04: akiba goals, investments, debts, income split by rule, net worth, free money by account
@@ -15,7 +15,7 @@
 
 ## Pending
 - Owner: real balances and one real week (gate 02); real salary, monthly purchases and daily limit (gate 03)
-- Modules 05 to 11
+- Modules 06 to 11
 
 ## Decisions
 - `internal/app` connects modules to HTTP, and `internal/apptest` drives the whole API in tests.
@@ -31,6 +31,8 @@
 - Rules about days live in `internal/platform/calendar`, used by planning and forecast.
 - Income whose set-aside money was already used, and a debt with repayments, cannot be cancelled (409). Correct them instead.
 - An investment without a valuation is worth what was paid in less the money back.
+- Every day-based service takes a clock, so tests run on the exact dates of the worked example.
+- Predictions round the daily average up to a whole shilling.
 - Daily use leaves out fees, because their category is not a daily one.
 
 ## Known issues
@@ -44,6 +46,7 @@
 | --- | --- | --- | --- |
 | Module 03: pay, real amount against plan, daily use, forms | browser, 390x844 and 1366x820, light and dark | passed | 2026-12-28 |
 | Module 04: wealth, investment, account split, income rule | browser, 390x844 light and 1366x820 dark | passed | 2026-12-28 |
+| Module 05: question, answer, line, kept question, Plan page | browser, 390x844 light and 1366x820 dark | passed | 2026-12-28 |
 | Schema up, down, up on PostgreSQL 19 | `migrate` | passed | 2026-12-28 |
 | Money rules in SQL | `ledger_rules.sql` | passed | 2026-12-28 |
 | API format, vet, tests with race detector | see `AGENTS.md` | passed | 2026-12-28 |

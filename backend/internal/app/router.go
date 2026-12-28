@@ -10,6 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
+	"financial-system/backend/internal/modules/forecast"
 	"financial-system/backend/internal/modules/identity"
 	"financial-system/backend/internal/modules/ledger"
 	"financial-system/backend/internal/modules/planning"
@@ -18,7 +19,10 @@ import (
 	"financial-system/backend/internal/platform/middleware"
 )
 
-func New(cfg config.Config, db *gorm.DB) (http.Handler, error) {
+func New(cfg config.Config, db *gorm.DB) (http.Handler, error) { return NewAt(cfg, db, time.Now) }
+
+// NewAt lets a test choose what time it is.
+func NewAt(cfg config.Config, db *gorm.DB, now func() time.Time) (http.Handler, error) {
 	if cfg.Production() {
 		gin.SetMode(gin.ReleaseMode)
 	}
@@ -43,6 +47,11 @@ func New(cfg config.Config, db *gorm.DB) (http.Handler, error) {
 	people.OnExport("planning", plans.Export)
 	belongings := wealth.NewService(db, money, plans)
 	people.OnExport("wealth", belongings.Export)
+	future := forecast.NewService(db, money, plans, belongings)
+	people.OnExport("forecast", future.Export)
+	for _, service := range []interface{ UseClock(func() time.Time) }{money, plans, belongings, future} {
+		service.UseClock(now)
+	}
 
 	public := router.Group("/api/v1", middleware.CSRF(cfg.AllowedOrigin))
 	private := public.Group("", middleware.RequireAuth(people))
@@ -50,6 +59,7 @@ func New(cfg config.Config, db *gorm.DB) (http.Handler, error) {
 	ledger.NewHandler(money).Register(private)
 	planning.NewHandler(plans).Register(private)
 	wealth.NewHandler(belongings).Register(private)
+	forecast.NewHandler(future).Register(private)
 	return router, nil
 }
 

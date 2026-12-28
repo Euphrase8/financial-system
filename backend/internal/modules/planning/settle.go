@@ -8,7 +8,6 @@ import (
 	"gorm.io/gorm"
 
 	"financial-system/backend/internal/modules/ledger"
-	"financial-system/backend/internal/platform/calendar"
 	"financial-system/backend/internal/platform/request"
 	"financial-system/backend/internal/platform/response"
 )
@@ -161,7 +160,7 @@ func (s *Service) Events(ctx context.Context, tx *gorm.DB, after, until time.Tim
 	if err != nil {
 		return nil, err
 	}
-	rows, err := settlements(tx, calendar.Month(after), calendar.Month(until))
+	rows, err := settlements(tx, firstPlan, lastPlan)
 	if err != nil {
 		return nil, err
 	}

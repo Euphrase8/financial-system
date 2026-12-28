@@ -8,6 +8,9 @@ import { authApi } from '@/features/auth/api';
 import { RequireSession } from '@/features/identity/RequireSession';
 import { SettingsPage } from '@/features/identity/SettingsPage';
 import { InstallGate } from '@/features/install/InstallGate';
+import { BuyPage } from '@/features/forecast/BuyPage';
+import { BuyLink } from '@/features/forecast/BuyLink';
+import { LastMonth } from '@/features/forecast/LastMonth';
 import { AccountPage } from '@/features/ledger/AccountPage';
 import { AccountsPage } from '@/features/ledger/AccountsPage';
 import { ActivityPage } from '@/features/ledger/ActivityPage';
@@ -57,7 +60,8 @@ const router = createBrowserRouter([
               { path: '/accounts', element: <AccountsPage /> },
               { path: '/accounts/:id', element: <AccountPage split={(account) => <AccountSplit account={account} />} /> },
               { path: '/activity', element: <ActivityPage /> },
-              { path: '/plan', element: <PlanPage /> },
+              { path: '/plan', element: <PlanPage tools={<BuyLink />} aside={<LastMonth />} /> },
+              { path: '/plan/buy', element: <BuyPage /> },
               { path: '/wealth', element: <WealthPage /> },
               { path: '/wealth/goals/:id', element: <GoalPage /> },
               { path: '/wealth/investments/:id', element: <InvestmentPage /> },

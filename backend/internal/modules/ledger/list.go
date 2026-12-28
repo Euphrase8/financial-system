@@ -51,16 +51,16 @@ func (f Filter) where(location *time.Location) (string, []any) {
 		add("t.occurred_at < ?", midnight(f.To.AddDate(0, 0, 1)))
 	}
 	if f.AccountID != "" {
-		add("EXISTS (SELECT 1 FROM transaction_lines l WHERE l.transaction_id = t.id AND l.account_id = ?)", f.AccountID)
+		add("EXISTS (SELECT 1 FROM transaction_lines l WHERE l.user_id = t.user_id AND l.transaction_id = t.id AND l.account_id = ?)", f.AccountID)
 	}
 	if f.CategoryID != "" {
-		add("EXISTS (SELECT 1 FROM transaction_lines l WHERE l.transaction_id = t.id AND l.category_id = ?)", f.CategoryID)
+		add("EXISTS (SELECT 1 FROM transaction_lines l WHERE l.user_id = t.user_id AND l.transaction_id = t.id AND l.category_id = ?)", f.CategoryID)
 	}
 	if f.InvestmentID != "" {
-		add("EXISTS (SELECT 1 FROM transaction_lines l WHERE l.transaction_id = t.id AND l.investment_id = ?)", f.InvestmentID)
+		add("EXISTS (SELECT 1 FROM transaction_lines l WHERE l.user_id = t.user_id AND l.transaction_id = t.id AND l.investment_id = ?)", f.InvestmentID)
 	}
 	if f.DebtID != "" {
-		add("EXISTS (SELECT 1 FROM transaction_lines l WHERE l.transaction_id = t.id AND l.debt_id = ?)", f.DebtID)
+		add("EXISTS (SELECT 1 FROM transaction_lines l WHERE l.user_id = t.user_id AND l.transaction_id = t.id AND l.debt_id = ?)", f.DebtID)
 	}
 	if text := strings.TrimSpace(f.Text); text != "" {
 		like := "%" + likeEscaper.Replace(text) + "%"
@@ -130,7 +130,7 @@ func addRunningBalance(tx *gorm.DB, data []TransactionResponse, filter Filter) e
 	}
 	err := tx.Raw(`SELECT id, balance FROM (
 			SELECT t.id, (sum(sum(l.amount)) OVER (ORDER BY t.occurred_at, t.created_at, t.id))::bigint AS balance
-			FROM transactions t JOIN transaction_lines l ON l.transaction_id = t.id
+			FROM transactions t JOIN transaction_lines l ON l.user_id = t.user_id AND l.transaction_id = t.id
 			WHERE l.account_id = ? AND (? OR (t.voided_at IS NULL AND t.type <> 'reversal'))
 			GROUP BY t.id, t.occurred_at, t.created_at
 		) running WHERE id IN ?`, filter.AccountID, filter.Corrections, ids).Scan(&rows).Error
@@ -153,7 +153,7 @@ func dayTotals(tx *gorm.DB, rows []transaction, filter Filter, where string, arg
 	start := time.Date(oldest.Year(), oldest.Month(), oldest.Day(), 0, 0, 0, 0, location)
 	end := time.Date(newest.Year(), newest.Month(), newest.Day()+1, 0, 0, 0, 0, location)
 	query := `SELECT to_char(t.occurred_at AT TIME ZONE ?, 'YYYY-MM-DD') AS "on", sum(l.amount)::bigint AS change
-		FROM transactions t JOIN transaction_lines l ON l.transaction_id = t.id
+		FROM transactions t JOIN transaction_lines l ON l.user_id = t.user_id AND l.transaction_id = t.id
 		WHERE l.account_id IS NOT NULL AND t.occurred_at >= ? AND t.occurred_at < ? AND ` + where
 	all := append([]any{location.String(), start, end}, args...)
 	if filter.AccountID != "" {

@@ -81,7 +81,7 @@ func userLocation(tx *gorm.DB) (*time.Location, error) {
 // balanceAt is the balance of one account at a moment.
 func balanceAt(tx *gorm.DB, accountID string, at time.Time) (int64, error) {
 	var balance int64
-	err := tx.Raw(`SELECT coalesce(sum(l.amount), 0)::bigint FROM transaction_lines l JOIN transactions t ON t.id = l.transaction_id
+	err := tx.Raw(`SELECT coalesce(sum(l.amount), 0)::bigint FROM transaction_lines l JOIN transactions t ON t.user_id = l.user_id AND t.id = l.transaction_id
 		WHERE l.account_id = ? AND t.occurred_at <= ?`, accountID, at).Scan(&balance).Error
 	if err != nil {
 		return 0, fmt.Errorf("sum balance: %w", err)

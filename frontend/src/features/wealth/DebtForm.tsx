@@ -3,7 +3,7 @@ import { FormField } from '@/components/ui/FormField';
 import { Select } from '@/components/ui/Select';
 import type { Day } from '@/lib/dates';
 import { wealthApi, type Debt } from './api';
-import { DayField, NoteField, TextField } from './fields';
+import { DayField, NoteField, TextField } from '@/features/ledger/fields';
 import { FormPanel, type PanelProps } from './FormPanel';
 import { PaymentFields } from './PaymentFields';
 import { usePayment } from './use-payment';

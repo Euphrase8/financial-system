@@ -3,7 +3,7 @@ import { FormField } from '@/components/ui/FormField';
 import { Select } from '@/components/ui/Select';
 import { fromMinor, toMinor } from '@/lib/money';
 import { wealthApi, type Investment, type InvestmentKind } from './api';
-import { MoneyField, NoteField, TextField } from './fields';
+import { MoneyField, NoteField, TextField } from '@/features/ledger/fields';
 import { FormPanel, type PanelProps } from './FormPanel';
 import { investmentKinds } from './wealth';
 

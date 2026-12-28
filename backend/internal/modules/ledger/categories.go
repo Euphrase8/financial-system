@@ -45,7 +45,7 @@ func (s *Service) ListCategories(ctx context.Context, userID string) (list []Cat
 	err = s.read(ctx, userID, func(tx *gorm.DB) error {
 		return tx.Raw(`SELECT c.id, c.name, c.direction, c.is_daily, c.system_key, c.archived_at FROM categories c
 			LEFT JOIN (
-				SELECT l.category_id, count(*) AS uses FROM transaction_lines l JOIN transactions t ON t.id = l.transaction_id
+				SELECT l.category_id, count(*) AS uses FROM transaction_lines l JOIN transactions t ON t.user_id = l.user_id AND t.id = l.transaction_id
 				WHERE l.category_id IS NOT NULL AND t.occurred_at > now() - interval '90 days' AND t.voided_at IS NULL AND t.type <> 'reversal'
 				GROUP BY l.category_id
 			) u ON u.category_id = c.id

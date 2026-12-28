@@ -14,7 +14,10 @@ func AsUser(tx *gorm.DB, userID string) error {
 	if err := tx.Exec("SET LOCAL ROLE finance_app").Error; err != nil {
 		return fmt.Errorf("set role: %w", err)
 	}
-	if err := tx.Exec("SELECT set_config('app.user_id', ?, true), set_config('statement_timeout', '10s', true)", userID).Error; err != nil {
+	// One person has thousands of rows, never millions, so joining by hash is always quick. A nested
+	// loop, chosen when the statistics are old, reads them all again for every row.
+	if err := tx.Exec(`SELECT set_config('app.user_id', ?, true), set_config('statement_timeout', '10s', true),
+		set_config('enable_nestloop', 'off', true)`, userID).Error; err != nil {
 		return fmt.Errorf("set user: %w", err)
 	}
 	return nil

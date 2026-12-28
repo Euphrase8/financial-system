@@ -2,10 +2,12 @@ package wealth
 
 import (
 	"fmt"
+	"slices"
 	"time"
 
 	"gorm.io/gorm"
 
+	"financial-system/backend/internal/platform/once"
 	"financial-system/backend/internal/platform/response"
 )
 
@@ -19,11 +21,13 @@ const (
 )
 
 func rows[T any](tx *gorm.DB, query string, args ...any) ([]T, error) {
-	var list []T
-	if err := tx.Raw(query, args...).Scan(&list).Error; err != nil {
+	list, err := once.Load(tx, fmt.Sprint(query, args), func() (list []T, err error) {
+		return list, tx.Raw(query, args...).Scan(&list).Error
+	})
+	if err != nil {
 		return nil, fmt.Errorf("load wealth: %w", err)
 	}
-	return list, nil
+	return slices.Clone(list), nil
 }
 
 // first refuses a record that is not there, or belongs to someone else.

@@ -28,7 +28,8 @@ Base path `/api/v1`. JSON in and out. Session in an HttpOnly cookie. Writes need
 | | `GET POST /debts`, `PATCH /debts/:id`, `POST /debts/:id/repayments` | lent and borrowed |
 | | `GET PUT /distribution-rules`, `POST /distribution-rules/preview` | how income is split |
 | forecast | `GET /forecast?days=90` | expected balance by day |
-| | `POST /forecast/check`, `GET /forecast/checks`, `DELETE /forecast/checks/:id` | Can I buy this? |
+| | `POST /forecast/check` | Can I buy this? Stores nothing |
+| | `GET /forecast/checks`, `POST /forecast/checks`, `DELETE /forecast/checks/:id` | questions kept until they are safe |
 | dashboard | `GET /dashboard` | everything on Home in one answer |
 | statements | `GET /statements/:type`, `GET /statements/:type/export?format=pdf` | preview and file |
 | capture | `POST /capture/sms`, `GET /capture/messages`, `POST /capture/messages/:id/ignore` | read messages, review list |

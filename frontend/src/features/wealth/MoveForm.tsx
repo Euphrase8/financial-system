@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAccounts } from '@/features/ledger/queries';
 import { toMinor } from '@/lib/money';
 import { wealthApi, type Held } from './api';
-import { AccountField, AmountField } from './fields';
+import { AccountField, AmountField } from '@/features/ledger/fields';
 import { FormPanel, type PanelProps } from './FormPanel';
 
 export interface MoveFor {

@@ -124,10 +124,22 @@ func (s *Service) Events(ctx context.Context, tx *gorm.DB, after, until time.Tim
 			}
 		}
 	}
-	debts, err := s.debtViews(ctx, tx, "")
+	owed, err := s.Owed(ctx, tx, after, until)
 	if err != nil {
 		return nil, err
 	}
+	events = append(events, owed...)
+	slices.SortStableFunc(events, func(a, b Event) int { return a.On.Compare(b.On) })
+	return events, nil
+}
+
+// Owed lists what the person still has to repay, due after one day up to and including another.
+func (s *Service) Owed(ctx context.Context, tx *gorm.DB, after, until time.Time) ([]Event, error) {
+	debts, err := s.debtViews(ctx, tx.WithContext(ctx), "")
+	if err != nil {
+		return nil, err
+	}
+	events := []Event{}
 	for _, one := range debts {
 		if one.Direction != borrowed || one.DueOn == nil || one.Outstanding <= 0 {
 			continue
@@ -136,6 +148,5 @@ func (s *Service) Events(ctx context.Context, tx *gorm.DB, after, until time.Tim
 			events = append(events, Event{On: due, Title: one.Person, Amount: -one.Outstanding})
 		}
 	}
-	slices.SortStableFunc(events, func(a, b Event) int { return a.On.Compare(b.On) })
 	return events, nil
 }

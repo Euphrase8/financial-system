@@ -6,6 +6,7 @@ import (
 
 	"gorm.io/gorm"
 
+	load "financial-system/backend/internal/platform/once"
 	"financial-system/backend/internal/platform/response"
 )
 
@@ -25,8 +26,10 @@ func findItem(tx *gorm.DB, id string) (item, error) {
 }
 
 func listItems(tx *gorm.DB) ([]item, error) {
-	var items []item
-	if err := tx.Raw("SELECT " + itemColumns + " FROM plan_items ORDER BY title, created_at, id").Scan(&items).Error; err != nil {
+	items, err := load.Load(tx, "plan items", func() (items []item, err error) {
+		return items, tx.Raw("SELECT " + itemColumns + " FROM plan_items ORDER BY title, created_at, id").Scan(&items).Error
+	})
+	if err != nil {
 		return nil, fmt.Errorf("list plan items: %w", err)
 	}
 	return items, nil
@@ -46,8 +49,9 @@ const settlementColumns = "plan_item_id, period, status, transaction_id, amount,
 
 // settlements lists finished months between two months, both included.
 func settlements(tx *gorm.DB, first, last time.Time) ([]settlement, error) {
-	var rows []settlement
-	err := tx.Raw("SELECT "+settlementColumns+" FROM plan_settlements WHERE period BETWEEN ? AND ?", first, last).Scan(&rows).Error
+	rows, err := load.Load(tx, fmt.Sprint("settlements ", first, last), func() (rows []settlement, err error) {
+		return rows, tx.Raw("SELECT "+settlementColumns+" FROM plan_settlements WHERE period BETWEEN ? AND ?", first, last).Scan(&rows).Error
+	})
 	if err != nil {
 		return nil, fmt.Errorf("list settlements: %w", err)
 	}

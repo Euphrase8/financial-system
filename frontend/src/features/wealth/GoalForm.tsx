@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Day } from '@/lib/dates';
 import { fromMinor, toMinor } from '@/lib/money';
 import { wealthApi, type Goal } from './api';
-import { DayField, MoneyField, TextField } from './fields';
+import { DayField, MoneyField, TextField } from '@/features/ledger/fields';
 import { FormPanel, type PanelProps } from './FormPanel';
 
 export function GoalForm({ goal, clientId, ...panel }: PanelProps & { goal?: Goal }) {

@@ -3,7 +3,7 @@ import { useMe } from '@/features/identity/queries';
 import { today, type Day } from '@/lib/dates';
 import { toMinor } from '@/lib/money';
 import { wealthApi, type Investment } from './api';
-import { AmountField, DayField } from './fields';
+import { AmountField, DayField } from '@/features/ledger/fields';
 import { FormPanel, type PanelProps } from './FormPanel';
 
 export function ValueForm({ investment, ...panel }: PanelProps & { investment: Investment }) {

@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	"financial-system/backend/internal/platform/calendar"
+	load "financial-system/backend/internal/platform/once"
 )
 
 const (
@@ -30,6 +31,10 @@ func (s *Service) Daily(ctx context.Context, userID string) (daily DailyResponse
 // DailyUse sums ordinary spending: expenses in daily categories that did not pay a bill.
 func (s *Service) DailyUse(ctx context.Context, tx *gorm.DB) (DailyResponse, error) {
 	tx = tx.WithContext(ctx)
+	return load.Load(tx, "daily use", func() (DailyResponse, error) { return s.dailyUse(ctx, tx) })
+}
+
+func (s *Service) dailyUse(ctx context.Context, tx *gorm.DB) (DailyResponse, error) {
 	today, location, settings, err := s.today(ctx, tx)
 	if err != nil {
 		return DailyResponse{}, err
