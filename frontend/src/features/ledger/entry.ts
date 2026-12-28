@@ -24,6 +24,8 @@ export interface Draft {
   plan?: { id: string; period: string; title: string; monthName: string; salary: boolean };
   /** The messages that told about this entry. */
   messageIds?: string[];
+  /** Read from a photo. */
+  source?: 'receipt';
   /** Shares that the person changed. Empty is switched off, missing follows the rule. */
   shares?: DraftShare[];
 }
@@ -115,7 +117,7 @@ export function toBody(draft: Draft, timeZone: string, shares: DraftShare[] = []
     payee: draft.payee.trim(),
     note: draft.note.trim(),
     reference: draft.reference.trim(),
-    ...(draft.messageIds ? { message_ids: draft.messageIds, source: 'sms' as const } : {}),
+    ...(draft.messageIds ? { message_ids: draft.messageIds, source: 'sms' as const } : draft.source ? { source: draft.source } : {}),
     ...(draft.plan ? { plan_item_id: draft.plan.id, period: draft.plan.period } : {}),
     ...(draft.type === 'income' && shares.length > 0
       ? { distribution: shares.filter(({ amount }) => toMinor(amount) > 0).map(({ goal_id, investment_id, amount }) => ({ goal_id, investment_id, amount: toMinor(amount) })) }

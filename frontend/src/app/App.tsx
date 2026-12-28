@@ -9,6 +9,9 @@ import { RequireSession } from '@/features/identity/RequireSession';
 import { SettingsPage } from '@/features/identity/SettingsPage';
 import { InstallGate } from '@/features/install/InstallGate';
 import { CapturePage } from '@/features/capture/CapturePage';
+import { Files } from '@/features/capture/Files';
+import { ImportPage } from '@/features/capture/ImportPage';
+import { ReceiptPage } from '@/features/capture/ReceiptPage';
 import { HomePage } from '@/features/dashboard/HomePage';
 import { StatementsPage } from '@/features/statements/StatementsPage';
 import { BuyPage } from '@/features/forecast/BuyPage';
@@ -67,9 +70,11 @@ const router = createBrowserRouter([
               { path: '/plan/buy', element: <BuyPage /> },
               { path: '/wealth', element: <WealthPage /> },
               { path: '/wealth/goals/:id', element: <GoalPage /> },
-              { path: '/wealth/investments/:id', element: <InvestmentPage /> },
+              { path: '/wealth/investments/:id', element: <InvestmentPage files={(id) => <Files investment={id} />} /> },
               { path: '/wealth/debts/:id', element: <DebtPage /> },
               { path: '/capture', element: <CapturePage /> },
+              { path: '/receipt', element: <ReceiptPage /> },
+              { path: '/accounts/:id/import', element: <ImportPage /> },
               { path: '/statements', element: <StatementsPage /> },
               { path: '/settings', element: <SettingsPage /> },
             ],

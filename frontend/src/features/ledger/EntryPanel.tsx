@@ -20,6 +20,7 @@ interface EntryPanelProps {
   original?: Transaction;
   /** Without it nothing is set aside from an income. */
   propose?: Propose;
+  onSaved?: (entry: Transaction) => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -30,7 +31,7 @@ const types: { id: EntryType; label: string }[] = [
   { id: 'transfer', label: 'Transfer' },
 ];
 
-export function EntryPanel({ start, original, propose, open, onOpenChange }: EntryPanelProps) {
+export function EntryPanel({ start, original, propose, onSaved, open, onOpenChange }: EntryPanelProps) {
   const zone = useMe().time_zone;
   const accounts = (useAccounts().data ?? []).filter(({ archived_at }) => !archived_at);
   const categories = (useCategories().data ?? []).filter(({ archived_at }) => !archived_at);
@@ -56,6 +57,7 @@ export function EntryPanel({ start, original, propose, open, onOpenChange }: Ent
         setTyped({ ...draft, clientId: newId() });
         throw new Error('Your first try was saved after all. Close this and correct it in Activity.');
       }
+      onSaved?.(saved);
       if (!original && !draft.plan && draft.type !== 'opening') {
         setLast({ ...last, [draft.type]: { account: draft.account, toAccount: draft.toAccount, category: draft.category } });
       }

@@ -1,4 +1,4 @@
-import { MessageSquareText, ReceiptText } from 'lucide-react';
+import { Camera, MessageSquareText, ReceiptText } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/States';
@@ -39,6 +39,9 @@ export function ActivityPage() {
         title="Activity"
         actions={
           <>
+            <Link to="/receipt" aria-label="Receipt" title="Receipt" className="grid size-11 shrink-0 place-items-center rounded-md text-muted transition-colors hover:text-ink sm:size-9">
+              <Camera aria-hidden size={18} strokeWidth={1.75} />
+            </Link>
             <Link to="/capture" aria-label="Messages" title="Messages" className="grid size-11 shrink-0 place-items-center rounded-md text-muted transition-colors hover:text-ink sm:size-9">
               <MessageSquareText aria-hidden size={18} strokeWidth={1.75} />
             </Link>

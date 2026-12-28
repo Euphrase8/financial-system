@@ -53,7 +53,7 @@ func NewAt(cfg config.Config, db *gorm.DB, now func() time.Time) (http.Handler, 
 	future := forecast.NewService(db, money, plans, belongings)
 	people.OnExport("forecast", future.Export)
 	home := dashboard.NewService(db, money, plans, belongings, future)
-	messages := capture.NewService(db, money)
+	messages := capture.NewService(db, money, belongings)
 	people.OnExport("capture", messages.Export)
 	papers := statements.NewService(db, money, belongings)
 	for _, service := range []interface{ UseClock(func() time.Time) }{money, plans, belongings, future, messages, papers} {

@@ -11,6 +11,7 @@ import (
 
 	"financial-system/backend/internal/modules/identity"
 	"financial-system/backend/internal/modules/ledger"
+	"financial-system/backend/internal/modules/wealth"
 	"financial-system/backend/internal/platform/database"
 	"financial-system/backend/internal/platform/request"
 	"financial-system/backend/internal/platform/response"
@@ -25,11 +26,12 @@ const (
 type Service struct {
 	db     *gorm.DB
 	ledger *ledger.Service
+	wealth *wealth.Service
 	now    func() time.Time
 }
 
-func NewService(db *gorm.DB, money *ledger.Service) *Service {
-	s := &Service{db: db, ledger: money, now: time.Now}
+func NewService(db *gorm.DB, money *ledger.Service, belongings *wealth.Service) *Service {
+	s := &Service{db: db, ledger: money, wealth: belongings, now: time.Now}
 	money.OnPosted(s.recorded)
 	money.OnVoided(s.released)
 	money.OnCorrecting(s.keepMessages)
@@ -242,19 +244,21 @@ func (s *Service) released(ctx context.Context, tx *gorm.DB, _, transactionID, _
 	return nil
 }
 
-// keepMessages moves the messages of a corrected entry to the new one.
+// keepMessages moves the messages and files of a corrected entry to the new one.
 func (s *Service) keepMessages(ctx context.Context, tx *gorm.DB, _, originalID string, _ ledger.Entry) (ledger.CorrectedFunc, error) {
 	tx = tx.WithContext(ctx)
 	var ids []string
 	if err := tx.Raw("SELECT id FROM raw_messages WHERE transaction_id = ?", originalID).Scan(&ids).Error; err != nil {
 		return nil, fmt.Errorf("messages of entry: %w", err)
 	}
-	if len(ids) == 0 {
-		return nil, nil
-	}
 	return func(newID string) error {
-		if err := tx.Exec("UPDATE raw_messages SET status = 'recorded', transaction_id = ? WHERE id IN ?", newID, ids).Error; err != nil {
-			return fmt.Errorf("keep messages: %w", err)
+		if len(ids) > 0 {
+			if err := tx.Exec("UPDATE raw_messages SET status = 'recorded', transaction_id = ? WHERE id IN ?", newID, ids).Error; err != nil {
+				return fmt.Errorf("keep messages: %w", err)
+			}
+		}
+		if err := tx.Exec("UPDATE attachments SET transaction_id = ? WHERE transaction_id = ?", newID, originalID).Error; err != nil {
+			return fmt.Errorf("keep attachments: %w", err)
 		}
 		return nil
 	}, nil
@@ -266,5 +270,9 @@ func (s *Service) Export(ctx context.Context, tx *gorm.DB) (any, error) {
 	if err := tx.WithContext(ctx).Raw("SELECT id, body, status, transaction_id, created_at FROM raw_messages ORDER BY created_at, id").Scan(&rows).Error; err != nil {
 		return nil, fmt.Errorf("export messages: %w", err)
 	}
-	return map[string]any{"messages": rows}, nil
+	files := []map[string]any{}
+	if err := tx.WithContext(ctx).Raw("SELECT id, transaction_id, investment_id, file_name, content_type, octet_length(content) AS size, created_at FROM attachments ORDER BY created_at, id").Scan(&files).Error; err != nil {
+		return nil, fmt.Errorf("export attachments: %w", err)
+	}
+	return map[string]any{"messages": rows, "files": files}, nil
 }

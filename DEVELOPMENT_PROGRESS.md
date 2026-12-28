@@ -1,12 +1,13 @@
 # Development progress
 
-**Phase:** Modules 01 to 08 are built and tested. The owner said to build all modules before the real week, so the owner boxes in the gates are still open.
-**Next task:** Module 09, import and receipts.
+**Phase:** Modules 01 to 09 are built and tested. The owner said to build all modules before the real week, so the owner boxes in the gates are still open.
+**Next task:** Module 10, offline.
 
 ## Completed
 - Project structure, design tokens and interface components from the `euphrase` templates
 - Install screen, app manifest, icons and offline opening
 - Database schema for modules 01 to 09, up and down
+- Module 09: CSV and Excel statements, receipts read on the device, documents on investments
 - Module 08: paste or share messages, review list, duplicates and transfer halves. Readers for single providers wait for real samples
 - Module 07: statements of any period on screen and as PDF, Excel or CSV
 - Module 06: Home with free to spend, warnings, bills until payday, this month, hidden amounts, next setup step
@@ -18,7 +19,7 @@
 
 ## Pending
 - Owner: real balances and one real week (gate 02); real salary, monthly purchases and daily limit (gate 03)
-- Modules 09 to 11
+- Modules 10 and 11
 
 ## Decisions
 - `internal/app` connects modules to HTTP, and `internal/apptest` drives the whole API in tests.
@@ -52,6 +53,7 @@
 | Module 03: pay, real amount against plan, daily use, forms | browser, 390x844 and 1366x820, light and dark | passed | 2026-12-28 |
 | Module 04: wealth, investment, account split, income rule | browser, 390x844 light and 1366x820 dark | passed | 2026-12-28 |
 | Module 05: question, answer, line, kept question, Plan page | browser, 390x844 light and 1366x820 dark | passed | 2026-12-28 |
+| Module 09: 5,000 rows | `TestLargeImport` | read in 0.2 s, saved in 10 to 12 s | 2026-12-28 |
 | Module 08: random text against the reader | `go test -fuzz FuzzRead`, 20 s | no crash | 2026-12-28 |
 | Module 07: 3,000 rows as PDF, 159 pages, a header on each | `TestLongPDF` | under 2 s | 2026-12-28 |
 | Module 07: one PDF and one Excel file opened and looked at | PDF reader, Excel | passed | 2026-12-28 |
@@ -61,7 +63,7 @@
 | Money rules in SQL | `ledger_rules.sql` | passed | 2026-12-28 |
 | API format, vet, tests with race detector | see `AGENTS.md` | passed | 2026-12-28 |
 | Known vulnerabilities | `govulncheck ./...`, `npm ci` audit | none | 2026-12-28 |
-| Web types, lint, 145 tests, build | see `AGENTS.md` | passed | 2026-12-28 |
+| Web types, lint, 151 tests, build | see `AGENTS.md` | passed | 2026-12-28 |
 | Setup, expense in 3 taps, transfer preview, correction, balance check, statement | browser, 390x844 and 1366x820, light and dark | passed | 2026-12-28 |
 | New sign-in design: sign in, focused field, forms, install screen | browser, 360x640, 390x844 and 1366x820 | passed | 2026-12-28 |
 | Sign up, set daily limit, reload | browser, 390x844 and 1366x820, light and dark | passed | 2026-12-28 |

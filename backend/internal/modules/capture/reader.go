@@ -46,7 +46,7 @@ var (
 
 	numericDate = regexp.MustCompile(`\b([0-9]{1,2})[/.\-]([0-9]{1,2})[/.\-]([0-9]{4}|[0-9]{2})\b`)
 	isoDate     = regexp.MustCompile(`\b(20[0-9]{2})-([0-9]{2})-([0-9]{2})(?:T|\b)`)
-	namedDate   = regexp.MustCompile(`(?i)\b([0-9]{1,2})[ \-]([a-z]{3})[a-z]*[ \-,]+(20[0-9]{2})\b`)
+	namedDate   = regexp.MustCompile(`(?i)\b([0-9]{1,2})[ \-/]([a-z]{3})[a-z]*[ \-/,]+(20[0-9]{2})\b`)
 	clockTime   = regexp.MustCompile(`(?i)\b([01]?[0-9]|2[0-3]):([0-5][0-9])(?::([0-5][0-9]))?(?:\s?(am|pm))?\b`)
 
 	partyStart = regexp.MustCompile(`(?i)\b(from|kutoka kwa|kutoka|toka kwa|to|kwenda kwa|kwenda|kwa|at)\s+`)

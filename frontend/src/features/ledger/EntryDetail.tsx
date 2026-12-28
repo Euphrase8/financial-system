@@ -17,9 +17,10 @@ interface EntryDetailProps {
   entry: Transaction;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  files?: ReactNode;
 }
 
-export function EntryDetail({ entry, open, onOpenChange }: EntryDetailProps) {
+export function EntryDetail({ entry, open, onOpenChange, files }: EntryDetailProps) {
   const me = useMe();
   const { correct } = useEntries();
   const [confirming, setConfirming] = useState(false);
@@ -76,6 +77,7 @@ export function EntryDetail({ entry, open, onOpenChange }: EntryDetailProps) {
               </div>
             ))}
         </dl>
+        {files}
       </SidePanel>
       <ConfirmDialog
         open={confirming}

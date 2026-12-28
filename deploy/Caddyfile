@@ -7,9 +7,10 @@
 	}
 
 	handle {
+		# 'wasm-unsafe-eval' lets the receipt reader run on the device. blob: shows a stored photo.
 		header {
 			Strict-Transport-Security "max-age=31536000; includeSubDomains"
-			Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+			Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 			X-Content-Type-Options nosniff
 			Referrer-Policy strict-origin-when-cross-origin
 		}

@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -147,9 +148,16 @@ func (c *Client) Do(method, path string, body any) Reply {
 			panic(err)
 		}
 	}
-	req := httptest.NewRequest(method, "/api/v1"+path, &payload)
+	return c.send(method, path, &payload, "")
+}
+
+func (c *Client) send(method, path string, payload *bytes.Buffer, contentType string) Reply {
+	req := httptest.NewRequest(method, "/api/v1"+path, payload)
 	req.RemoteAddr = c.address
 	req.Header = c.Header.Clone()
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
+	}
 	for name, value := range c.Cookies {
 		req.AddCookie(&http.Cookie{Name: name, Value: value})
 	}
@@ -171,6 +179,22 @@ func (c *Client) Do(method, path string, body any) Reply {
 	_ = json.Unmarshal(reply.Body, &data)
 	reply.Data = data.Data
 	return reply
+}
+
+// Upload sends one file as a form.
+func (c *Client) Upload(path string, fields map[string]string, content []byte) Reply {
+	var payload bytes.Buffer
+	form := multipart.NewWriter(&payload)
+	for name, value := range fields {
+		_ = form.WriteField(name, value)
+	}
+	part, err := form.CreateFormFile("file", "any-name.exe")
+	if err != nil {
+		panic(err)
+	}
+	_, _ = part.Write(content)
+	_ = form.Close()
+	return c.send("POST", path, &payload, form.FormDataContentType())
 }
 
 func (c *Client) Must(t testing.TB, status int, method, path string, body any) Reply {

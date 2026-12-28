@@ -240,72 +240,87 @@ func checkRequest(req EntryRequest, typeAllowed bool) error {
 // Correct cancels an entry and records the right one, both or neither.
 func (s *Service) Correct(ctx context.Context, userID, id string, req EntryRequest) (view TransactionResponse, err error) {
 	err = s.write(ctx, userID, func(tx *gorm.DB) error {
-		original, err := findTransaction(tx, id)
+		newID, err := s.CorrectIn(ctx, tx, userID, id, req)
 		if err != nil {
 			return err
-		}
-		known := req.Type == "income" || req.Type == "expense" || req.Type == "transfer"
-		if err := checkRequest(req, known || (req.Type == "opening" && original.Type == "opening")); err != nil {
-			return err
-		}
-		if original.ClientID == req.ClientID {
-			return response.Invalid(map[string]string{"client_id": "A correction needs its own client_id"})
-		}
-		// The answer to an earlier try was lost, and the correction is already stored.
-		earlier, err := findByClientID(tx, req.ClientID)
-		if err != nil {
-			return err
-		}
-		if earlier.ID != "" {
-			view, err = viewOne(tx, earlier.ID)
-			return err
-		}
-		switch original.Type {
-		case "income", "expense", "transfer", "opening":
-		case typeReversal:
-			return response.Conflict("A cancellation cannot be corrected")
-		default:
-			return response.Conflict("Cancel this entry and record it again")
-		}
-		if (original.Type == "opening") != (req.Type == "opening") {
-			return response.Invalid(map[string]string{"type": "An opening balance stays an opening balance"})
-		}
-
-		var reversalClientID string
-		if err := tx.Raw("SELECT gen_random_uuid()").Scan(&reversalClientID).Error; err != nil {
-			return fmt.Errorf("make client id: %w", err)
-		}
-		entry := req.entry()
-		entry.Source = original.Source
-		var links []CorrectedFunc
-		for _, hook := range s.onCorrecting {
-			link, err := hook(ctx, tx, userID, id, entry)
-			if err != nil {
-				return err
-			}
-			if link != nil {
-				links = append(links, link)
-			}
-		}
-		if err := s.Void(ctx, tx, userID, id, reversalClientID); err != nil {
-			return err
-		}
-		posted, _, err := s.Post(ctx, tx, userID, entry)
-		if err != nil {
-			return err
-		}
-		for _, link := range links {
-			if err := link(posted.ID); err != nil {
-				return err
-			}
 		}
 		if err := s.finish(ctx, tx); err != nil {
 			return err
 		}
-		view, err = viewOne(tx, posted.ID)
+		view, err = viewOne(tx, newID)
 		return err
 	})
 	return view, err
+}
+
+// CorrectIn does the same inside the write transaction of another module.
+func (s *Service) CorrectIn(ctx context.Context, tx *gorm.DB, userID, id string, req EntryRequest) (newID string, err error) {
+	tx = tx.WithContext(ctx)
+	original, err := findTransaction(tx, id)
+	if err != nil {
+		return "", err
+	}
+	known := req.Type == "income" || req.Type == "expense" || req.Type == "transfer"
+	if err := checkRequest(req, known || (req.Type == "opening" && original.Type == "opening")); err != nil {
+		return "", err
+	}
+	if original.ClientID == req.ClientID {
+		return "", response.Invalid(map[string]string{"client_id": "A correction needs its own client_id"})
+	}
+	// The answer to an earlier try was lost, and the correction is already stored.
+	earlier, err := findByClientID(tx, req.ClientID)
+	if err != nil || earlier.ID != "" {
+		return earlier.ID, err
+	}
+	switch original.Type {
+	case "income", "expense", "transfer", "opening":
+	case typeReversal:
+		return "", response.Conflict("A cancellation cannot be corrected")
+	default:
+		return "", response.Conflict("Cancel this entry and record it again")
+	}
+	if (original.Type == "opening") != (req.Type == "opening") {
+		return "", response.Invalid(map[string]string{"type": "An opening balance stays an opening balance"})
+	}
+
+	var reversalClientID string
+	if err := tx.Raw("SELECT gen_random_uuid()").Scan(&reversalClientID).Error; err != nil {
+		return "", fmt.Errorf("make client id: %w", err)
+	}
+	entry := req.entry()
+	entry.Source = original.Source
+	var links []CorrectedFunc
+	for _, hook := range s.onCorrecting {
+		link, err := hook(ctx, tx, userID, id, entry)
+		if err != nil {
+			return "", err
+		}
+		if link != nil {
+			links = append(links, link)
+		}
+	}
+	if err := s.Void(ctx, tx, userID, id, reversalClientID); err != nil {
+		return "", err
+	}
+	posted, _, err := s.Post(ctx, tx, userID, entry)
+	if err != nil {
+		return "", err
+	}
+	for _, link := range links {
+		if err := link(posted.ID); err != nil {
+			return "", err
+		}
+	}
+	return posted.ID, nil
+}
+
+// RecordIn posts what a person asked for, inside the write transaction of another module.
+func (s *Service) RecordIn(ctx context.Context, tx *gorm.DB, userID string, req EntryRequest) error {
+	if err := checkRequest(req, req.Type == "income" || req.Type == "expense" || req.Type == "transfer"); err != nil {
+		return err
+	}
+	_, _, err := s.Post(ctx, tx, userID, req.entry())
+	return err
 }
 
 func (s *Service) Cancel(ctx context.Context, userID, id string, req ClientRequest) (view TransactionResponse, err error) {

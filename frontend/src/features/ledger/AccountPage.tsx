@@ -1,6 +1,6 @@
-import { Archive, ArchiveRestore, Ellipsis, Pencil } from 'lucide-react';
+import { Archive, ArchiveRestore, Ellipsis, FileSpreadsheet, Pencil } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/States';
 import { SystemPage } from '@/components/system/SystemPage';
@@ -86,6 +86,7 @@ function Statement({ account, split }: { account: Account; split: ReactNode }) {
 }
 
 function AccountMenu({ account }: { account: Account }) {
+  const navigate = useNavigate();
   const [renaming, setRenaming] = useState(false);
   const archived = account.archived_at !== null;
   const archive = useLedgerWrite(() => ledgerApi.changeAccount(account.id, { archived: !archived }));
@@ -97,6 +98,11 @@ function AccountMenu({ account }: { account: Account }) {
   return (
     <>
       <Menu trigger={<IconButton icon={Ellipsis} label="More actions" loading={archive.isPending} />}>
+        {!archived && (
+          <MenuItem icon={FileSpreadsheet} onSelect={() => void navigate(`/accounts/${account.id}/import`)}>
+            Import statement
+          </MenuItem>
+        )}
         <MenuItem icon={Pencil} onSelect={() => setRenaming(true)}>
           Rename
         </MenuItem>

@@ -10,10 +10,18 @@ interface Form {
   start: Draft;
   /** The entry that is being corrected. */
   original?: Transaction;
+  onSaved?: (entry: Transaction) => void;
+}
+
+interface EntryProviderProps {
+  children: ReactNode;
+  propose?: Propose;
+  /** The files of an entry, from the module that keeps them. */
+  files?: (entry: Transaction) => ReactNode;
 }
 
 /** Holds the Add form and the entry detail once, so every page can open them. */
-export function EntryProvider({ children, propose }: { children: ReactNode; propose?: Propose }) {
+export function EntryProvider({ children, propose, files }: EntryProviderProps) {
   const zone = useMe().time_zone;
   const [form, setForm] = useState<Form>();
   const [formOpen, setFormOpen] = useState(false);
@@ -27,7 +35,7 @@ export function EntryProvider({ children, propose }: { children: ReactNode; prop
       setFormOpen(true);
     };
     return {
-      add: (start) => open({ start: newDraft(zone, start) }),
+      add: (start, onSaved) => open({ start: newDraft(zone, start), onSaved }),
       correct: (original, change) => open({ start: { ...draftFrom(original, zone), ...change }, original }),
       show: (entry) => {
         setShown(entry);
@@ -39,7 +47,7 @@ export function EntryProvider({ children, propose }: { children: ReactNode; prop
   return (
     <EntryContext value={actions}>
       {children}
-      {shown && <EntryDetail entry={shown} open={detailOpen} onOpenChange={setDetailOpen} />}
+      {shown && <EntryDetail entry={shown} open={detailOpen} onOpenChange={setDetailOpen} files={files?.(shown)} />}
       {form && <EntryPanel key={form.start.clientId} {...form} propose={propose} open={formOpen} onOpenChange={setFormOpen} />}
     </EntryContext>
   );

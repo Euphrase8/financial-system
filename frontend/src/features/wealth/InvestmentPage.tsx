@@ -1,4 +1,5 @@
 import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, HandCoins, Scale } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Menu, MenuItem } from '@/components/ui/Menu';
@@ -17,12 +18,13 @@ import { usePanel } from './use-panel';
 import { ValueForm } from './ValueForm';
 import { dayText, investmentKinds } from './wealth';
 
-export function InvestmentPage() {
+/** `files` shows the documents, from the module that keeps them. */
+export function InvestmentPage({ files }: { files?: (id: string) => ReactNode }) {
   const { id = '' } = useParams();
-  return <Loaded query={useInvestment(id)}>{(investment) => <Detail key={investment.id} investment={investment} />}</Loaded>;
+  return <Loaded query={useInvestment(id)}>{(investment) => <Detail key={investment.id} investment={investment} files={files?.(investment.id)} />}</Loaded>;
 }
 
-function Detail({ investment }: { investment: Investment }) {
+function Detail({ investment, files }: { investment: Investment; files: ReactNode }) {
   const { currency } = useMe();
   const paying = usePanel<PaymentFor>();
   const moving = usePanel<MoveFor>();
@@ -101,6 +103,7 @@ function Detail({ investment }: { investment: Investment }) {
           </ul>
         </section>
       )}
+      {files}
       {paying.shown && <PaymentForm key={paying.shown.clientId} about={paying.shown.value} clientId={paying.shown.clientId} open={paying.open} onOpenChange={paying.onOpenChange} />}
       {moving.shown && <MoveForm key={moving.shown.clientId} {...moving.shown.value} clientId={moving.shown.clientId} open={moving.open} onOpenChange={moving.onOpenChange} />}
       {valuing.shown && <ValueForm key={valuing.shown.clientId} investment={valuing.shown.value} clientId={valuing.shown.clientId} open={valuing.open} onOpenChange={valuing.onOpenChange} />}

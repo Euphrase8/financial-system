@@ -34,7 +34,8 @@ Base path `/api/v1`. JSON in and out. Session in an HttpOnly cookie. Writes need
 | statements | `GET /statements/:type`, `GET /statements/:type/export?format=pdf` | preview and file |
 | capture | `POST /capture/sms`, `GET /capture/messages`, `POST /capture/messages/:id/ignore`, `/link` | keep messages, review list with a proposal each, leave out, same as an entry that exists |
 | | `POST /capture/import` | read a CSV or Excel statement; returns rows, saves nothing |
-| | `POST /attachments`, `GET DELETE /attachments/:id` | receipts and documents |
+| | `POST /capture/import/save` | save the chosen rows together or none, and compare the closing balance |
+| | `GET POST /attachments`, `GET DELETE /attachments/:id` | receipts and documents. The list takes `transaction_id` or `investment_id`; a file goes as a form with `client_id` and one of the two |
 
 ## Record a transaction
 ```json

@@ -1,11 +1,11 @@
-import { FileSpreadsheet, Upload } from 'lucide-react';
+import { FileSpreadsheet } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { SuccessCheck } from '@/components/motion/SuccessCheck';
+import { FileDrop } from '@/components/shared/FileDrop';
 import { Button } from '@/components/ui/Button';
 import { Progress } from '@/components/ui/Progress';
 import { Select } from '@/components/ui/Select';
 import { SidePanel } from '@/components/ui/SidePanel';
-import { cn } from '@/lib/cn';
 import { download, parseCsv, toCsv } from '@/lib/csv';
 
 export interface ImportField {
@@ -64,7 +64,6 @@ function ImportSteps({ what, fields, onImport, maxRows = 5000, onBusyChange, onC
   const [file, setFile] = useState<{ name: string; headings: string[]; rows: string[][] }>();
   const [match, setMatch] = useState<Record<string, string | undefined>>({});
   const [error, setError] = useState<string>();
-  const [over, setOver] = useState(false);
   const [done, setDone] = useState(0);
   const [state, setState] = useState<'ready' | 'importing' | 'finished'>('ready');
 
@@ -147,33 +146,12 @@ function ImportSteps({ what, fields, onImport, maxRows = 5000, onBusyChange, onC
   if (!file) {
     return (
       <div className="animate-step">
-        <label
-          className={cn(
-            'group/control relative flex min-h-44 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-control px-4 text-center transition-[border-color,background-color] duration-150 hover:border-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent',
-            over && 'border-accent bg-accent/6',
-          )}
-        >
-          <Upload
-            aria-hidden
-            size={20}
-            strokeWidth={1.75}
-            className={cn('text-accent transition-transform duration-200 group-hover/control:-translate-y-0.5', over && '-translate-y-1')}
-          />
-          <span className="font-medium">{over ? 'Drop to read' : 'Choose or drop a CSV file'}</span>
-          <span className="text-xs text-muted">Nothing is saved until you have seen the rows</span>
-          <input
-            type="file"
-            accept=".csv,.txt"
-            className="absolute inset-0 cursor-pointer opacity-0"
-            onDragEnter={() => setOver(true)}
-            onDragLeave={() => setOver(false)}
-            onDrop={() => setOver(false)}
-            onChange={(event) => {
-              void read(event.target.files?.[0]);
-              event.target.value = '';
-            }}
-          />
-        </label>
+        <FileDrop
+          label="Choose or drop a CSV file"
+          hint="Nothing is saved until you have seen the rows"
+          accept=".csv,.txt"
+          onFile={(chosen) => void read(chosen)}
+        />
         {error && (
           <p role="alert" className="mt-3 text-danger">
             {error}

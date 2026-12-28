@@ -14,7 +14,17 @@ import (
 	"financial-system/backend/internal/platform/response"
 )
 
-const maxBody = 1 << 20 // 1 MiB; give upload routes their own limit
+const maxBody = 1 << 20 // 1 MiB
+
+// uploads are the only routes that take more: a file of 5 MB with its form around it.
+var uploads = map[string]int64{"/api/v1/attachments": 6 << 20, "/api/v1/capture/import": 6 << 20, "/api/v1/capture/import/save": 6 << 20}
+
+func bodyLimit(route string) int64 {
+	if limit, ok := uploads[route]; ok {
+		return limit
+	}
+	return maxBody
+}
 
 func RequestID() gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -54,7 +64,7 @@ func Secure(production bool) gin.HandlerFunc {
 		if production {
 			header.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 		}
-		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxBody)
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, bodyLimit(c.FullPath()))
 		c.Next()
 	}
 }

@@ -35,3 +35,9 @@ func (s *Service) Reserved(ctx context.Context, tx *gorm.DB, id string, begin, e
 func (s *Service) DebtList(ctx context.Context, tx *gorm.DB) ([]DebtResponse, error) {
 	return s.debtViews(ctx, tx.WithContext(ctx), "")
 }
+
+// HasInvestment tells another module whether an investment belongs to the person.
+func (s *Service) HasInvestment(ctx context.Context, tx *gorm.DB, id string) (bool, error) {
+	found, err := rows[struct{ ID string }](tx.WithContext(ctx), "SELECT id FROM investments WHERE id = ?", id)
+	return len(found) == 1, err
+}

@@ -2,6 +2,7 @@ import { CalendarCheck, FileText, House, Landmark, ReceiptText, Settings, Wallet
 import { Navigate, Outlet } from 'react-router-dom';
 import { MoneyShell } from '@/components/shell/MoneyShell';
 import type { NavArea } from '@/components/shell/navigation';
+import { Files } from '@/features/capture/Files';
 import { useMe } from '@/features/identity/queries';
 import { useEntries } from '@/features/ledger/entry-context';
 import { EntryProvider } from '@/features/ledger/EntryProvider';
@@ -14,7 +15,7 @@ import { productName } from './product';
 const areas: NavArea[] = [
   { label: 'Home', icon: House, to: '/' },
   { label: 'Accounts', icon: Wallet, to: '/accounts', inBar: false },
-  { label: 'Activity', icon: ReceiptText, to: '/activity', pages: [{ label: 'Messages', to: '/capture' }] },
+  { label: 'Activity', icon: ReceiptText, to: '/activity', pages: [{ label: 'Messages', to: '/capture' }, { label: 'Receipt', to: '/receipt' }] },
   { label: 'Plan', icon: CalendarCheck, to: '/plan' },
   { label: 'Wealth', icon: Landmark, to: '/wealth' },
   { label: 'Statements', icon: FileText, to: '/statements', inBar: false },
@@ -29,7 +30,7 @@ export function SignedIn() {
 function Ready() {
   const rules = useRules().data;
   return (
-    <EntryProvider propose={(amount, kind) => distribute(amount, rules?.[kind] ?? [])}>
+    <EntryProvider propose={(amount, kind) => distribute(amount, rules?.[kind] ?? [])} files={(entry) => entry.type !== 'reversal' && <Files transaction={entry.id} closed={entry.voided_at !== null} />}>
       <Frame />
     </EntryProvider>
   );
