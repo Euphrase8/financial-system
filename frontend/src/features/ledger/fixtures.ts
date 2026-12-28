@@ -2,7 +2,7 @@ import type { Account, Category, Transaction } from './api';
 
 /** Records for tests. */
 export const account = (values: Partial<Account> = {}): Account => ({
-  id: 'crdb', name: 'CRDB', kind: 'bank', provider: 'crdb', position: 1, archived_at: null,
+  id: 'crdb', name: 'CRDB', kind: 'bank', provider: 'crdb', number_end: '', position: 1, archived_at: null,
   balance: 50_000_000, set_aside: 0, free: 50_000_000, last_check: null, ...values,
 });
 

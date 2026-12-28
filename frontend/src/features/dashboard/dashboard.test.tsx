@@ -8,7 +8,7 @@ import { EntryProvider } from '@/features/ledger/EntryProvider';
 import { account, category } from '@/features/ledger/fixtures';
 import { setAmountsHidden, useAmountsHidden } from '@/lib/privacy';
 import { refuse, serve } from '@/test/server';
-import type { Home } from './api';
+import type { Analytics, Home } from './api';
 import { HomePage } from './HomePage';
 import { noticeOf } from './home';
 
@@ -34,6 +34,13 @@ const home: Home = {
   goals: [], investments: [],
 };
 
+const analytics: Analytics = {
+  from: '2026-12-01', to: '2026-12-28', income: 200_000_000, spent: 5_050_000, fees: 50_000, fees_id: 'fees', sources: [],
+  spending: [{ id: 'food', name: 'Food', amount: 5_000_000 }], before: { income: 100_000_000, spent: 10_100_000 },
+  balances: [{ on: '2026-12-27', balance: 160_000_000 }, { on: '2026-12-28', balance: 170_000_000 }],
+  spans: [{ from: '2026-12-15', to: '2026-12-21', income: 200_000_000, spent: 0 }, { from: '2026-12-22', to: '2026-12-28', income: 0, spent: 5_050_000 }],
+};
+
 function Frame() {
   return (
     <EntryProvider propose={() => []}>
@@ -44,7 +51,7 @@ function Frame() {
 
 function open(answer: () => unknown = () => ({ data: home })) {
   serve({
-    'GET /me': () => ({ data: me }), 'GET /dashboard': answer, 'GET /accounts': () => ({ data: home.accounts }), 'GET /categories': () => ({ data: [category()] }),
+    'GET /me': () => ({ data: me }), 'GET /dashboard': answer, 'GET /dashboard/analytics': () => ({ data: analytics }), 'GET /accounts': () => ({ data: home.accounts }), 'GET /categories': () => ({ data: [category()] }),
     'GET /plan/items': () => ({ data: [] }), 'GET /capture/messages': () => ({ data: [] }),
   });
   const router = createMemoryRouter([{ element: <RequireSession />, children: [{ element: <Frame />, children: [{ path: '/', element: <HomePage /> }] }] }]);
@@ -71,7 +78,19 @@ test('leads with what is free, then what needs the person', async () => {
 
 test('opens the entries behind a category', async () => {
   open();
-  expect(await screen.findByRole('link', { name: 'Food' })).toHaveAttribute('href', '/activity?category_id=food&from=2026-12-01&to=2026-12-31');
+  expect(await screen.findByRole('link', { name: 'Food' })).toHaveAttribute('href', '/activity?category_id=food&from=2026-12-01&to=2026-12-28');
+});
+
+test('charts one period, compares it, and gives the numbers as a table', async () => {
+  open();
+  const flow = await screen.findByRole('region', { name: 'In and out' });
+  expect(await within(flow).findByText('+100%')).toBeVisible();
+  expect(within(flow).getByText('-50%')).toBeVisible();
+  expect(within(flow).getByText('97% of income')).toBeVisible();
+  await userEvent.click(within(flow).getByRole('button', { name: 'Show In and out as a table' }));
+  expect(within(flow).getByRole('row', { name: '15 Dec 2,000,000 0' })).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: '12 months' }));
+  expect(screen.getByRole('button', { name: '12 months' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('pays a bill with the filled form', async () => {

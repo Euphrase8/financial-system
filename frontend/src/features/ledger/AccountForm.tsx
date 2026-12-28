@@ -17,13 +17,13 @@ import { useLedgerWrite } from './queries';
 interface AccountFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Given, its name is changed. Missing, a new account is made. */
+  /** Given, it is changed. Missing, a new account is made. */
   account?: Account;
 }
 
 export function AccountForm({ open, onOpenChange, account }: AccountFormProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={account ? 'Rename account' : 'New account'}>
+    <Dialog open={open} onOpenChange={onOpenChange} title={account ? 'Change account' : 'New account'}>
       <Fields account={account} onDone={() => onOpenChange(false)} />
     </Dialog>
   );
@@ -35,12 +35,14 @@ function Fields({ account, onDone }: { account?: Account; onDone: () => void }) 
   const [name, setName] = useState(account?.name ?? '');
   const [provider, setProvider] = useState('other');
   const [kind, setKind] = useState<AccountKind>('bank');
+  const [digits, setDigits] = useState(account?.number_end ?? '');
   const [balance, setBalance] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const cash = (account?.kind ?? kind) === 'cash';
   const write = useLedgerWrite(() =>
     account
-      ? ledgerApi.changeAccount(account.id, { name: name.trim() })
-      : ledgerApi.addAccount({ client_id: clientId, name: name.trim(), kind, provider, opening_balance: toMinor(balance) }),
+      ? ledgerApi.changeAccount(account.id, { name: name.trim(), number_end: digits })
+      : ledgerApi.addAccount({ client_id: clientId, name: name.trim(), kind, provider, number_end: cash ? '' : digits, opening_balance: toMinor(balance) }),
   );
   const { state, run } = useAction(() => write.mutateAsync(undefined), {
     holdMs: 700,
@@ -92,6 +94,20 @@ function Fields({ account, onDone }: { account?: Account; onDone: () => void }) 
               options={(['mobile', 'bank', 'cash'] as const).map((value) => ({ value, label: accountKind[value], icon: accountIcon[value] }))}
               value={kind}
               onChange={(next) => next && setKind(next as AccountKind)}
+            />
+          )}
+        </FormField>
+      )}
+      {!cash && (
+        <FormField label="Last 4 digits of the number" hint="Finds this account in your messages" error={errors.number_end}>
+          {(control) => (
+            <Input
+              {...control}
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={4}
+              value={digits}
+              onChange={(event) => setDigits(event.target.value.replace(/\D/g, ''))}
             />
           )}
         </FormField>

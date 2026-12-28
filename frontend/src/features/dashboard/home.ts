@@ -1,5 +1,5 @@
 import type { StatusTone } from '@/components/shared/StatusText';
-import { formatDay, monthEnd, type Day } from '@/lib/dates';
+import { formatDay, type Day } from '@/lib/dates';
 import { moneyText } from '@/lib/money';
 import type { Home, NextStep, Warning } from './api';
 
@@ -38,12 +38,6 @@ export const steps: Record<NextStep, { title: string; action: string; to?: strin
   bill: { title: 'Add rent and other monthly bills', action: 'Add bill', to: '/plan' },
   entry: { title: 'Record the first thing you pay today', action: 'Add entry' },
 };
-
-/** The entries behind a figure of this month. */
-export function entriesOf({ month: { period } }: Home, filter: Record<string, string> = {}): string {
-  const from = `${period}-01`;
-  return `/activity?${new URLSearchParams({ ...filter, from, to: monthEnd(from) })}`;
-}
 
 export function paydayText({ payday }: Home): string {
   if (!payday) return 'Next 30 days';

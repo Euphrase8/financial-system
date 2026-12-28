@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Breadcrumb } from '@/components/shared/Breadcrumb';
+import { PageHeader } from '@/components/shared/PageHeader';
 import { ErrorState, LoadingState } from '@/components/shared/States';
 import { Button } from '@/components/ui/Button';
 import { useMe } from '@/features/identity/queries';
@@ -47,10 +47,7 @@ export function BuyPage() {
 
   return (
     <>
-      <header className="border-b border-line px-4 pt-3 pb-4 sm:px-6">
-        <Breadcrumb trail={[{ label: 'Plan', to: '/plan' }]} />
-        <h1 className="mt-1 text-lg font-semibold">Can I buy this?</h1>
-      </header>
+      <PageHeader title="Can I buy this?" trail={[{ label: 'Plan', to: '/plan' }]} />
       <div className="lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:divide-x lg:divide-line">
         <div>
           <form noValidate onSubmit={ask} className="grid gap-6 px-4 py-6 sm:px-6">

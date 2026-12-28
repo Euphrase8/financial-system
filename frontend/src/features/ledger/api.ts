@@ -20,6 +20,8 @@ export interface Account {
   name: string;
   kind: AccountKind;
   provider: string;
+  /** Last four digits of its number, or empty. */
+  number_end: string;
   position: number;
   archived_at: string | null;
   balance: number;
@@ -87,6 +89,7 @@ export interface NewAccount {
   name: string;
   kind: AccountKind;
   provider: string;
+  number_end?: string;
   opening_balance: number;
 }
 
@@ -118,7 +121,7 @@ const data = async <T>(answer: Promise<Single<T>>) => (await answer).data;
 export const ledgerApi = {
   accounts: (signal?: AbortSignal) => data(api<Single<Account[]>>('/accounts', { signal })),
   addAccount: (body: NewAccount) => data(api<Single<Account>>('/accounts', { method: 'POST', body })),
-  changeAccount: (id: string, body: { name?: string; archived?: boolean }) =>
+  changeAccount: (id: string, body: { name?: string; number_end?: string; archived?: boolean }) =>
     data(api<Single<Account>>(`/accounts/${id}`, { method: 'PATCH', body })),
   check: (id: string, body: { client_id: string; actual: number }) =>
     data(api<Single<Check>>(`/accounts/${id}/checks`, { method: 'POST', body })),

@@ -28,11 +28,15 @@ type Service struct {
 	plans    *planning.Service
 	wealth   *wealth.Service
 	forecast *forecast.Service
+	now      func() time.Time
 }
 
 func NewService(db *gorm.DB, money *ledger.Service, plans *planning.Service, belongings *wealth.Service, future *forecast.Service) *Service {
-	return &Service{db: db, ledger: money, plans: plans, wealth: belongings, forecast: future}
+	return &Service{db: db, ledger: money, plans: plans, wealth: belongings, forecast: future, now: time.Now}
 }
+
+// UseClock replaces the time in tests.
+func (s *Service) UseClock(now func() time.Time) { s.now = now }
 
 // Home reads every figure in one transaction, so they agree with each other.
 func (s *Service) Home(ctx context.Context, userID string) (view HomeResponse, err error) {

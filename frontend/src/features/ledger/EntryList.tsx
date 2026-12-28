@@ -36,7 +36,7 @@ export function EntryList({ pages, statement = false, more }: EntryListProps) {
     <div ref={list}>
       {[...days].map(([day, rows]) => (
         <section key={day} aria-label={dayTitle(day, zone)}>
-          <header className="sticky top-0 z-10 flex h-10 items-center justify-between gap-4 border-b border-line bg-sunken px-4 text-[13px] sm:px-6">
+          <header className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 flex h-10 items-center justify-between gap-4 border-b border-line bg-sunken px-4 text-[13px] sm:px-6">
             <h2 className="font-medium">{dayTitle(day, zone)}</h2>
             <span className="text-muted tabular-nums">{moneyText(totals.get(day) ?? 0, { signed: true })}</span>
           </header>

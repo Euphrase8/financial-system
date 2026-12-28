@@ -239,3 +239,39 @@ func TestUnclearIgnoredAndOthers(t *testing.T) {
 	o.Must(t, 422, "POST", "/capture/sms", body{"text": strings.Repeat("a\n\n", 201)})
 	server.Client().Must(t, 401, "GET", "/capture/messages", nil)
 }
+
+func TestOneMessageNamesBothAccounts(t *testing.T) {
+	o, _ := newOwner(t)
+	cash := o.make(t, "/accounts", body{"name": "Cash", "kind": "cash", "provider": "cash", "opening_balance": 0})
+	o.Must(t, 200, "PATCH", "/accounts/"+o.mpesa, body{"number_end": "5678"})
+	o.Must(t, 422, "PATCH", "/accounts/"+o.mpesa, body{"number_end": "0712345678"})
+	o.paste(t, "CRDB: TZS 20,000 transferred to 255712345678 on 27/12/2026 at 10:00. Fee TZS 500. Ref FT1234567")
+	list := o.list(t)
+	if len(list) != 1 || !list[0].Ready || list[0].AccountID != o.crdb || list[0].ToAccountID != o.mpesa {
+		t.Fatalf("by number: %+v", list)
+	}
+	// By its provider alone it may be somebody else's account, so it asks.
+	o.Must(t, 204, "POST", "/capture/messages/"+list[0].ID+"/ignore", nil)
+	o.paste(t, left)
+	if list = o.list(t); len(list) != 1 || list[0].Kind != "new" || list[0].Ready || list[0].ToAccountID != o.mpesa {
+		t.Fatalf("by provider: %+v", list)
+	}
+	o.Must(t, 204, "POST", "/capture/messages/"+list[0].ID+"/ignore", nil)
+	o.paste(t, "M-Pesa: umetoa Tsh 5,000 tarehe 27/12/2026 saa 11:00. Ada Tsh 300")
+	if list = o.list(t); len(list) != 1 || !list[0].Ready || list[0].AccountID != o.mpesa || list[0].ToAccountID != cash {
+		t.Fatalf("cash: %+v", list)
+	}
+}
+
+func TestTheFeeComesWithTheSecondMessage(t *testing.T) {
+	o, _ := newOwner(t)
+	o.paste(t, arrived)
+	list := o.list(t)
+	entry := o.entry("transfer", 100_000, o.crdb, "2026-12-27T10:01:00+03:00")
+	entry["to_account_id"], entry["to_reference"], entry["message_ids"] = o.mpesa, "MP7777777A", []string{list[0].ID}
+	saved := o.Must(t, 201, "POST", "/transactions", entry).Data["id"].(string)
+	o.paste(t, left)
+	if list = o.list(t); len(list) != 1 || list[0].Kind != "transfer" || list[0].Transaction.ID != saved || list[0].AccountID != o.crdb || list[0].ToAccountID != o.mpesa {
+		t.Fatalf("second: %+v", list)
+	}
+}

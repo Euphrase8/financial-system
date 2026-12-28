@@ -1,7 +1,7 @@
 import { Archive, ArchiveRestore, Ellipsis, FileSpreadsheet, Pencil } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Breadcrumb } from '@/components/shared/Breadcrumb';
+import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/States';
 import { SystemPage } from '@/components/system/SystemPage';
 import { Button } from '@/components/ui/Button';
@@ -42,20 +42,16 @@ function Statement({ account, split }: { account: Account; split: ReactNode }) {
   const pages = list.data?.pages ?? [];
   return (
     <>
-      <header className="border-b border-line px-4 pt-3 pb-6 sm:px-6">
-        <Breadcrumb trail={[{ label: 'Accounts', to: '/accounts' }]} />
-        <div className="mt-1 flex items-center justify-between gap-3">
-          <h1 className="min-w-0 truncate text-lg font-semibold">{account.name}</h1>
-          <AccountMenu account={account} />
-        </div>
-        <div className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
+      <PageHeader title={account.name} trail={[{ label: 'Accounts', to: '/accounts' }]} actions={<AccountMenu account={account} />} />
+      <section aria-label="Balance" className="border-b border-line px-4 py-6 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
           <div>
             <p className={cn('text-[36px] leading-none font-semibold tracking-tight tabular-nums', account.balance < 0 && 'text-danger')}>
               <span className="mr-2 text-base font-medium text-muted">{me.currency}</span>
               {moneyText(account.balance)}
             </p>
             <p className="mt-3 flex flex-wrap gap-x-4 text-[13px] text-muted">
-              <span>{account.archived_at ? 'Archived' : accountKind[account.kind]}</span>
+              <span>{account.archived_at ? 'Archived' : accountKind[account.kind]}{account.number_end && ` •••• ${account.number_end}`}</span>
               <span>
                 <CheckState account={account} />
               </span>
@@ -68,7 +64,7 @@ function Statement({ account, split }: { account: Account; split: ReactNode }) {
             </Button>
           )}
         </div>
-      </header>
+      </section>
       {split}
       {list.isPending && <LoadingState label="Loading entries" rows={6} />}
       {list.isError && pages.length === 0 && <ErrorState message={list.error.message} onRetry={() => void list.refetch()} />}
@@ -104,7 +100,7 @@ function AccountMenu({ account }: { account: Account }) {
           </MenuItem>
         )}
         <MenuItem icon={Pencil} onSelect={() => setRenaming(true)}>
-          Rename
+          Change
         </MenuItem>
         <MenuItem icon={archived ? ArchiveRestore : Archive} onSelect={toggle}>
           {archived ? 'Restore' : 'Archive'}

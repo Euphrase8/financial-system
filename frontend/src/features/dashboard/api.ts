@@ -44,6 +44,27 @@ export interface Home {
   investments: Investment[];
 }
 
+export type Period = '4w' | '13w' | '12m';
+
+/** Every chart of one period. All amounts are minor units. */
+export interface Analytics {
+  from: Day;
+  to: Day;
+  /** All money at the end of a day, from the first entry on. */
+  balances: { on: Day; balance: number }[];
+  /** Weeks or months, oldest first. */
+  spans: { from: Day; to: Day; income: number; spent: number }[];
+  income: number;
+  spent: number;
+  fees: number;
+  fees_id: string;
+  sources: CategoryTotal[];
+  spending: CategoryTotal[];
+  /** The same length of time before, when the records reach back that far. */
+  before: { income: number; spent: number } | null;
+}
+
 export const homeApi = {
+  analytics: async (period: Period, signal?: AbortSignal) => (await api<Single<Analytics>>('/dashboard/analytics', { query: { period }, signal })).data,
   home: async (signal?: AbortSignal) => (await api<Single<Home>>('/dashboard', { signal })).data,
 };

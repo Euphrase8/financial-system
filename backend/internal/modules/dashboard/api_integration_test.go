@@ -198,9 +198,9 @@ func TestHomeNeedsFewQueries(t *testing.T) {
 	var count atomic.Int32
 	counted := func(*gorm.DB) { count.Add(1) }
 	for name, err := range map[string]error{
-		"query": server.DB.Callback().Query().After("gorm:query").Register("test:query", counted),
-		"raw":   server.DB.Callback().Raw().After("gorm:raw").Register("test:raw", counted),
-		"row":   server.DB.Callback().Row().After("gorm:row").Register("test:row", counted),
+		"query": server.API.Callback().Query().After("gorm:query").Register("test:query", counted),
+		"raw":   server.API.Callback().Raw().After("gorm:raw").Register("test:raw", counted),
+		"row":   server.API.Callback().Row().After("gorm:row").Register("test:row", counted),
 	} {
 		if err != nil {
 			t.Fatal(name, err)
@@ -221,4 +221,60 @@ func TestHomeNeedsFewQueries(t *testing.T) {
 	if after > 20 || after != before {
 		t.Errorf("%d queries, then %d", before, after)
 	}
+}
+
+func TestAnalyticsAgreeWithTheEntries(t *testing.T) {
+	o, server := newOwner(t)
+	o.entry(t, "expense", 10_000, "Food", "2026-12-28")
+	o.entry(t, "expense", 40_000, "Rent", "2026-12-05")
+	o.entry(t, "income", 5_000, "Salary", "2026-12-21")
+	o.make(t, "/transactions", body{"type": "transfer", "amount": 20_000 * tzs, "fee": 500 * tzs, "account_id": o.crdb, "to_account_id": o.cash, "occurred_at": "2026-12-28T23:30:00+03:00"})
+	wrong := o.make(t, "/transactions", body{"type": "expense", "amount": 999 * tzs, "account_id": o.cash, "category_id": o.categories["Food"], "occurred_at": "2026-12-20T10:00:00+03:00"})
+	o.Must(t, 200, "POST", "/transactions/"+wrong+"/void", body{"client_id": newID()})
+	type answer struct {
+		From, To string
+		Balances []struct {
+			On      string
+			Balance int64
+		}
+		Spans []struct {
+			From, To      string
+			Income, Spent int64
+		}
+		Income, Spent int64
+		Before        *struct{ Income, Spent int64 }
+	}
+	for period, want := range map[string]struct {
+		from         string
+		spans, lines int
+	}{"4w": {"2026-12-01", 4, 28}, "13w": {"2026-09-29", 13, 28}, "12m": {"2026-01-01", 12, 4}} {
+		var got answer
+		o.Must(t, 200, "GET", "/dashboard/analytics?period="+period, nil).Into(t, &got)
+		var income, spent int64
+		for _, span := range got.Spans {
+			income, spent = income+span.Income, spent+span.Spent
+		}
+		if got.From != want.from || got.To != "2026-12-28" || len(got.Spans) != want.spans || len(got.Balances) != want.lines || got.Spans[len(got.Spans)-1].To != got.To {
+			t.Errorf("%s: %+v", period, got)
+		}
+		if income != 5_000*tzs || spent != 50_500*tzs || got.Income != income || got.Spent != spent || got.Before != nil {
+			t.Errorf("%s: columns %d and %d, totals %d and %d, before %v", period, income, spent, got.Income, got.Spent, got.Before)
+		}
+		if last := got.Balances[len(got.Balances)-1]; last.Balance != look(t, o.Client).Total || last.On != "2026-12-28" {
+			t.Errorf("%s ends at %+v", period, last)
+		}
+	}
+	// With older records there is something to compare with.
+	old := owner{Client: server.User(t)}
+	old.crdb = old.make(t, "/accounts", body{"name": "CRDB", "kind": "bank", "provider": "crdb", "opening_balance": 100 * tzs, "opening_on": "2026-11-03"})
+	var categories []struct{ ID, Name string }
+	old.Must(t, 200, "GET", "/categories", nil).Into(t, &categories)
+	old.make(t, "/transactions", body{"type": "expense", "amount": 30 * tzs, "account_id": old.crdb, "category_id": categories[0].ID, "occurred_at": "2026-11-30T23:59:00+03:00"})
+	var got answer
+	old.Must(t, 200, "GET", "/dashboard/analytics", nil).Into(t, &got)
+	if got.Before == nil || got.Before.Income+got.Before.Spent == 0 || got.Income+got.Spent != 0 {
+		t.Errorf("before: %+v", got)
+	}
+	o.Must(t, 422, "GET", "/dashboard/analytics?period=ever", nil)
+	server.Client().Must(t, 401, "GET", "/dashboard/analytics", nil)
 }

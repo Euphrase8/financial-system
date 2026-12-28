@@ -118,10 +118,9 @@ export function Warnings({ list }: { list: Warning[] }) {
 export function Bills({ home }: { home: Home }) {
   const { add } = useEntries();
   const { bills } = home;
-  if (bills.length === 0 && !home.payday) return null;
   const due = bills.reduce((sum, { month }) => sum + month.expected, 0);
   return (
-    <section aria-label="Bills" className="border-t border-line pt-5 pb-6">
+    <section aria-label="Bills" className="pt-5 pb-6">
       <div className="flex items-baseline justify-between gap-4 px-4 pb-3 sm:px-6">
         <h2 className="font-semibold">{paydayText(home)}</h2>
         <Link to="/plan" className="text-[13px] text-muted tabular-nums transition-colors hover:text-accent">
@@ -129,7 +128,7 @@ export function Bills({ home }: { home: Home }) {
         </Link>
       </div>
       {bills.length > 0 && (
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="divide-y divide-line border-t border-line">
           {bills.map((item) => {
             const { label, tone } = statusOf(item);
             return (

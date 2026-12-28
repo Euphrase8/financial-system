@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { StatusText, type StatusTone } from '@/components/shared/StatusText';
 import { ActionButton } from '@/components/ui/ActionButton';
@@ -14,7 +14,7 @@ import { useAccounts, useCategories, useLedgerWrite } from '@/features/ledger/qu
 import { cn } from '@/lib/cn';
 import { moneyText } from '@/lib/money';
 import { captureApi, type Message } from './api';
-import { draftOf, mergeOf } from './messages';
+import { aloneDraft, draftOf, isRoute, mergeOf } from './messages';
 
 const status: Record<Message['kind'], { label: string; tone: StatusTone }> = {
   new: { label: 'New', tone: 'info' },
@@ -32,19 +32,19 @@ export function MessageRow({ message, setAside }: { message: Message; /** What t
   const ignore = useLedgerWrite(captureApi.ignore);
   const link = useLedgerWrite((entry: Transaction) => captureApi.link(message.id, entry.id));
   const { reading, kind, other, transaction, ready } = message;
+  const route = isRoute(message);
   const name = (id: string) => accounts.find((account) => account.id === id)?.name;
   const fail = (error: unknown) => void toast.error(messageFor(error));
-  const { label, tone } = ready ? { label: 'Ready', tone: 'success' as const } : status[kind];
-  const title = other || kind === 'transfer' ? [name(message.account_id), name(message.to_account_id)].filter(Boolean).join(' to ') : reading.other_party || 'Message';
+  const { label, tone } = ready ? { label: 'Ready', tone: 'success' as const } : route && kind === 'new' ? { label: 'Your own account?', tone: 'warning' as const } : status[kind];
   const facts = [
     reading.occurred_at && momentText(reading.occurred_at, zone),
-    !other && kind !== 'transfer' && name(message.account_id),
+    !route && name(message.account_id),
     categories.find(({ id }) => id === message.category_id)?.name,
     reading.fee + reading.levy > 0 && `fee ${moneyText(reading.fee + reading.levy)}`,
     setAside > 0 && `sets aside ${moneyText(setAside)}`,
   ].filter(Boolean);
-  const open = (text: string, primary = false) => (
-    <Button className={cn('h-10 px-3 sm:h-9', primary && 'font-semibold')} onClick={() => add(draftOf(message))}>
+  const open = (text: string, draft = draftOf(message)) => (
+    <Button className="h-10 px-3 sm:h-9" onClick={() => add(draft)}>
       {text}
     </Button>
   );
@@ -54,7 +54,7 @@ export function MessageRow({ message, setAside }: { message: Message; /** What t
     </ActionButton>
   );
   const actions: Record<Message['kind'], ReactNode> = {
-    new: open('Open'),
+    new: route && !ready ? <>{open('Yes, transfer')}{open('No', aloneDraft(message))}</> : open('Open'),
     unclear: open('Open'),
     recorded: same('Done'),
     same: <>{same('Same entry')}{open('New entry')}</>,
@@ -65,7 +65,7 @@ export function MessageRow({ message, setAside }: { message: Message; /** What t
             One transfer
           </Button>
         )}
-        {open('Separate')}
+        {open('Separate', aloneDraft(message))}
       </>
     ),
   };
@@ -74,13 +74,22 @@ export function MessageRow({ message, setAside }: { message: Message; /** What t
     <li className="px-4 py-4 sm:px-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="truncate font-medium">{title}</p>
+          {route ? (
+            <p className="flex min-w-0 items-center gap-1.5 font-medium">
+              <span className="truncate">{name(message.account_id) ?? 'Unknown'}</span>
+              <ArrowRight role="img" aria-label="to" size={16} strokeWidth={1.75} className="shrink-0 text-muted" />
+              <span className="truncate">{name(message.to_account_id) ?? 'Unknown'}</span>
+            </p>
+          ) : (
+            <p className="truncate font-medium">{reading.other_party || 'Message'}</p>
+          )}
           <p className="mt-0.5 text-[13px] text-muted">{facts.join(', ')}</p>
+          {!route && kind !== 'unclear' && !message.account_id && <p className="mt-0.5 text-[13px] text-warning">Account not found. Choose it when you open this.</p>}
         </div>
         <div className="shrink-0 text-right">
           {reading.amount > 0 && (
-            <p className={cn('font-semibold tabular-nums', reading.direction === 'in' && !other && 'text-success')}>
-              {moneyText(other || !reading.direction ? reading.amount : reading.direction === 'in' ? reading.amount : -reading.amount, { signed: !other && Boolean(reading.direction) })}
+            <p className={cn('font-semibold tabular-nums', reading.direction === 'in' && !route && 'text-success')}>
+              {moneyText(route || !reading.direction ? reading.amount : reading.direction === 'in' ? reading.amount : -reading.amount, { signed: !route && Boolean(reading.direction) })}
             </p>
           )}
           <StatusText status={kind} label={label} tone={tone} className="text-[13px]" />

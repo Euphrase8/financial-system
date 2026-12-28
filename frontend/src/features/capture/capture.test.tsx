@@ -10,7 +10,7 @@ import { account, category } from '@/features/ledger/fixtures';
 import { serve } from '@/test/server';
 import type { Message } from './api';
 import { CapturePage } from './CapturePage';
-import { draftOf, mergeOf, pasteSummary } from './messages';
+import { aloneDraft, draftOf, mergeOf, pasteSummary } from './messages';
 
 const me: Me = {
   id: 'u1', name: 'Asha Juma', email: 'asha@example.com', currency: 'TZS', time_zone: 'Africa/Dar_es_Salaam',
@@ -97,4 +97,13 @@ test('says what became of the pasted text', () => {
     title: '2 messages to check', description: '1 was pasted before. 1 may hold a code or PIN, so it was not kept.',
   });
   expect(pasteSummary({ added: 0, known: 0, recorded: 0, refused: 0, too_long: 0 })).toEqual({ title: 'Nothing new', description: undefined });
+});
+
+test('asks when only the provider names the other account', async () => {
+  const half = message({ account_id: 'crdb', to_account_id: 'mpesa', category_id: '', ready: false }, { direction: 'in', reference: 'MP7' });
+  open([half]);
+  expect(await screen.findByText('Your own account?')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Yes, transfer' })).toBeVisible();
+  expect(draftOf(half)).toMatchObject({ type: 'transfer', account: 'crdb', toAccount: 'mpesa', reference: '', toReference: 'MP7' });
+  expect(aloneDraft(half)).toMatchObject({ type: 'income', account: 'mpesa', toAccount: undefined, reference: 'MP7' });
 });

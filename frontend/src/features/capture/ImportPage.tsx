@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Breadcrumb } from '@/components/shared/Breadcrumb';
+import { PageHeader } from '@/components/shared/PageHeader';
 import { FileDrop } from '@/components/shared/FileDrop';
 import { ErrorState, LoadingState } from '@/components/shared/States';
 import { SystemPage } from '@/components/system/SystemPage';
@@ -98,18 +98,18 @@ function Import({ account, accounts, categories }: ImportProps) {
 
   return (
     <>
-      <header className="border-b border-line px-4 pt-3 pb-5 sm:px-6">
-        <Breadcrumb trail={[{ label: 'Accounts', to: '/accounts' }, { label: account.name, to: `/accounts/${account.id}` }]} />
-        <div className="mt-1 flex items-center justify-between gap-3">
-          <h1 className="min-w-0 truncate text-lg font-semibold">Import statement</h1>
-          {answer && (
+      <PageHeader
+        title="Import statement"
+        trail={[{ label: 'Accounts', to: '/accounts' }, { label: account.name, to: `/accounts/${account.id}` }]}
+        actions={
+          answer && (
             <Button size="sm" variant="ghost" disabled={save.isPending} onClick={() => setAnswer(undefined)}>
               Change file
             </Button>
-          )}
-        </div>
-        {answer && <p className="mt-1 truncate text-[13px] text-muted">{file?.name}</p>}
-      </header>
+          )
+        }
+      />
+      {answer && <p className="truncate border-b border-line px-4 py-3 text-[13px] text-muted sm:px-6">{file?.name}</p>}
 
       {!answer && (
         <div className="px-4 py-6 sm:px-6">

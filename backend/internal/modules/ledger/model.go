@@ -83,6 +83,7 @@ type Account struct {
 	Name       string
 	Kind       string
 	Provider   string
+	NumberEnd  *string
 	Position   int
 	ArchivedAt *time.Time
 	CreatedAt  time.Time

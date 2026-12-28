@@ -75,7 +75,7 @@ func (s *Service) write(ctx context.Context, userID string, fn func(tx *gorm.DB)
 func (s *Service) Export(ctx context.Context, tx *gorm.DB) (any, error) {
 	file := map[string][]map[string]any{}
 	for name, query := range map[string]string{
-		"accounts":     "SELECT id, name, kind, provider, position, archived_at, created_at FROM accounts ORDER BY position, created_at",
+		"accounts":     "SELECT id, name, kind, provider, number_end, position, archived_at, created_at FROM accounts ORDER BY position, created_at",
 		"categories":   "SELECT id, name, direction, is_daily, archived_at FROM categories ORDER BY direction, name",
 		"transactions": "SELECT " + transactionColumns + " FROM transactions t ORDER BY t.occurred_at, t.created_at, t.id",
 		"lines":        "SELECT transaction_id, account_id, category_id, investment_id, debt_id, is_equity, amount FROM transaction_lines ORDER BY id",

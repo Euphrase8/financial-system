@@ -1,6 +1,7 @@
 package ledger
 
 import (
+	"regexp"
 	"slices"
 	"time"
 
@@ -21,6 +22,7 @@ type CreateAccountRequest struct {
 	Name           string `json:"name"`
 	Kind           string `json:"kind"`
 	Provider       string `json:"provider"`
+	NumberEnd      string `json:"number_end"` // last four digits, or empty
 	OpeningBalance int64  `json:"opening_balance"`
 	OpeningOn      string `json:"opening_on"` // the day tracking begins; today when empty
 }
@@ -35,6 +37,7 @@ func (r *CreateAccountRequest) validate() error {
 	if !slices.Contains(accountProviders, r.Provider) {
 		fields.Add("provider", "Choose a provider from the list")
 	}
+	checkNumberEnd(fields, r.NumberEnd)
 	fields.NotNegative("opening_balance", r.OpeningBalance)
 	if _, ok := request.Day(r.OpeningOn); r.OpeningOn != "" && !ok {
 		fields.Add("opening_on", "Choose a valid day")
@@ -42,10 +45,20 @@ func (r *CreateAccountRequest) validate() error {
 	return fields.Err()
 }
 
+var fourDigits = regexp.MustCompile(`^[0-9]{4}$`)
+
+// checkNumberEnd refuses more than four digits, so a full account number is never stored.
+func checkNumberEnd(fields request.Fields, digits string) {
+	if digits != "" && !fourDigits.MatchString(digits) {
+		fields.Add("number_end", "Enter the last 4 digits only")
+	}
+}
+
 type UpdateAccountRequest struct {
-	Name     *string `json:"name"`
-	Position *int    `json:"position"`
-	Archived *bool   `json:"archived"`
+	Name      *string `json:"name"`
+	NumberEnd *string `json:"number_end"`
+	Position  *int    `json:"position"`
+	Archived  *bool   `json:"archived"`
 }
 
 type CreateCategoryRequest struct {
@@ -196,6 +209,7 @@ type AccountResponse struct {
 	Name       string         `json:"name"`
 	Kind       string         `json:"kind"`
 	Provider   string         `json:"provider"`
+	NumberEnd  string         `json:"number_end"`
 	Position   int            `json:"position"`
 	ArchivedAt *time.Time     `json:"archived_at"`
 	Balance    int64          `json:"balance"`

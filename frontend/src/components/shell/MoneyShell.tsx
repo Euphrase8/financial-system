@@ -27,13 +27,16 @@ export function MoneyShell({ areas, name, onAdd, children }: MoneyShellProps) {
         Skip to content
       </a>
 
+      {/* Behind the clock of an installed phone app, so nothing shows above the page header. */}
+      <div aria-hidden className="fixed inset-x-0 top-0 z-20 h-[env(safe-area-inset-top)] bg-canvas print:hidden" />
+
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line lg:flex print:hidden">
-        <div className="flex h-14 shrink-0 items-center gap-2.5 px-5">
+        <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-line px-5">
           <img src="/icon.svg" alt="" className="size-6 rounded-md" />
           <span className="truncate font-semibold tracking-tight">{name}</span>
         </div>
         {onAdd && (
-          <div className="px-3 pt-1 pb-4">
+          <div className="p-3">
             <Button variant="primary" icon={Plus} iconMotion="turn" onClick={onAdd} className="w-full">
               Add
             </Button>

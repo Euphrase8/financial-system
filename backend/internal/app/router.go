@@ -76,7 +76,7 @@ func build(cfg config.Config, db *gorm.DB, now func() time.Time, sender mail.Sen
 	messages := capture.NewService(db, money, belongings)
 	people.OnExport("capture", messages.Export)
 	papers := statements.NewService(db, money, belongings)
-	for _, service := range []interface{ UseClock(func() time.Time) }{money, plans, belongings, future, messages, papers} {
+	for _, service := range []interface{ UseClock(func() time.Time) }{money, plans, belongings, future, messages, papers, home} {
 		service.UseClock(now)
 	}
 

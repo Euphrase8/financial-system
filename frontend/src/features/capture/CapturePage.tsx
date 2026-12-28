@@ -19,7 +19,7 @@ import { toMinor } from '@/lib/money';
 import { takeShared } from '@/lib/shared';
 import { captureApi, type Message } from './api';
 import { MessageRow } from './MessageRow';
-import { bodyOf, draftOf, pasteSummary } from './messages';
+import { bodyOf, draftOf, isRoute, pasteSummary } from './messages';
 import { useMessages } from './queries';
 
 /** Saves one after the other, and says which one stopped it. What was saved stays saved. */
@@ -43,7 +43,7 @@ export function CapturePage() {
   }, []);
 
   const sharesOf = (message: Message): DraftShare[] => {
-    if (message.reading.direction !== 'in') return [];
+    if (message.reading.direction !== 'in' || isRoute(message)) return [];
     const salary = isSalary(newDraft(zone, draftOf(message)), categories.find(({ id }) => id === message.category_id)?.name);
     return distribute(message.reading.amount, rules?.[salary ? 'salary' : 'income'] ?? []);
   };

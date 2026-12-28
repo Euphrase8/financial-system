@@ -1,6 +1,6 @@
 import { Archive, ArchiveRestore, Ellipsis, Pencil } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Breadcrumb } from '@/components/shared/Breadcrumb';
+import { PageHeader } from '@/components/shared/PageHeader';
 import { IconButton } from '@/components/ui/IconButton';
 import { Menu, MenuItem } from '@/components/ui/Menu';
 import { toast } from '@/components/ui/toast';
@@ -24,10 +24,8 @@ export function RecordHeader({ title, archived, onChange, archive, children }: R
       onError: (error) => void toast.error(messageFor(error)),
     });
   return (
-    <header className="border-b border-line px-4 pt-3 pb-6 sm:px-6">
-      <Breadcrumb trail={[{ label: 'Wealth', to: '/wealth' }]} />
-      <div className="mt-1 flex items-center justify-between gap-3">
-        <h1 className="min-w-0 truncate text-lg font-semibold">{title}</h1>
+    <>
+      <PageHeader title={title} trail={[{ label: 'Wealth', to: '/wealth' }]} actions={
         <Menu trigger={<IconButton icon={Ellipsis} label="More actions" loading={write.isPending} />}>
           <MenuItem icon={Pencil} onSelect={onChange}>
             Change
@@ -36,10 +34,12 @@ export function RecordHeader({ title, archived, onChange, archive, children }: R
             {archived ? 'Restore' : 'Archive'}
           </MenuItem>
         </Menu>
-      </div>
+      } />
+      <section aria-label="Summary" className="border-b border-line px-4 pt-2 pb-6 sm:px-6">
       {archived && <p className="text-[13px] text-muted">Archived</p>}
       {children}
-    </header>
+      </section>
+    </>
   );
 }
 

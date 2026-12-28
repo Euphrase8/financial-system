@@ -45,7 +45,7 @@ func (s *Service) accountsAt(ctx context.Context, tx *gorm.DB, at *time.Time) ([
 		args = append(args, *at)
 	}
 	err = tx.WithContext(ctx).Raw(`
-		SELECT a.id, a.name, a.kind, a.provider, a.position, a.archived_at, a.created_at, coalesce(b.balance, 0)::bigint AS balance,
+		SELECT a.id, a.name, a.kind, a.provider, a.number_end, a.position, a.archived_at, a.created_at, coalesce(b.balance, 0)::bigint AS balance,
 		       c.id AS check_id, coalesce(c.actual, 0) AS check_actual, coalesce(k.balance, 0)::bigint AS check_balance,
 		       coalesce(c.checked_at, now()) AS checked_at
 		FROM accounts a
@@ -65,9 +65,13 @@ func (s *Service) accountsAt(ctx context.Context, tx *gorm.DB, at *time.Time) ([
 	}
 	accounts := make([]AccountResponse, len(rows))
 	for i, row := range rows {
+		end := ""
+		if row.NumberEnd != nil {
+			end = *row.NumberEnd
+		}
 		aside := setAside[row.ID]
 		accounts[i] = AccountResponse{
-			ID: row.ID, Name: row.Name, Kind: row.Kind, Provider: row.Provider, Position: row.Position, ArchivedAt: row.ArchivedAt,
+			ID: row.ID, Name: row.Name, Kind: row.Kind, Provider: row.Provider, NumberEnd: end, Position: row.Position, ArchivedAt: row.ArchivedAt,
 			Balance: row.Balance, SetAside: aside, Free: row.Balance - aside,
 		}
 		if row.CheckID != nil {
@@ -108,9 +112,9 @@ func (s *Service) CreateAccount(ctx context.Context, userID string, req CreateAc
 		return view, false, err
 	}
 	err = s.write(ctx, userID, func(tx *gorm.DB) error {
-		result := tx.Exec(`INSERT INTO accounts (id, user_id, name, kind, provider, position)
-			VALUES (?, ?, ?, ?, ?, (SELECT coalesce(max(position), 0) + 1 FROM accounts)) ON CONFLICT (id) DO NOTHING`,
-			req.ClientID, userID, req.Name, req.Kind, req.Provider)
+		result := tx.Exec(`INSERT INTO accounts (id, user_id, name, kind, provider, number_end, position)
+			VALUES (?, ?, ?, ?, ?, nullif(?, ''), (SELECT coalesce(max(position), 0) + 1 FROM accounts)) ON CONFLICT (id) DO NOTHING`,
+			req.ClientID, userID, req.Name, req.Kind, req.Provider, req.NumberEnd)
 		if database.IsDuplicate(result.Error) {
 			return fieldConflict("name", "You already have an account with this name")
 		}
@@ -153,6 +157,13 @@ func (s *Service) UpdateAccount(ctx context.Context, userID, id string, req Upda
 	fields, changes := request.Fields{}, map[string]any{}
 	if req.Name != nil {
 		changes["name"] = fields.Text("name", *req.Name, 1, 60)
+	}
+	if req.NumberEnd != nil {
+		checkNumberEnd(fields, *req.NumberEnd)
+		changes["number_end"] = *req.NumberEnd
+		if *req.NumberEnd == "" {
+			changes["number_end"] = nil
+		}
 	}
 	if req.Position != nil {
 		if *req.Position < 0 || *req.Position > 1000 {
