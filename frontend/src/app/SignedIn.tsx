@@ -1,4 +1,4 @@
-import { ReceiptText, Settings, Wallet } from 'lucide-react';
+import { CalendarCheck, ReceiptText, Settings, Wallet } from 'lucide-react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { MoneyShell } from '@/components/shell/MoneyShell';
 import type { NavArea } from '@/components/shell/navigation';
@@ -11,6 +11,7 @@ import { productName } from './product';
 const areas: NavArea[] = [
   { label: 'Accounts', icon: Wallet, to: '/accounts' },
   { label: 'Activity', icon: ReceiptText, to: '/activity' },
+  { label: 'Plan', icon: CalendarCheck, to: '/plan' },
   { label: 'Settings', icon: Settings, to: '/settings' },
 ];
 

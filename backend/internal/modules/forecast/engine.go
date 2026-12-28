@@ -38,7 +38,7 @@ type Input struct {
 	Free      int64
 	DailyUse  int64
 	Emergency int64
-	Events    []Event // only those after today; use Occurrences to build them
+	Events    []Event // only those after today; planning.Events builds them
 }
 
 type Purchase struct {
@@ -144,24 +144,6 @@ func lowestFrom(points []Point, from, to int) Point {
 		}
 	}
 	return low
-}
-
-// MonthDay is the due day inside a month. Day 31 becomes the last day of a short month.
-func MonthDay(year int, month time.Month, day int) time.Time {
-	last := time.Date(year, month+1, 0, 0, 0, 0, 0, time.UTC).Day()
-	return time.Date(year, month, min(day, last), 0, 0, 0, 0, time.UTC)
-}
-
-// Occurrences lists a monthly item's due dates after `after`, up to and including `until`.
-func Occurrences(dueDay int, startsOn, after, until time.Time) []time.Time {
-	var dates []time.Time
-	for month := time.Date(after.Year(), after.Month(), 1, 0, 0, 0, 0, time.UTC); !month.After(until); month = month.AddDate(0, 1, 0) {
-		on := MonthDay(month.Year(), month.Month(), dueDay)
-		if on.After(after) && !on.After(until) && !on.Before(startsOn) {
-			dates = append(dates, on)
-		}
-	}
-	return dates
 }
 
 // SortEvents orders events by day, with outgoing money first on the same day.

@@ -48,6 +48,8 @@ type Entry struct {
 	Reference    string
 	ToReference  string
 	Source       string
+	PlanItemID   string // the planned bill or income that this entry settles
+	Period       string // for this month, such as 2026-12
 }
 
 // Posted tells hooks and callers what was saved.

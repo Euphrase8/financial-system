@@ -36,6 +36,11 @@ export function EntryFields({ draft, errors, accounts, categories, correcting, c
 
   return (
     <div className="grid gap-6">
+      {draft.plan && (
+        <p className="border-b border-line pb-4 text-[13px] text-muted">
+          Settles <span className="font-medium text-ink">{draft.plan.title}</span> for {draft.plan.monthName}
+        </p>
+      )}
       <FormField label="Amount" error={errors.amount}>
         {(control) => (
           <MoneyInput
@@ -48,7 +53,7 @@ export function EntryFields({ draft, errors, accounts, categories, correcting, c
           />
         )}
       </FormField>
-      {!correcting && <RecentAmounts draft={draft} onPick={(amount) => change({ amount })} />}
+      {!correcting && !draft.plan && <RecentAmounts draft={draft} onPick={(amount) => change({ amount })} />}
       {!transfer && !opening && (
         <FormField label="Category" error={errors.category_id}>
           {(control) => (

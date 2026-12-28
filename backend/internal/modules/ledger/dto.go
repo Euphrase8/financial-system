@@ -86,6 +86,8 @@ type EntryRequest struct {
 	Reference   string    `json:"reference"`
 	ToReference string    `json:"to_reference"`
 	Source      string    `json:"source"`
+	PlanItemID  string    `json:"plan_item_id"`
+	Period      string    `json:"period"`
 }
 
 func (r EntryRequest) entry() Entry {
@@ -94,6 +96,7 @@ func (r EntryRequest) entry() Entry {
 		AccountID: r.AccountID, ToAccountID: r.ToAccountID, CategoryID: r.CategoryID,
 		OccurredAt: r.OccurredAt, Payee: r.Payee, Note: r.Note,
 		Reference: r.Reference, ToReference: r.ToReference, Source: r.Source,
+		PlanItemID: r.PlanItemID, Period: r.Period,
 	}
 }
 
@@ -139,7 +142,22 @@ func (e *Entry) validate(now time.Time) error {
 	if e.Kind == Income && e.Fee > 0 {
 		fields.Add("fee", "Income has no fee. Record the amount that arrived.")
 	}
+	e.validatePlan(fields)
 	return fields.Err()
+}
+
+func (e *Entry) validatePlan(fields request.Fields) {
+	if e.PlanItemID == "" && e.Period == "" {
+		return
+	}
+	if !request.IsID(e.PlanItemID) {
+		fields.Add("plan_item_id", "Choose a planned item")
+	} else if e.Kind != Income && e.Kind != Expense {
+		fields.Add("plan_item_id", "Only income and expenses settle a plan")
+	}
+	if _, ok := request.Month(e.Period); !ok {
+		fields.Add("period", "Choose a month")
+	}
 }
 
 type AccountResponse struct {

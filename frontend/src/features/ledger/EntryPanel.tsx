@@ -47,7 +47,7 @@ export function EntryPanel({ start, original, open, onOpenChange }: EntryPanelPr
         setTyped({ ...draft, clientId: newId() });
         throw new Error('Your first try was saved after all. Close this and correct it in Activity.');
       }
-      if (!original && draft.type !== 'opening') {
+      if (!original && !draft.plan && draft.type !== 'opening') {
         setLast({ ...last, [draft.type]: { account: draft.account, toAccount: draft.toAccount, category: draft.category } });
       }
     },
@@ -98,7 +98,7 @@ export function EntryPanel({ start, original, open, onOpenChange }: EntryPanelPr
           label="Type of entry"
           className="-mt-3 mb-6"
           value={draft.type}
-          onChange={(type) => change({ type: type as EntryType })}
+          onChange={(type) => change({ type: type as EntryType, plan: undefined })}
           tabs={types.map((type) => ({ ...type, content: fields }))}
         />
       )}

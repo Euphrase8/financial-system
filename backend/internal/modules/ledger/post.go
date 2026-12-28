@@ -275,14 +275,29 @@ func (s *Service) Correct(ctx context.Context, userID, id string, req EntryReque
 		if err := tx.Raw("SELECT gen_random_uuid()").Scan(&reversalClientID).Error; err != nil {
 			return fmt.Errorf("make client id: %w", err)
 		}
+		entry := req.entry()
+		entry.Source = original.Source
+		var links []CorrectedFunc
+		for _, hook := range s.onCorrecting {
+			link, err := hook(ctx, tx, userID, id, entry)
+			if err != nil {
+				return err
+			}
+			if link != nil {
+				links = append(links, link)
+			}
+		}
 		if err := s.Void(ctx, tx, userID, id, reversalClientID); err != nil {
 			return err
 		}
-		entry := req.entry()
-		entry.Source = original.Source
 		posted, _, err := s.Post(ctx, tx, userID, entry)
 		if err != nil {
 			return err
+		}
+		for _, link := range links {
+			if err := link(posted.ID); err != nil {
+				return err
+			}
 		}
 		view, err = viewOne(tx, posted.ID)
 		return err

@@ -101,6 +101,9 @@ export interface EntryBody {
   note: string;
   reference: string;
   to_reference?: string;
+  plan_item_id?: string;
+  /** 2026-12 */
+  period?: string;
 }
 
 const data = async <T>(answer: Promise<Single<T>>) => (await answer).data;

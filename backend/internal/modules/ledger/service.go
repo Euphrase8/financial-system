@@ -15,27 +15,34 @@ type (
 	PostedHook func(ctx context.Context, tx *gorm.DB, userID string, posted Posted) error
 	// VoidedHook takes that work back.
 	VoidedHook func(ctx context.Context, tx *gorm.DB, userID, transactionID, reversalID string) error
+	// CorrectingHook runs before the old entry is cancelled. What it returns links the
+	// new entry to whatever the old one belonged to; nil means nothing.
+	CorrectingHook func(ctx context.Context, tx *gorm.DB, userID, originalID string, corrected Entry) (CorrectedFunc, error)
+	CorrectedFunc  func(newID string) error
 	// SetAsideFunc returns the money reserved in each account.
 	SetAsideFunc func(ctx context.Context, tx *gorm.DB) (map[string]int64, error)
 )
 
 type Service struct {
-	db       *gorm.DB
-	now      func() time.Time
-	onPosted []PostedHook
-	onVoided []VoidedHook
-	setAside SetAsideFunc
+	db           *gorm.DB
+	now          func() time.Time
+	onPosted     []PostedHook
+	onVoided     []VoidedHook
+	onCorrecting []CorrectingHook
+	setAside     SetAsideFunc
 }
 
 func NewService(db *gorm.DB) *Service {
 	return &Service{db: db, now: time.Now, setAside: func(context.Context, *gorm.DB) (map[string]int64, error) { return nil, nil }}
 }
 
-// The next three must be called before the server starts.
+// The next four must be called before the server starts.
 
 func (s *Service) OnPosted(hook PostedHook) { s.onPosted = append(s.onPosted, hook) }
 
 func (s *Service) OnVoided(hook VoidedHook) { s.onVoided = append(s.onVoided, hook) }
+
+func (s *Service) OnCorrecting(hook CorrectingHook) { s.onCorrecting = append(s.onCorrecting, hook) }
 
 func (s *Service) UseSetAside(setAside SetAsideFunc) { s.setAside = setAside }
 

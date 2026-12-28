@@ -19,8 +19,8 @@ Base path `/api/v1`. JSON in and out. Session in an HttpOnly cookie. Writes need
 | | `GET POST /categories`, `PATCH /categories/:id` | categories |
 | | `GET POST /transactions`, `GET PUT /transactions/:id` | list with filters, record, open, correct |
 | | `POST /transactions/:id/void` | cancel with a reversal |
-| planning | `GET POST /plan/items`, `PATCH /plan/items/:id` | salary, income and monthly purchases; `?month=` gives status |
-| | `POST DELETE /plan/items/:id/skip` | skip or restore one month |
+| planning | `GET POST /plan/items`, `PATCH /plan/items/:id` | salary, income and monthly purchases; `?month=2026-12` gives those due that month with status, expected and actual |
+| | `POST DELETE /plan/items/:id/skip` | skip or restore one month: `{"period": "2026-12"}` |
 | | `GET /plan/daily` | limit, spent today, left, average, last 14 days |
 | wealth | `GET POST /goals`, `PATCH /goals/:id`, `POST /goals/:id/moves` | akiba; a move sets aside or releases |
 | | `GET POST /investments`, `GET PATCH /investments/:id` | by title |
@@ -49,7 +49,7 @@ POST /transactions
 }
 ```
 The list takes `q`, `account_id`, `category_id`, `type`, `from`, `to`, `corrections=true`, `page` and `limit`, and adds `days` with the change of each whole day. With `account_id` each row has the `balance` after it. `GET /accounts?at=` gives the balances of a moment.
-`plan_item_id`, `period`, `distribution`, `attachment_id` and `message_id` are refused until the module that owns them exists.
+`plan_item_id` and `period` come together and settle that month; a second payment is 409. `distribution`, `attachment_id` and `message_id` are refused until the module that owns them exists.
 Accounts, categories and checks use their `client_id` as `id`. An account also takes `opening_balance` and `opening_on`.
 
 `type` is `income`, `expense` or `transfer`. `distribution` is only for income and cannot be more than its amount. A repeated `client_id` answers 200 with the first transaction instead of 201.

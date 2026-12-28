@@ -4,6 +4,8 @@ import (
 	"errors"
 	"testing"
 	"time"
+
+	"financial-system/backend/internal/platform/calendar"
 )
 
 func on(text string) time.Time {
@@ -19,7 +21,7 @@ func example() Input {
 	in := Input{Today: on("2026-12-28"), Free: 1_700_000, DailyUse: 15_000, Emergency: 500_000}
 	until := in.Today.AddDate(0, 0, SearchDays+CheckDays)
 	add := func(title string, day int, amount int64) {
-		for _, due := range Occurrences(day, in.Today, in.Today, until) {
+		for _, due := range calendar.Occurrences(day, in.Today, in.Today, until) {
 			in.Events = append(in.Events, Event{On: due, Title: title, Amount: amount})
 		}
 	}
@@ -81,19 +83,6 @@ func TestRejectsBadInput(t *testing.T) {
 	} {
 		if _, err := Check(in, p); !errors.Is(err, ErrInput) {
 			t.Errorf("%s: got %v", name, err)
-		}
-	}
-}
-
-func TestShortMonths(t *testing.T) {
-	got := Occurrences(31, on("2027-01-01"), on("2027-01-31"), on("2027-04-30"))
-	want := []string{"2027-02-28", "2027-03-31", "2027-04-30"}
-	if len(got) != len(want) {
-		t.Fatalf("got %v", got)
-	}
-	for i, day := range want {
-		if !got[i].Equal(on(day)) {
-			t.Errorf("got %s, want %s", got[i], day)
 		}
 	}
 }

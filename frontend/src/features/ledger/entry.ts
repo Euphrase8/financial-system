@@ -20,6 +20,8 @@ export interface Draft {
   note: string;
   reference: string;
   toReference: string;
+  /** The month of a planned bill or income that this entry settles. */
+  plan?: { id: string; period: string; title: string; monthName: string };
 }
 
 export type LastUsed = Partial<Record<EntryType, { account?: string; toAccount?: string; category?: string }>>;
@@ -95,6 +97,7 @@ export function toBody(draft: Draft, timeZone: string): EntryBody {
     payee: draft.payee.trim(),
     note: draft.note.trim(),
     reference: draft.reference.trim(),
+    ...(draft.plan ? { plan_item_id: draft.plan.id, period: draft.plan.period } : {}),
   };
 }
 

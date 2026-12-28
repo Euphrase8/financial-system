@@ -1,0 +1,69 @@
+package ledger
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"gorm.io/gorm"
+)
+
+// What other modules may ask, inside their own transaction.
+
+// CheckTargets refuses an account or category that an entry of this kind could not use.
+func (s *Service) CheckTargets(ctx context.Context, tx *gorm.DB, kind Kind, accountID, categoryID string) error {
+	return checkTargets(tx.WithContext(ctx), Entry{Kind: kind, AccountID: accountID, CategoryID: categoryID})
+}
+
+// Amounts maps transactions to their amounts, without fees.
+func (s *Service) Amounts(ctx context.Context, tx *gorm.DB, ids []string) (map[string]int64, error) {
+	amounts := make(map[string]int64, len(ids))
+	if len(ids) == 0 {
+		return amounts, nil
+	}
+	var rows []transaction
+	if err := tx.WithContext(ctx).Raw("SELECT id, amount FROM transactions WHERE id IN ?", ids).Scan(&rows).Error; err != nil {
+		return nil, fmt.Errorf("load amounts: %w", err)
+	}
+	for _, row := range rows {
+		amounts[row.ID] = row.Amount
+	}
+	return amounts, nil
+}
+
+// DailySpending sums expenses in daily categories by the person's own day, from the first
+// day to the last. Entries in except are left out.
+func (s *Service) DailySpending(ctx context.Context, tx *gorm.DB, first, last time.Time, location *time.Location, except []string) (map[string]int64, error) {
+	query := `SELECT to_char(t.occurred_at AT TIME ZONE ?, 'YYYY-MM-DD') AS "on", sum(l.amount)::bigint AS change
+		FROM transactions t JOIN transaction_lines l ON l.transaction_id = t.id JOIN categories c ON c.id = l.category_id
+		WHERE t.type = 'expense' AND t.voided_at IS NULL AND c.is_daily AND t.occurred_at >= ? AND t.occurred_at < ?`
+	args := []any{location.String(), startOf(first, location), startOf(last.AddDate(0, 0, 1), location)}
+	if len(except) > 0 {
+		query, args = query+" AND t.id NOT IN ?", append(args, except)
+	}
+	var rows []DayTotal
+	if err := tx.WithContext(ctx).Raw(query+" GROUP BY 1", args...).Scan(&rows).Error; err != nil {
+		return nil, fmt.Errorf("daily spending: %w", err)
+	}
+	days := make(map[string]int64, len(rows))
+	for _, row := range rows {
+		days[row.On] = row.Change
+	}
+	return days, nil
+}
+
+// FirstRecordedAt is the moment of the earliest entry that the person recorded, or nil.
+func (s *Service) FirstRecordedAt(ctx context.Context, tx *gorm.DB) (*time.Time, error) {
+	var row struct{ First *time.Time }
+	err := tx.WithContext(ctx).Raw(`SELECT min(occurred_at) AS first FROM transactions
+		WHERE voided_at IS NULL AND type NOT IN ('opening', 'reversal')`).Scan(&row).Error
+	if err != nil {
+		return nil, fmt.Errorf("find first entry: %w", err)
+	}
+	return row.First, nil
+}
+
+// startOf is the moment a calendar day begins where the person lives.
+func startOf(day time.Time, location *time.Location) time.Time {
+	return time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, location)
+}

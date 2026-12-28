@@ -12,6 +12,7 @@ import { AccountPage } from '@/features/ledger/AccountPage';
 import { AccountsPage } from '@/features/ledger/AccountsPage';
 import { ActivityPage } from '@/features/ledger/ActivityPage';
 import { SetupPage } from '@/features/ledger/SetupPage';
+import { PlanPage } from '@/features/planning/PlanPage';
 import { ApiError } from '@/lib/api';
 import { SignedIn } from './SignedIn';
 import { brand } from './product';
@@ -51,6 +52,7 @@ const router = createBrowserRouter([
               { path: '/accounts', element: <AccountsPage /> },
               { path: '/accounts/:id', element: <AccountPage /> },
               { path: '/activity', element: <ActivityPage /> },
+              { path: '/plan', element: <PlanPage /> },
               { path: '/settings', element: <SettingsPage /> },
             ],
           },

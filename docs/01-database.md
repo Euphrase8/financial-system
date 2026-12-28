@@ -10,6 +10,7 @@ The schema is written and tested in `backend/migrations`. Change it only with a 
 | 000004 wealth | `goals`, `investments`, `investment_valuations`, `debts`, `allocations`, `distribution_rules` |
 | 000005 forecast | `purchase_checks`, `forecast_snapshots` |
 | 000006 capture | `raw_messages`, `attachments` |
+| 000007 keep settled plan | planned amount and day on `plan_settlements` |
 
 ## Lines for each kind of entry
 Plus puts money in, minus takes it out. `A` is the amount and `F` the fee.
