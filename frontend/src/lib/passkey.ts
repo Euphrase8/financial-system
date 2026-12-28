@@ -1,4 +1,5 @@
 import {
+  WebAuthnAbortService,
   browserSupportsWebAuthn,
   startAuthentication,
   startRegistration,
@@ -13,6 +14,9 @@ interface Question<T> {
 }
 
 export const canUsePasskeys = (): boolean => browserSupportsWebAuthn();
+
+/** Takes back a question that is still open, for example after the PIN was typed. */
+export const stopAsking = (): void => WebAuthnAbortService.cancelCeremony();
 
 /** What the person calls it on this device. */
 export function quickName(): string {

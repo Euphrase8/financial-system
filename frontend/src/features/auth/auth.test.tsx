@@ -163,6 +163,8 @@ describe('auth pages', () => {
   function quickly(changes: Partial<NonNullable<AuthApi['quick']>> = {}) {
     return {
       faceName: 'Face ID or Touch ID',
+      askAtOnce: () => false,
+      stopFace: vi.fn(),
       known: vi.fn<NonNullable<AuthApi['quick']>['known']>(() => undefined),
       offer: vi.fn(() => Promise.resolve({ person, pin: true, face: true })),
       later: vi.fn(),
@@ -247,6 +249,17 @@ describe('auth pages', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Use Face ID or Touch ID' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('It was stopped');
     await userEvent.click(screen.getByRole('button', { name: 'Use Face ID or Touch ID' }));
+    await waitFor(() => expect(onSignedIn).toHaveBeenCalledOnce());
+  });
+
+  it('asks for the fingerprint or face at once, and stays quiet when the browser wants a tap', async () => {
+    const quick = quickly({ known: () => known, askAtOnce: () => true, openWithFace: vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error('It was stopped')).mockResolvedValue() });
+    const { onSignedIn } = setup({ quick });
+    await waitFor(() => expect(quick.openWithFace).toHaveBeenCalledOnce());
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Use Face ID or Touch ID' })).not.toHaveAttribute('aria-busy'));
+    await userEvent.click(screen.getByText('Welcome back,', { exact: false, selector: 'p' }));
+    expect(await screen.findByText('Welcome back, Asha')).toBeInTheDocument();
     await waitFor(() => expect(onSignedIn).toHaveBeenCalledOnce());
   });
 

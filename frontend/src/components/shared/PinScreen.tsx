@@ -1,7 +1,9 @@
 import { Delete } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { SuccessMoment } from '@/components/motion/SuccessMoment';
 import { cn } from '@/lib/cn';
+import { haptic } from '@/lib/haptic';
 
 const LENGTH = 4;
 
@@ -16,10 +18,14 @@ interface PinScreenProps {
   extra?: ReactNode;
   /** Lies over the page that opened it. */
   over?: boolean;
+  /** Replaces everything once it worked. */
+  success?: { title: string; text?: string };
+  /** A tap beside the controls. The same action has a button of its own. */
+  onTap?: () => void;
 }
 
 /** Four boxes with a keypad of their own, so no keyboard slides over them. Without `onPin` there is no keypad. */
-export function PinScreen({ title, children, onPin, message, extra, over = false }: PinScreenProps) {
+export function PinScreen({ title, children, onPin, message, extra, over = false, success, onTap }: PinScreenProps) {
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -27,7 +33,7 @@ export function PinScreen({ title, children, onPin, message, extra, over = false
   useEffect(() => heading.current?.focus({ preventScroll: true }), [title]);
 
   const press = async (key: string) => {
-    if (!onPin || busy) return;
+    if (!onPin || busy || success) return;
     if (key === 'Backspace') return setPin(pin.slice(0, -1));
     if (!/^\d$/.test(key)) return;
     setError(undefined);
@@ -38,6 +44,7 @@ export function PinScreen({ title, children, onPin, message, extra, over = false
     try {
       await onPin(next);
     } catch (cause) {
+      haptic.wrong();
       setError(cause instanceof Error ? cause.message : 'It did not work. Try again.');
     } finally {
       setPin('');
@@ -58,12 +65,17 @@ export function PinScreen({ title, children, onPin, message, extra, over = false
   }, []);
 
   const problem = pin === '' ? (error ?? message) : undefined;
-  const key = 'h-16 rounded-2xl text-2xl font-medium tabular-nums touch-manipulation select-none transition-[background-color,scale] duration-100 active:scale-95 motion-reduce:active:scale-100 [@media(max-height:800px)]:h-14 [@media(max-height:720px)]:h-12';
+  const key = 'h-16 rounded-2xl text-2xl font-medium tabular-nums touch-manipulation select-none transition-[background-color,scale] duration-100 active:scale-95 motion-reduce:active:scale-100 [@media(min-height:721px)_and_(max-height:800px)]:h-14 [@media(max-height:720px)]:h-12';
   const screen = (
-    <div className="mx-auto flex min-h-dvh w-full flex-col lg:max-w-md lg:justify-center">
-      <div className="flex flex-1 flex-col items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-5 text-center lg:flex-none">
+    <div className="relative mx-auto flex min-h-dvh w-full flex-col lg:max-w-md lg:justify-center">
+      {success && <SuccessMoment title={success.title}>{success.text}</SuccessMoment>}
+      <div
+        role="presentation"
+        onClick={(event) => !(event.target as HTMLElement).closest('button') && onTap?.()}
+        className="flex flex-1 flex-col items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-5 text-center lg:flex-none"
+      >
         <img src="/icon.svg" alt="" className="size-14 rounded-2xl [@media(max-height:720px)]:size-10" />
-        <h1 ref={heading} tabIndex={-1} className="mt-5 text-2xl font-semibold tracking-tight text-accent outline-none">
+        <h1 ref={heading} tabIndex={-1} className="mt-5 text-2xl font-semibold tracking-tight text-accent outline-none [@media(max-height:720px)]:mt-3">
           {title}
         </h1>
         <div className="mt-1.5 max-w-xs text-[15px] leading-6">{children}</div>

@@ -48,6 +48,8 @@ export function LockScreen({ me }: { me: Me }) {
           throw cause;
         }
       }}
+      askAtOnce
+      stopFace={quick.stopFace}
       openWithFace={async () => {
         if (needsOffline) return checkOnDevice();
         try {

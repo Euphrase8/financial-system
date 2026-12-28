@@ -1,5 +1,6 @@
 import { Fingerprint, LoaderCircle, ScanFace } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { moment } from '@/components/motion/SuccessMoment';
 import { PinScreen } from '@/components/shared/PinScreen';
 import { useAction } from '@/components/ui/use-action';
 import type { Known } from '@/lib/quick';
@@ -10,6 +11,9 @@ interface WelcomeBackProps {
   faceName: string;
   openWithPin: (pin: string) => Promise<void>;
   openWithFace: () => Promise<void>;
+  stopFace: () => void;
+  /** The fingerprint or face is asked for without a tap. */
+  askAtOnce: boolean;
   onOpened: () => void;
   onForgotPin: () => Promise<void>;
   onNotMe: () => Promise<void>;
@@ -20,16 +24,56 @@ const link = 'min-h-11 text-sm text-muted transition-colors hover:text-ink disab
 const text = (cause: unknown) => (cause instanceof Error ? cause.message : 'It did not work. Try again.');
 
 /** Greets the person of this device. The PIN, fingerprint or face opens the app. */
-export function WelcomeBack({ person, faceName, openWithPin, openWithFace, onOpened, onForgotPin, onNotMe, onPassword }: WelcomeBackProps) {
+export function WelcomeBack({ person, faceName, openWithPin, openWithFace, stopFace, askAtOnce, onOpened, onForgotPin, onNotMe, onPassword }: WelcomeBackProps) {
   const [message, setMessage] = useState<string>();
   const [leaving, setLeaving] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const quiet = useRef(false);
+  const open = async () => {
+    setOpened(true);
+    await moment();
+    onOpened();
+  };
   const face = useAction(
     () => {
       setMessage(undefined);
       return openWithFace();
     },
-    { holdMs: 0, onDone: onOpened, onError: (cause) => setMessage(text(cause)) },
+    {
+      holdMs: 0,
+      onDone: () => void open(),
+      // Some browsers want a tap first. Then the question that nobody asked for fails in silence.
+      onError: (cause) => !quiet.current && setMessage(text(cause)),
+    },
   );
+  const ask = (silent = false) => {
+    quiet.current = silent;
+    void face.run();
+  };
+
+  const latest = useRef({ ask, stopFace });
+  useEffect(() => {
+    latest.current = { ask, stopFace };
+  });
+  const first = askAtOnce && person.face;
+  useEffect(() => {
+    if (!first) return;
+    let asked = false;
+    const start = () => {
+      if (asked || document.visibilityState !== 'visible') return;
+      asked = true;
+      latest.current.ask(true);
+    };
+    // The screen is seen before the question of the phone covers it.
+    const timer = setTimeout(start, 350);
+    document.addEventListener('visibilitychange', start);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', start);
+      if (asked) latest.current.stopFace();
+    };
+  }, [first]);
+
   const leave = (work: () => Promise<void>) => {
     setLeaving(true);
     setMessage(undefined);
@@ -44,12 +88,14 @@ export function WelcomeBack({ person, faceName, openWithPin, openWithFace, onOpe
     <PinScreen
       title={person.pin ? 'Enter your PIN' : 'Welcome back'}
       message={message}
+      success={opened ? { title: person.name ? `Welcome back, ${person.name}` : 'Welcome back' } : undefined}
+      onTap={person.face ? () => ask() : undefined}
       onPin={
         person.pin
           ? async (pin) => {
               setMessage(undefined);
               await openWithPin(pin);
-              onOpened();
+              await open();
             }
           : undefined
       }
@@ -61,13 +107,13 @@ export function WelcomeBack({ person, faceName, openWithPin, openWithFace, onOpe
                 type="button"
                 aria-label={`Use ${faceName}`}
                 aria-busy={busy || undefined}
-                onClick={() => void face.run()}
+                onClick={() => ask()}
                 className="grid h-22 w-26 place-items-center rounded-2xl bg-sunken text-ink transition-[background-color,scale] duration-150 hover:bg-field active:scale-95 motion-reduce:active:scale-100 [@media(max-height:720px)]:h-14"
               >
-                <Glyph aria-hidden size={44} strokeWidth={1.5} className={busy ? 'animate-spin' : undefined} />
+                <Glyph aria-hidden size={44} strokeWidth={1.5} className={busy ? 'animate-spin' : 'animate-ask'} />
               </button>
               <p aria-hidden className="text-sm text-muted">
-                Tap to use {faceName}
+                Tap anywhere to use {faceName}
               </p>
             </div>
           )}

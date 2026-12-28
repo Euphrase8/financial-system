@@ -44,13 +44,14 @@ async function withReader(context: BrowserContext, page: Page) {
   const { authenticatorId } = await device.send('WebAuthn.addVirtualAuthenticator', {
     options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
   });
-  return { device, authenticatorId };
+  /** False is a finger that the reader does not know. */
+  return (known: boolean) => device.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: known });
 }
 
 /** The first sign-in on a phone sets a PIN and a fingerprint. From then on they open the app. */
 async function usePhone(context: BrowserContext, email: string, password: string) {
   const page = await context.newPage();
-  await withReader(context, page);
+  const finger = await withReader(context, page);
   const press = async (pin: string) => {
     for (const digit of pin) await page.getByRole('button', { name: digit, exact: true }).click();
   };
@@ -67,7 +68,8 @@ async function usePhone(context: BrowserContext, email: string, password: string
   await page.getByRole('button', { name: turnOn }).click();
   await expect(home).toBeVisible();
 
-  // Opening the app again asks for the PIN, also without a connection.
+  // The fingerprint is asked for at once. Without it the PIN opens the app, also with no connection.
+  await finger(false);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await expect(greeting).toBeVisible();
@@ -97,8 +99,10 @@ async function usePhone(context: BrowserContext, email: string, password: string
   await press('4826');
   await expect(home).toBeVisible();
   await signOut();
-  await page.getByRole('button', { name: use }).click();
+  await finger(true);
+  await page.goto('/');
   await expect(home).toBeVisible();
+  await finger(false);
 
   // Five wrong PINs end the PIN. "Not you" ends the greeting.
   await signOut();
@@ -130,7 +134,7 @@ test('a PIN, a passkey, two-step sign-in and the links in emails open the accoun
   const { data: old } = (await (await page.request.get('/api/v1/me/passkeys', { headers })).json()) as { data: { id: string }[] };
   for (const { id } of old) await page.request.delete(`/api/v1/me/passkeys/${id}`, { headers });
 
-  const { device, authenticatorId } = await withReader(context, page);
+  const finger = await withReader(context, page);
 
   // After a password, the device offers its fingerprint or face. It opens the account from then on.
   await context.clearCookies();
@@ -140,7 +144,6 @@ test('a PIN, a passkey, two-step sign-in and the links in emails open the accoun
   await expect(page).toHaveURL('/');
   await context.clearCookies();
   await page.goto('/auth/sign-in');
-  await page.getByRole('button', { name: use }).click();
   await expect(page).toHaveURL('/');
 
   // The link in the first email.
@@ -160,29 +163,27 @@ test('a PIN, a passkey, two-step sign-in and the links in emails open the accoun
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Turned on for this device')).toBeVisible();
   await page.getByRole('switch', { name: 'Lock on this device' }).check();
+  await finger(false);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await expect(page.getByText(email)).toHaveCount(0);
-  await device.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false });
   await page.getByRole('button', { name: use }).click();
   await expect(page.getByRole('alert')).toBeVisible();
-  await device.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: true });
+  await finger(true);
   await page.getByRole('button', { name: use }).click();
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 
   // Without a connection the device checks by itself.
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
   await context.setOffline(true);
   await page.reload();
-  await page.getByRole('button', { name: use }).click();
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
   await context.setOffline(false);
 
   // Two-step sign-in.
   await page.reload();
-  await page.getByRole('button', { name: use }).click();
   await page.getByRole('switch', { name: 'Lock on this device' }).uncheck();
   await page.getByRole('button', { name: 'Turn on' }).click();
   await page.getByLabel('Your password').fill(password);

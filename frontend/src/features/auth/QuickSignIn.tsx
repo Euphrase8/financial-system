@@ -1,5 +1,6 @@
 import { Fingerprint, ScanFace } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { moment, SuccessMoment } from '@/components/motion/SuccessMoment';
 import { SuccessCheck } from '@/components/motion/SuccessCheck';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { Button } from '@/components/ui/Button';
@@ -24,6 +25,7 @@ interface SignedInProps {
 export function SignedIn({ title, password, quick, onDone }: SignedInProps) {
   const [offer, setOffer] = useState<Offer>();
   const [error, setError] = useState<string>();
+  const [turnedOn, setTurnedOn] = useState(false);
   const latest = useRef({ quick, onDone });
   useEffect(() => {
     latest.current = { quick, onDone };
@@ -62,8 +64,8 @@ export function SignedIn({ title, password, quick, onDone }: SignedInProps) {
             await quick.setPin(offer.person, password, pin).catch((cause: unknown) => {
               throw new Error((cause instanceof ApiError && cause.fields.pin) || text(cause));
             });
-            afterPin();
           }}
+          onDone={afterPin}
           skipText="Not now"
           onSkip={() => {
             quick.later('pin');
@@ -76,7 +78,8 @@ export function SignedIn({ title, password, quick, onDone }: SignedInProps) {
 
   const Glyph = quick.faceName.startsWith('Face') ? ScanFace : Fingerprint;
   return (
-    <div className="animate-step">
+    <div className="relative animate-step">
+      {turnedOn && <SuccessMoment title="All set">{`Next time, open the app with ${quick.faceName}`}</SuccessMoment>}
       <span className="mb-6 grid size-16 place-items-center rounded-2xl bg-accent/10 text-accent">
         <Glyph aria-hidden size={32} strokeWidth={1.5} />
       </span>
@@ -90,7 +93,11 @@ export function SignedIn({ title, password, quick, onDone }: SignedInProps) {
             setError(undefined);
             return quick.turnOnFace(offer.person, password);
           }}
-          onDone={onDone}
+          holdMs={0}
+          onDone={() => {
+            setTurnedOn(true);
+            void moment().then(onDone);
+          }}
           onError={(cause) => setError(text(cause))}
           loadingText="Waiting for your device"
           successText="Turned on"

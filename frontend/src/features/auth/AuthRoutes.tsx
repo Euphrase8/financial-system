@@ -41,6 +41,8 @@ export function AuthRoutes({ api, brand, layout, onSignedIn, tools, footer }: Au
           });
         }}
         openWithFace={quick.openWithFace}
+        stopFace={quick.stopFace}
+        askAtOnce={quick.askAtOnce()}
         onOpened={onSignedIn}
         onForgotPin={async () => {
           await quick.forgotPin();

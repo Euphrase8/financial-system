@@ -17,7 +17,7 @@ export interface AuthApi {
   resetPassword?: (input: { token: string; password: string }) => Promise<void>;
   verifyEmail?: (input: { token: string }) => Promise<void>;
   /** The PIN, fingerprint or face that opens the app on a device that is known. */
-  quick?: Pick<Quick, 'faceName' | 'known' | 'offer' | 'later' | 'setPin' | 'turnOnFace' | 'openWithPin' | 'openWithFace' | 'forgotPin' | 'notMe'>;
+  quick?: Pick<Quick, 'faceName' | 'askAtOnce' | 'stopFace' | 'known' | 'offer' | 'later' | 'setPin' | 'turnOnFace' | 'openWithPin' | 'openWithFace' | 'forgotPin' | 'notMe'>;
 }
 
 const post = (path: string, body: unknown) => api<void>(path, { method: 'POST', body });

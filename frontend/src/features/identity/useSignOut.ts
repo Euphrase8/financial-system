@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { forgetDevice } from '@/lib/device';
 import { unlock } from '@/lib/lock';
+import { quick } from '@/lib/quick';
 import { forgetShared } from '@/lib/shared';
 import { identityApi } from './api';
 import { useMe } from './queries';
@@ -14,6 +15,7 @@ export function useSignOut() {
   const navigate = useNavigate();
   return useCallback(async () => {
     await identityApi.signOut();
+    quick.leave();
     // Leave first: the open page still reads what is about to be forgotten.
     await navigate('/auth/sign-in', { replace: true });
     await client.cancelQueries();

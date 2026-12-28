@@ -2,7 +2,7 @@ import { platformAuthenticatorIsAvailable } from '@simplewebauthn/browser';
 import { useSyncExternalStore } from 'react';
 import { api, ApiError, type Single } from './api';
 import { setLock } from './lock';
-import { addPasskey, AlreadyOn, canUsePasskeys, quickName, signInWithPasskey } from './passkey';
+import { addPasskey, AlreadyOn, canUsePasskeys, quickName, signInWithPasskey, stopAsking } from './passkey';
 import { dropPinCheck, keepPinCheck } from './pin-offline';
 
 export interface Person {
@@ -17,6 +17,8 @@ export interface Known extends Person {
 }
 
 const KEY = 'welcome';
+/** Someone who just left does not want to be let in again at once. */
+let left = false;
 const LATER = { pin: 'later:pin', face: 'later:face' } as const;
 type Way = keyof typeof LATER;
 
@@ -104,6 +106,11 @@ export interface Offer {
 
 export const quick = {
   faceName: quickName(),
+  /** Whether the fingerprint or face is asked for as soon as the screen shows. */
+  askAtOnce: () => !left,
+  leave: () => {
+    left = true;
+  },
   known: () => (canOpenQuickly(knownPerson()) ? knownPerson() : undefined),
 
   /** What to set up after a sign-in with the password. Phones get a PIN; every device its own fingerprint or face. */
@@ -149,6 +156,7 @@ export const quick = {
     await keepPinCheck(pin);
   },
   openWithFace: signInWithPasskey,
+  stopFace: stopAsking,
 
   /** The PIN no longer works on the server. */
   pinEnded: async (): Promise<void> => {
