@@ -5,7 +5,8 @@ import { isGain } from './kinds';
 
 /** Signed by what it did to the person's money. A transfer moved it, so it has no sign. */
 export function Amount({ entry, currency, inAccount = false }: { entry: Transaction; currency?: string; inAccount?: boolean }) {
-  const moved = entry.type === 'transfer' && !inAccount;
+  // Money from before the app was used changed no account.
+  const moved = (entry.type === 'transfer' && !inAccount) || !entry.account;
   const value = moved ? entry.amount : entry.change;
   const out = entry.voided_at || entry.type === 'reversal';
   return (

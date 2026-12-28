@@ -25,35 +25,38 @@ func buildLines(entry Entry, system systemCategories) ([]Line, error) {
 
 	amount, cost := entry.Amount, entry.Amount+entry.Fee
 	var lines []Line
-	mayHaveFee := false
 	switch entry.Kind {
 	case Opening:
 		lines = []Line{account(entry.AccountID, amount), equity(-amount)}
 	case Income:
 		lines = []Line{account(entry.AccountID, amount), category(entry.CategoryID, -amount)}
 	case Expense:
-		lines, mayHaveFee = []Line{account(entry.AccountID, -cost), category(entry.CategoryID, amount)}, true
+		lines = []Line{account(entry.AccountID, -cost), category(entry.CategoryID, amount)}
 	case Transfer:
-		lines, mayHaveFee = []Line{account(entry.AccountID, -cost), account(entry.ToAccountID, amount)}, true
+		lines = []Line{account(entry.AccountID, -cost), account(entry.ToAccountID, amount)}
 	case FoundMoney:
 		lines = []Line{account(entry.AccountID, amount), category(system.unexplainedIn, -amount)}
 	case MissingMoney:
 		lines = []Line{account(entry.AccountID, -amount), category(system.unexplainedOut, amount)}
 	case InvestmentPaid:
-		lines, mayHaveFee = []Line{account(entry.AccountID, -cost), investment(amount)}, true
+		lines = []Line{account(entry.AccountID, -cost), investment(amount)}
 	case InvestmentBefore:
 		lines = []Line{investment(amount), equity(-amount)}
 	case InvestmentReturn:
 		lines = []Line{account(entry.AccountID, amount), investment(-amount)}
 	case Lend, RepaidByMe:
-		lines, mayHaveFee = []Line{account(entry.AccountID, -cost), debt(amount)}, true
+		lines = []Line{account(entry.AccountID, -cost), debt(amount)}
 	case Borrow, RepaidToMe:
 		lines = []Line{account(entry.AccountID, amount), debt(-amount)}
+	case LentBefore:
+		lines = []Line{debt(amount), equity(-amount)}
+	case BorrowedBefore:
+		lines = []Line{debt(-amount), equity(amount)}
 	default:
 		return nil, fmt.Errorf("ledger: unknown kind %q", entry.Kind)
 	}
 	if entry.Fee > 0 {
-		if !mayHaveFee {
+		if !entry.Kind.mayHaveFee() {
 			return nil, fmt.Errorf("ledger: %s cannot have a fee", entry.Kind)
 		}
 		lines = append(lines, category(system.fees, entry.Fee))

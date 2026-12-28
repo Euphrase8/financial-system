@@ -22,7 +22,7 @@ Base path `/api/v1`. JSON in and out. Session in an HttpOnly cookie. Writes need
 | planning | `GET POST /plan/items`, `PATCH /plan/items/:id` | salary, income and monthly purchases; `?month=2026-12` gives those due that month with status, expected and actual |
 | | `POST DELETE /plan/items/:id/skip` | skip or restore one month: `{"period": "2026-12"}` |
 | | `GET /plan/daily` | limit, spent today, left, average, last 14 days |
-| wealth | `GET POST /goals`, `PATCH /goals/:id`, `POST /goals/:id/moves` | akiba; a move sets aside or releases |
+| wealth | `GET POST /goals`, `GET PATCH /goals/:id`, `POST /goals/:id/moves` | akiba; a move sets aside or releases |
 | | `GET POST /investments`, `GET PATCH /investments/:id` | by title |
 | | `POST /investments/:id/payments`, `/returns`, `/valuations`, `/moves` | pay, money back, new value, set aside |
 | | `GET POST /debts`, `PATCH /debts/:id`, `POST /debts/:id/repayments` | lent and borrowed |
@@ -48,8 +48,9 @@ POST /transactions
   "attachment_id": null, "message_id": null
 }
 ```
-The list takes `q`, `account_id`, `category_id`, `type`, `from`, `to`, `corrections=true`, `page` and `limit`, and adds `days` with the change of each whole day. With `account_id` each row has the `balance` after it. `GET /accounts?at=` gives the balances of a moment.
-`plan_item_id` and `period` come together and settle that month; a second payment is 409. `distribution`, `attachment_id` and `message_id` are refused until the module that owns them exists.
+The list takes `q`, `account_id`, `category_id`, `investment_id`, `debt_id`, `type`, `from`, `to`, `corrections=true`, `page` and `limit`, and adds `days` with the change of each whole day. With `account_id` each row has the `balance` after it. `GET /accounts?at=` gives the balances of a moment.
+`plan_item_id` and `period` come together and settle that month; a second payment is 409. `attachment_id` and `message_id` are refused until the module that owns them exists.
+A correction without `distribution` keeps what was set aside. A payment or a debt with `"before": true` has no account: it happened before the system.
 Accounts, categories and checks use their `client_id` as `id`. An account also takes `opening_balance` and `opening_on`.
 
 `type` is `income`, `expense` or `transfer`. `distribution` is only for income and cannot be more than its amount. A repeated `client_id` answers 200 with the first transaction instead of 201.

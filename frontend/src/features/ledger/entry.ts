@@ -21,8 +21,24 @@ export interface Draft {
   reference: string;
   toReference: string;
   /** The month of a planned bill or income that this entry settles. */
-  plan?: { id: string; period: string; title: string; monthName: string };
+  plan?: { id: string; period: string; title: string; monthName: string; salary: boolean };
+  /** Shares that the person changed. Empty is switched off, missing follows the rule. */
+  shares?: DraftShare[];
 }
+
+/** The part of an income that is set aside at once. */
+export interface DraftShare {
+  goal_id?: string;
+  investment_id?: string;
+  name: string;
+  amount: string;
+}
+
+/** What the rule sets aside from an income. */
+export type Propose = (amount: number, kind: 'salary' | 'income') => DraftShare[];
+
+/** A planned salary, or an entry in the category that every person starts with. */
+export const isSalary = (draft: Draft, categoryName?: string) => draft.plan?.salary ?? categoryName?.toLowerCase() === 'salary';
 
 export type LastUsed = Partial<Record<EntryType, { account?: string; toAccount?: string; category?: string }>>;
 
@@ -82,7 +98,7 @@ export function checkDraft(draft: Draft): DraftErrors {
   return errors;
 }
 
-export function toBody(draft: Draft, timeZone: string): EntryBody {
+export function toBody(draft: Draft, timeZone: string, shares: DraftShare[] = []): EntryBody {
   const transfer = draft.type === 'transfer';
   const keepsMoment = draft.moment && dayOf(draft.moment, timeZone) === draft.day;
   return {
@@ -98,6 +114,9 @@ export function toBody(draft: Draft, timeZone: string): EntryBody {
     note: draft.note.trim(),
     reference: draft.reference.trim(),
     ...(draft.plan ? { plan_item_id: draft.plan.id, period: draft.plan.period } : {}),
+    ...(draft.type === 'income' && shares.length > 0
+      ? { distribution: shares.filter(({ amount }) => toMinor(amount) > 0).map(({ goal_id, investment_id, amount }) => ({ goal_id, investment_id, amount: toMinor(amount) })) }
+      : {}),
   };
 }
 
@@ -116,6 +135,15 @@ export function belowZero(draft: Draft, accounts: Account[]): { name: string; ba
   if (!account || (draft.type !== 'expense' && draft.type !== 'transfer')) return undefined;
   const balance = account.balance - toMinor(draft.amount) - toMinor(draft.fee);
   return toMinor(draft.amount) > 0 && balance < 0 ? { name: account.name, balance } : undefined;
+}
+
+/** How much of the money set aside the entry would use, when free money is not enough. */
+export function usesSetAside(draft: Draft, accounts: Account[]): { name: string; amount: number } | undefined {
+  const account = accounts.find(({ id }) => id === draft.account);
+  if (!account || account.set_aside <= 0 || (draft.type !== 'expense' && draft.type !== 'transfer') || belowZero(draft, accounts)) return undefined;
+  const cost = toMinor(draft.amount) + toMinor(draft.fee);
+  const missing = Math.min(cost, cost - account.free);
+  return toMinor(draft.amount) > 0 && missing > 0 ? { name: account.name, amount: missing } : undefined;
 }
 
 /** The day an account began, when the entry is from before it. Its opening balance already counts that entry. */

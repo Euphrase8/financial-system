@@ -73,6 +73,8 @@ export interface TransactionQuery {
   q?: string;
   account_id?: string;
   category_id?: string;
+  investment_id?: string;
+  debt_id?: string;
   type?: string;
   from?: Day;
   to?: Day;
@@ -104,6 +106,8 @@ export interface EntryBody {
   plan_item_id?: string;
   /** 2026-12 */
   period?: string;
+  /** Only for income. Missing in a correction, the shares stay as they were. */
+  distribution?: { goal_id?: string; investment_id?: string; amount: number }[];
 }
 
 const data = async <T>(answer: Promise<Single<T>>) => (await answer).data;

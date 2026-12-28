@@ -27,6 +27,8 @@ func TestLinesOfEveryKind(t *testing.T) {
 		Borrow:           {want{"account": amount, "juma": -amount}, nil},
 		RepaidToMe:       {want{"account": amount, "juma": -amount}, nil},
 		RepaidByMe:       {want{"account": -amount, "juma": amount}, want{"account": -amount - fee, "juma": amount, "fees": fee}},
+		LentBefore:       {want{"juma": amount, "equity": -amount}, nil},
+		BorrowedBefore:   {want{"juma": -amount, "equity": amount}, nil},
 	}
 	if len(tests) != len(storedType) {
 		t.Fatalf("%d kinds tested, %d exist", len(tests), len(storedType))

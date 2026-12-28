@@ -13,6 +13,7 @@ import (
 	"financial-system/backend/internal/modules/identity"
 	"financial-system/backend/internal/modules/ledger"
 	"financial-system/backend/internal/modules/planning"
+	"financial-system/backend/internal/modules/wealth"
 	"financial-system/backend/internal/platform/config"
 	"financial-system/backend/internal/platform/middleware"
 )
@@ -40,12 +41,15 @@ func New(cfg config.Config, db *gorm.DB) (http.Handler, error) {
 	people.OnExport("ledger", money.Export)
 	plans := planning.NewService(db, money)
 	people.OnExport("planning", plans.Export)
+	belongings := wealth.NewService(db, money, plans)
+	people.OnExport("wealth", belongings.Export)
 
 	public := router.Group("/api/v1", middleware.CSRF(cfg.AllowedOrigin))
 	private := public.Group("", middleware.RequireAuth(people))
 	identity.NewHandler(people, cfg.Production()).Register(public, private)
 	ledger.NewHandler(money).Register(private)
 	planning.NewHandler(plans).Register(private)
+	wealth.NewHandler(belongings).Register(private)
 	return router, nil
 }
 

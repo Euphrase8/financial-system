@@ -13,6 +13,11 @@ import { AccountsPage } from '@/features/ledger/AccountsPage';
 import { ActivityPage } from '@/features/ledger/ActivityPage';
 import { SetupPage } from '@/features/ledger/SetupPage';
 import { PlanPage } from '@/features/planning/PlanPage';
+import { AccountSplit } from '@/features/wealth/AccountSplit';
+import { DebtPage } from '@/features/wealth/DebtPage';
+import { GoalPage } from '@/features/wealth/GoalPage';
+import { InvestmentPage } from '@/features/wealth/InvestmentPage';
+import { WealthPage } from '@/features/wealth/WealthPage';
 import { ApiError } from '@/lib/api';
 import { SignedIn } from './SignedIn';
 import { brand } from './product';
@@ -50,9 +55,13 @@ const router = createBrowserRouter([
             children: [
               { path: '/', element: <Navigate to="/accounts" replace /> },
               { path: '/accounts', element: <AccountsPage /> },
-              { path: '/accounts/:id', element: <AccountPage /> },
+              { path: '/accounts/:id', element: <AccountPage split={(account) => <AccountSplit account={account} />} /> },
               { path: '/activity', element: <ActivityPage /> },
               { path: '/plan', element: <PlanPage /> },
+              { path: '/wealth', element: <WealthPage /> },
+              { path: '/wealth/goals/:id', element: <GoalPage /> },
+              { path: '/wealth/investments/:id', element: <InvestmentPage /> },
+              { path: '/wealth/debts/:id', element: <DebtPage /> },
               { path: '/settings', element: <SettingsPage /> },
             ],
           },

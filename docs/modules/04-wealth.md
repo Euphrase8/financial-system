@@ -8,14 +8,14 @@
 - **Paid:** the money left your account for the land, car or house. A real transaction.
 
 ## Backend
-- [ ] Goals: name, target, target date, amount held, amount by account, progress, expected finish
-- [ ] Investments by title: paid in, money back, set aside, current value, what is left to the target, every payment
-- [ ] Debts: person, direction, due date, repayments, outstanding
-- [ ] Distribution rule for salary and for other income: ordered steps, each a fixed amount or a percent, into a goal or an investment
-- [ ] `preview`: what an income of this amount would set aside
-- [ ] `OnPosted`: income with `distribution` creates `allocations` linked to it. `OnVoided` adds the opposite ones
-- [ ] `wealth.SetAside(ctx, tx)` per account, for the ledger's free balance
-- [ ] `wealth.Events(...)`: set-asides on each expected income, and money you owe on its due date
+- [x] Goals: name, target, target date, amount held, amount by account, progress, expected finish
+- [x] Investments by title: paid in, money back, set aside, current value, what is left to the target, every payment
+- [x] Debts: person, direction, due date, repayments, outstanding
+- [x] Distribution rule for salary and for other income: ordered steps, each a fixed amount or a percent, into a goal or an investment
+- [x] `preview`: what an income of this amount would set aside
+- [x] `OnPosted`: income with `distribution` creates `allocations` linked to it. `OnVoided` adds the opposite ones
+- [x] `wealth.SetAside(ctx, tx)` per account, for the ledger's free balance
+- [x] `wealth.Events(...)`: set-asides on each expected income, and money you owe on its due date
 
 ## Rules
 - You cannot set aside more than is free in that account.
@@ -28,21 +28,21 @@
 - Money others owe you is not counted in a prediction.
 
 ## Frontend
-- [ ] Wealth page: net worth, then Akiba, Investments and Debts
-- [ ] Goal: `Progress`, Set aside, Release, history. A reached goal draws the large tick once
-- [ ] Investment page: title and kind, paid in and current value side by side, payments with their account, Pay, Add value, documents (from Module 09)
-- [ ] Income form: the proposed distribution appears under the amount and can be changed or switched off
-- [ ] Rule editor: reorder steps and see an example for the current salary
-- [ ] Account page: a bar showing free, akiba and investment parts
+- [x] Wealth page: net worth, then Akiba, Investments and Debts
+- [x] Goal: `Progress`, Set aside, Release, history. A reached goal draws the large tick once
+- [x] Investment page: title and kind, paid in and current value side by side, payments with their account, Pay, Add value, documents (from Module 09)
+- [x] Income form: the proposed distribution appears under the amount and can be changed or switched off
+- [x] Rule editor: reorder steps and see an example for the current salary
+- [x] Account page: a bar showing free, akiba and investment parts
 
 ## Tests
-- [ ] Salary 2,000,000 with akiba 200,000 and land 300,000: total rises 2,000,000 and free rises 1,500,000
-- [ ] Setting aside more than is free is refused, also from two devices at the same time
-- [ ] Land paid from CRDB and M-Pesa shows both payments under one title
-- [ ] Paying 500,000 with 300,000 set aside releases 300,000 and uses 200,000 free
-- [ ] Voiding a distributed salary also takes back what was set aside
-- [ ] Lend 100,000, get 40,000 back: 60,000 outstanding, and neither counts as income or expense
+- [x] Salary 2,000,000 with akiba 200,000 and land 300,000: total rises 2,000,000 and free rises 1,500,000
+- [x] Setting aside more than is free is refused, also from two devices at the same time
+- [x] Land paid from CRDB and M-Pesa shows both payments under one title
+- [x] Paying 500,000 with 300,000 set aside releases 300,000 and uses 200,000 free
+- [x] Voiding a distributed salary also takes back what was set aside
+- [x] Lend 100,000, get 40,000 back: 60,000 outstanding, and neither counts as income or expense
 
 ## Gate
-- [ ] Any akiba amount can be followed back to the income it came from
+- [x] Any akiba amount can be followed back to the income it came from
 - [ ] General checklist in `00-overview.md`

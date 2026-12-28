@@ -13,6 +13,8 @@ export interface NavArea {
   /** Where the area opens. Usually its first page. */
   to: string;
   pages?: NavPage[];
+  /** False keeps it out of the bottom bar, which has room for four. */
+  inBar?: boolean;
 }
 
 const covers = (path: string, to: string) => path === to || path.startsWith(`${to.replace(/\/$/, '')}/`);

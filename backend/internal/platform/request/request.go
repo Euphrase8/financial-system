@@ -20,6 +20,19 @@ const MaxAmount int64 = 1_000_000_000_000_000
 
 var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$`)
 
+// PathAndBody reads the ID of the path and the body together. When that fails it has answered.
+func PathAndBody(c *gin.Context, body any) (string, bool) {
+	id, err := ID(c)
+	if err == nil {
+		err = JSON(c, body)
+	}
+	if err != nil {
+		response.Fail(c, err)
+		return "", false
+	}
+	return id, true
+}
+
 // JSON reads exactly one object and refuses unknown fields.
 func JSON(c *gin.Context, into any) error {
 	decoder := json.NewDecoder(c.Request.Body)

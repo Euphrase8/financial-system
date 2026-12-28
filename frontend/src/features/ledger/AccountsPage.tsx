@@ -1,4 +1,4 @@
-import { ChevronRight, Plus } from 'lucide-react';
+import { ChevronRight, Plus, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -37,9 +37,14 @@ export function AccountsPage() {
       <PageHeader
         title="Accounts"
         actions={
-          <Button icon={Plus} iconMotion="turn" onClick={() => setAdding(true)}>
-            New account
-          </Button>
+          <>
+            <Link to="/settings" aria-label="Settings" className="grid size-11 place-items-center rounded-md text-muted transition-colors hover:text-ink lg:hidden">
+              <Settings aria-hidden size={20} strokeWidth={1.75} />
+            </Link>
+            <Button icon={Plus} iconMotion="turn" onClick={() => setAdding(true)}>
+              New account
+            </Button>
+          </>
         }
       />
       {!data && !error && <LoadingState label="Loading accounts" rows={6} />}
@@ -92,7 +97,11 @@ function AccountRows({ accounts }: { accounts: Account[] }) {
               </span>
               <span className="text-right">
                 <span className={cn('block text-base font-semibold tabular-nums', account.balance < 0 && 'text-danger')}>{moneyText(account.balance)}</span>
-                {account.balance < 0 && <span className="block text-[13px] text-danger">Below zero</span>}
+                {account.balance < 0 ? (
+                  <span className="block text-[13px] text-danger">Below zero</span>
+                ) : (
+                  account.set_aside > 0 && <span className="block text-[13px] text-muted tabular-nums">{moneyText(account.free)} free</span>
+                )}
               </span>
               <ChevronRight aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
             </Link>

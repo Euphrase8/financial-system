@@ -14,15 +14,17 @@ import (
 
 // Filter narrows the list. Days are in the person's own time zone.
 type Filter struct {
-	Text        string
-	AccountID   string
-	CategoryID  string
-	Type        string
-	From        *time.Time
-	To          *time.Time
-	Corrections bool // also show cancelled entries and their reversals
-	Page        int
-	Limit       int
+	Text         string
+	AccountID    string
+	CategoryID   string
+	InvestmentID string
+	DebtID       string
+	Type         string
+	From         *time.Time
+	To           *time.Time
+	Corrections  bool // also show cancelled entries and their reversals
+	Page         int
+	Limit        int
 }
 
 var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
@@ -53,6 +55,12 @@ func (f Filter) where(location *time.Location) (string, []any) {
 	}
 	if f.CategoryID != "" {
 		add("EXISTS (SELECT 1 FROM transaction_lines l WHERE l.transaction_id = t.id AND l.category_id = ?)", f.CategoryID)
+	}
+	if f.InvestmentID != "" {
+		add("EXISTS (SELECT 1 FROM transaction_lines l WHERE l.transaction_id = t.id AND l.investment_id = ?)", f.InvestmentID)
+	}
+	if f.DebtID != "" {
+		add("EXISTS (SELECT 1 FROM transaction_lines l WHERE l.transaction_id = t.id AND l.debt_id = ?)", f.DebtID)
 	}
 	if text := strings.TrimSpace(f.Text); text != "" {
 		like := "%" + likeEscaper.Replace(text) + "%"

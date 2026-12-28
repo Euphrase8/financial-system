@@ -45,5 +45,5 @@ export const settleDraft = (item: MonthItem): Partial<Draft> => ({
   amount: fromMinor(item.amount),
   account: item.account_id ?? undefined,
   category: item.category_id ?? undefined,
-  plan: { id: item.id, period: item.month.period, title: item.title, monthName: monthName(item.month.period) },
+  plan: { id: item.id, period: item.month.period, title: item.title, monthName: monthName(item.month.period), salary: item.kind === 'salary' },
 });

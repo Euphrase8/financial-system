@@ -62,6 +62,6 @@ export function entryDetail(entry: Transaction): string {
     .join(', ');
 }
 
-/** Money that came in. An opening balance was already there. */
+/** Money that was gained. Repaid debts and money back from an investment were already theirs. */
 export const isGain = ({ type, change, voided_at }: Transaction) =>
-  change > 0 && !voided_at && type !== 'transfer' && type !== 'opening' && type !== 'reversal';
+  change > 0 && !voided_at && (type === 'income' || type === 'adjustment');

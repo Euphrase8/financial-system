@@ -25,27 +25,6 @@ func (h *Handler) Register(group *gin.RouterGroup) {
 	group.GET("/plan/daily", h.daily)
 }
 
-func reply(c *gin.Context, status int, data any, err error) {
-	if err != nil {
-		response.Fail(c, err)
-		return
-	}
-	response.Data(c, status, data)
-}
-
-// pathAndBody reads the ID of the path and the body together.
-func pathAndBody(c *gin.Context, body any) (string, bool) {
-	id, err := request.ID(c)
-	if err == nil {
-		err = request.JSON(c, body)
-	}
-	if err != nil {
-		response.Fail(c, err)
-		return "", false
-	}
-	return id, true
-}
-
 func (h *Handler) list(c *gin.Context) {
 	var month *time.Time
 	if raw := c.Query("month"); raw != "" {
@@ -57,7 +36,7 @@ func (h *Handler) list(c *gin.Context) {
 		month = &chosen
 	}
 	items, err := h.service.List(c.Request.Context(), middleware.Caller(c).UserID, month)
-	reply(c, http.StatusOK, items, err)
+	response.Reply(c, http.StatusOK, items, err)
 }
 
 func (h *Handler) create(c *gin.Context) {
@@ -67,38 +46,34 @@ func (h *Handler) create(c *gin.Context) {
 		return
 	}
 	item, created, err := h.service.Create(c.Request.Context(), middleware.Caller(c).UserID, req)
-	status := http.StatusOK
-	if created {
-		status = http.StatusCreated
-	}
-	reply(c, status, item, err)
+	response.Reply(c, response.Created(created), item, err)
 }
 
 func (h *Handler) update(c *gin.Context) {
 	var req UpdateItemRequest
-	if id, ok := pathAndBody(c, &req); ok {
+	if id, ok := request.PathAndBody(c, &req); ok {
 		item, err := h.service.Update(c.Request.Context(), middleware.Caller(c).UserID, id, req)
-		reply(c, http.StatusOK, item, err)
+		response.Reply(c, http.StatusOK, item, err)
 	}
 }
 
 func (h *Handler) skip(c *gin.Context) {
 	var req PeriodRequest
-	if id, ok := pathAndBody(c, &req); ok {
+	if id, ok := request.PathAndBody(c, &req); ok {
 		item, err := h.service.Skip(c.Request.Context(), middleware.Caller(c).UserID, id, req)
-		reply(c, http.StatusOK, item, err)
+		response.Reply(c, http.StatusOK, item, err)
 	}
 }
 
 func (h *Handler) unskip(c *gin.Context) {
 	var req PeriodRequest
-	if id, ok := pathAndBody(c, &req); ok {
+	if id, ok := request.PathAndBody(c, &req); ok {
 		item, err := h.service.Unskip(c.Request.Context(), middleware.Caller(c).UserID, id, req)
-		reply(c, http.StatusOK, item, err)
+		response.Reply(c, http.StatusOK, item, err)
 	}
 }
 
 func (h *Handler) daily(c *gin.Context) {
 	daily, err := h.service.Daily(c.Request.Context(), middleware.Caller(c).UserID)
-	reply(c, http.StatusOK, daily, err)
+	response.Reply(c, http.StatusOK, daily, err)
 }

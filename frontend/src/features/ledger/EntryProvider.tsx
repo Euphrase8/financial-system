@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useMe } from '@/features/identity/queries';
 import type { Transaction } from './api';
-import { draftFrom, newDraft, type Draft } from './entry';
+import { draftFrom, newDraft, type Draft, type Propose } from './entry';
 import { EntryContext, type EntryActions } from './entry-context';
 import { EntryDetail } from './EntryDetail';
 import { EntryPanel } from './EntryPanel';
@@ -13,7 +13,7 @@ interface Form {
 }
 
 /** Holds the Add form and the entry detail once, so every page can open them. */
-export function EntryProvider({ children }: { children: ReactNode }) {
+export function EntryProvider({ children, propose }: { children: ReactNode; propose?: Propose }) {
   const zone = useMe().time_zone;
   const [form, setForm] = useState<Form>();
   const [formOpen, setFormOpen] = useState(false);
@@ -40,7 +40,7 @@ export function EntryProvider({ children }: { children: ReactNode }) {
     <EntryContext value={actions}>
       {children}
       {shown && <EntryDetail entry={shown} open={detailOpen} onOpenChange={setDetailOpen} />}
-      {form && <EntryPanel key={form.start.clientId} {...form} open={formOpen} onOpenChange={setFormOpen} />}
+      {form && <EntryPanel key={form.start.clientId} {...form} propose={propose} open={formOpen} onOpenChange={setFormOpen} />}
     </EntryContext>
   );
 }

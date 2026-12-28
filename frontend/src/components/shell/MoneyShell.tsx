@@ -16,7 +16,8 @@ interface MoneyShellProps {
 
 /** Bottom bar with a thumb-sized Add button on phones and tablets, sidebar on computers. */
 export function MoneyShell({ areas, name, onAdd, children }: MoneyShellProps) {
-  const half = Math.ceil(areas.length / 2);
+  const inBar = areas.filter((area) => area.inBar !== false);
+  const half = Math.ceil(inBar.length / 2);
   return (
     <div className="min-h-dvh bg-canvas lg:flex print:block">
       <a
@@ -56,7 +57,7 @@ export function MoneyShell({ areas, name, onAdd, children }: MoneyShellProps) {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
       >
         <div className="mx-auto flex h-16 max-w-lg items-stretch">
-          <Tabs areas={areas} shown={areas.slice(0, half)} />
+          <Tabs areas={areas} shown={inBar.slice(0, half)} />
           {onAdd && (
             <div className="flex w-20 items-center justify-center">
               <button
@@ -69,7 +70,7 @@ export function MoneyShell({ areas, name, onAdd, children }: MoneyShellProps) {
               </button>
             </div>
           )}
-          <Tabs areas={areas} shown={areas.slice(half)} />
+          <Tabs areas={areas} shown={inBar.slice(half)} />
         </div>
       </nav>
     </div>

@@ -153,11 +153,12 @@ func (h *Handler) list(c *gin.Context) {
 func readFilter(c *gin.Context) (Filter, error) {
 	filter := Filter{
 		Text: c.Query("q"), AccountID: c.Query("account_id"), CategoryID: c.Query("category_id"), Type: c.Query("type"),
+		InvestmentID: c.Query("investment_id"), DebtID: c.Query("debt_id"),
 		Corrections: c.Query("corrections") == "true", Page: 1, Limit: pageSize,
 	}
 	fields := request.Fields{}
 	fields.Text("q", filter.Text, 0, 100)
-	for _, id := range []string{filter.AccountID, filter.CategoryID} {
+	for _, id := range []string{filter.AccountID, filter.CategoryID, filter.InvestmentID, filter.DebtID} {
 		if id != "" && !request.IsID(id) {
 			return Filter{}, response.ErrNotFound
 		}

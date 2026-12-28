@@ -63,6 +63,57 @@ func (s *Service) FirstRecordedAt(ctx context.Context, tx *gorm.DB) (*time.Time,
 	return row.First, nil
 }
 
+// Sum is what went into an investment or debt and what came out of it.
+type Sum struct {
+	ID  string
+	In  int64
+	Out int64
+}
+
+// InvestmentSums maps every investment with entries to what was paid in and what came back.
+func (s *Service) InvestmentSums(ctx context.Context, tx *gorm.DB) (map[string]Sum, error) {
+	return targetSums(tx.WithContext(ctx), "investment_id")
+}
+
+// DebtSums maps every debt with entries to what others owe more (in) and less (out).
+func (s *Service) DebtSums(ctx context.Context, tx *gorm.DB) (map[string]Sum, error) {
+	return targetSums(tx.WithContext(ctx), "debt_id")
+}
+
+func targetSums(tx *gorm.DB, column string) (map[string]Sum, error) {
+	var rows []Sum
+	err := tx.Raw(`SELECT l.` + column + ` AS id, coalesce(sum(l.amount) FILTER (WHERE l.amount > 0), 0)::bigint AS "in",
+			coalesce(-sum(l.amount) FILTER (WHERE l.amount < 0), 0)::bigint AS "out"
+		FROM transaction_lines l JOIN transactions t ON t.id = l.transaction_id
+		WHERE l.` + column + ` IS NOT NULL AND t.voided_at IS NULL AND t.type <> 'reversal' GROUP BY 1`).Scan(&rows).Error
+	if err != nil {
+		return nil, fmt.Errorf("sum %s: %w", column, err)
+	}
+	sums := make(map[string]Sum, len(rows))
+	for _, row := range rows {
+		sums[row.ID] = row
+	}
+	return sums, nil
+}
+
+// Views maps transactions to what a person sees of them.
+func (s *Service) Views(ctx context.Context, tx *gorm.DB, ids []string) (map[string]TransactionResponse, error) {
+	found := make(map[string]TransactionResponse, len(ids))
+	if len(ids) == 0 {
+		return found, nil
+	}
+	tx = tx.WithContext(ctx)
+	var rows []transaction
+	if err := tx.Raw("SELECT "+transactionColumns+" FROM transactions t WHERE t.id IN ?", ids).Scan(&rows).Error; err != nil {
+		return nil, fmt.Errorf("load transactions: %w", err)
+	}
+	list, err := views(tx, rows, "")
+	for _, view := range list {
+		found[view.ID] = view
+	}
+	return found, err
+}
+
 // startOf is the moment a calendar day begins where the person lives.
 func startOf(day time.Time, location *time.Location) time.Time {
 	return time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, location)

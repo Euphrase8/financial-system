@@ -1,7 +1,7 @@
 # Development progress
 
-**Phase:** Modules 01 to 03 are built and tested. The owner said to continue before the real week, so the owner boxes in the gates of 02 and 03 are still open.
-**Next task:** Module 04, wealth.
+**Phase:** Modules 01 to 04 are built and tested. The owner said to build all modules before the real week, so the owner boxes in the gates are still open.
+**Next task:** Module 05, forecast.
 
 ## Completed
 - Project structure, design tokens and interface components from the `euphrase` templates
@@ -10,11 +10,12 @@
 - Prediction engine (`backend/internal/modules/forecast/engine.go`), without its API
 - Module 01: sign-up, sign-in, sessions, profile, money settings, password, export, delete account, theme, frame
 - Module 03: salary, other income, monthly purchases, month status, pay and skip, daily use, planned events for the forecast
+- Module 04: akiba goals, investments, debts, income split by rule, net worth, free money by account
 - Module 02: accounts, categories, entries, transfers with fees, corrections, balance checks, first-run setup, Activity, account statements
 
 ## Pending
 - Owner: real balances and one real week (gate 02); real salary, monthly purchases and daily limit (gate 03)
-- Modules 04 to 11
+- Modules 05 to 11
 
 ## Decisions
 - `internal/app` connects modules to HTTP, and `internal/apptest` drives the whole API in tests.
@@ -28,6 +29,8 @@
 
 - A settled month stores the amount and day that were planned then, so later changes do not rewrite it.
 - Rules about days live in `internal/platform/calendar`, used by planning and forecast.
+- Income whose set-aside money was already used, and a debt with repayments, cannot be cancelled (409). Correct them instead.
+- An investment without a valuation is worth what was paid in less the money back.
 - Daily use leaves out fees, because their category is not a daily one.
 
 ## Known issues
@@ -40,11 +43,12 @@
 | Check | Command | Result | Date |
 | --- | --- | --- | --- |
 | Module 03: pay, real amount against plan, daily use, forms | browser, 390x844 and 1366x820, light and dark | passed | 2026-12-28 |
+| Module 04: wealth, investment, account split, income rule | browser, 390x844 light and 1366x820 dark | passed | 2026-12-28 |
 | Schema up, down, up on PostgreSQL 19 | `migrate` | passed | 2026-12-28 |
 | Money rules in SQL | `ledger_rules.sql` | passed | 2026-12-28 |
 | API format, vet, tests with race detector | see `AGENTS.md` | passed | 2026-12-28 |
 | Known vulnerabilities | `govulncheck ./...`, `npm ci` audit | none | 2026-12-28 |
-| Web types, lint, 108 tests, build | see `AGENTS.md` | passed | 2026-12-28 |
+| Web types, lint, 117 tests, build | see `AGENTS.md` | passed | 2026-12-28 |
 | Setup, expense in 3 taps, transfer preview, correction, balance check, statement | browser, 390x844 and 1366x820, light and dark | passed | 2026-12-28 |
 | New sign-in design: sign in, focused field, forms, install screen | browser, 360x640, 390x844 and 1366x820 | passed | 2026-12-28 |
 | Sign up, set daily limit, reload | browser, 390x844 and 1366x820, light and dark | passed | 2026-12-28 |

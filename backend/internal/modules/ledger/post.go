@@ -299,6 +299,9 @@ func (s *Service) Correct(ctx context.Context, userID, id string, req EntryReque
 				return err
 			}
 		}
+		if err := s.finish(ctx, tx); err != nil {
+			return err
+		}
 		view, err = viewOne(tx, posted.ID)
 		return err
 	})
@@ -308,6 +311,9 @@ func (s *Service) Correct(ctx context.Context, userID, id string, req EntryReque
 func (s *Service) Cancel(ctx context.Context, userID, id string, req ClientRequest) (view TransactionResponse, err error) {
 	err = s.write(ctx, userID, func(tx *gorm.DB) error {
 		if err := s.Void(ctx, tx, userID, id, req.ClientID); err != nil {
+			return err
+		}
+		if err := s.finish(ctx, tx); err != nil {
 			return err
 		}
 		view, err = viewOne(tx, id)

@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { FormField, Input } from '@/components/ui/FormField';
 import { MoneyInput } from '@/components/ui/MoneyInput';
@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn';
 import { formatDay, today } from '@/lib/dates';
 import { fromMinor, moneyText } from '@/lib/money';
 import type { Account, Category } from './api';
-import { beforeOpening, belowZero, recent, transferPreview, type Draft, type DraftErrors } from './entry';
+import { beforeOpening, belowZero, recent, transferPreview, usesSetAside, type Draft, type DraftErrors } from './entry';
 import { accountIcon } from './kinds';
 import { useTransactions } from './queries';
 
@@ -21,10 +21,12 @@ interface EntryFieldsProps {
   categories: Category[];
   correcting: boolean;
   change: (values: Partial<Draft>) => void;
+  /** Shown between the account and the date. */
+  children?: ReactNode;
 }
 
 /** Amount first. What is rarely needed waits under More. */
-export function EntryFields({ draft, errors, accounts, categories, correcting, change }: EntryFieldsProps) {
+export function EntryFields({ draft, errors, accounts, categories, correcting, change, children }: EntryFieldsProps) {
   const me = useMe();
   const transfer = draft.type === 'transfer';
   const opening = draft.type === 'opening';
@@ -33,6 +35,7 @@ export function EntryFields({ draft, errors, accounts, categories, correcting, c
   const openings = useTransactions({ type: 'opening', limit: 100 }).data?.pages[0]?.data ?? [];
   const early = beforeOpening(draft, openings, me.time_zone);
   const short = correcting ? undefined : belowZero(draft, accounts);
+  const reserved = correcting ? undefined : usesSetAside(draft, accounts);
 
   return (
     <div className="grid gap-6">
@@ -83,6 +86,7 @@ export function EntryFields({ draft, errors, accounts, categories, correcting, c
         </FormField>
       )}
       {transfer && <Fee draft={draft} error={errors.fee} change={change} />}
+      {children}
       <FormField label="Date" error={errors.occurred_at}>
         {(control) => (
           <DatePicker {...control} value={draft.day} max={today(me.time_zone)} timeZone={me.time_zone} onChange={(day) => day && change({ day })} />
@@ -97,6 +101,11 @@ export function EntryFields({ draft, errors, accounts, categories, correcting, c
       {short && (
         <p role="status" className="text-warning">
           {short.name} goes below zero: {moneyText(short.balance, { currency: me.currency })}
+        </p>
+      )}
+      {reserved && (
+        <p role="status" className="text-warning">
+          This uses {moneyText(reserved.amount, { currency: me.currency })} that is set aside in {reserved.name}
         </p>
       )}
       {early && (

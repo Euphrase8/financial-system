@@ -1,5 +1,5 @@
 import { Archive, ArchiveRestore, Ellipsis, Pencil } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/States';
@@ -20,17 +20,22 @@ import { EntryList } from './EntryList';
 import { accountKind } from './kinds';
 import { useAccounts, useLedgerWrite, useTransactions } from './queries';
 
-export function AccountPage() {
+interface AccountPageProps {
+  /** What of the balance is free, from the module that sets money aside. */
+  split?: (account: Account) => ReactNode;
+}
+
+export function AccountPage({ split }: AccountPageProps) {
   const { id } = useParams();
   const accounts = useAccounts();
   const account = accounts.data?.find((one) => one.id === id);
   if (accounts.isPending) return <LoadingState label="Loading account" rows={8} />;
   if (!accounts.data) return <ErrorState message={accounts.error?.message ?? ''} onRetry={() => void accounts.refetch()} />;
   if (!account) return <SystemPage kind="not-found" />;
-  return <Statement key={account.id} account={account} />;
+  return <Statement key={account.id} account={account} split={split?.(account)} />;
 }
 
-function Statement({ account }: { account: Account }) {
+function Statement({ account, split }: { account: Account; split: ReactNode }) {
   const me = useMe();
   const [checking, setChecking] = useState(false);
   const list = useTransactions({ account_id: account.id });
@@ -64,6 +69,7 @@ function Statement({ account }: { account: Account }) {
           )}
         </div>
       </header>
+      {split}
       {list.isPending && <LoadingState label="Loading entries" rows={6} />}
       {list.isError && pages.length === 0 && <ErrorState message={list.error.message} onRetry={() => void list.refetch()} />}
       {pages[0]?.total === 0 && <EmptyState art="activity" title="No entries in this account" />}

@@ -11,6 +11,7 @@ The schema is written and tested in `backend/migrations`. Change it only with a 
 | 000005 forecast | `purchase_checks`, `forecast_snapshots` |
 | 000006 capture | `raw_messages`, `attachments` |
 | 000007 keep settled plan | planned amount and day on `plan_settlements` |
+| 000008 identify moves | `client_id` on `allocations`, so a move sent twice counts once |
 
 ## Lines for each kind of entry
 Plus puts money in, minus takes it out. `A` is the amount and `F` the fee.
@@ -26,6 +27,8 @@ Plus puts money in, minus takes it out. `A` is the amount and `F` the fee.
 | Money back from an investment | account +A, investment −A |
 | Lend | account −(A+F), debt +A, Fees +F |
 | Borrow | account +A, debt −A |
+| Lent before the system | debt +A, equity −A |
+| Borrowed before the system | debt −A, equity +A |
 | Repayment to you | account +A, debt −A |
 | Repayment by you | account −(A+F), debt +A, Fees +F |
 | Unexplained difference | account ±A, Unexplained category ∓A |

@@ -50,6 +50,23 @@ type errorBody struct {
 
 func Data(c *gin.Context, status int, data any) { c.JSON(status, gin.H{"data": data}) }
 
+// Reply sends the data, or the error when there is one.
+func Reply(c *gin.Context, status int, data any, err error) {
+	if err != nil {
+		Fail(c, err)
+		return
+	}
+	Data(c, status, data)
+}
+
+// Created answers 200 when the same client_id was stored before.
+func Created(created bool) int {
+	if created {
+		return http.StatusCreated
+	}
+	return http.StatusOK
+}
+
 func List(c *gin.Context, data any, total int64, page, limit int) {
 	c.JSON(http.StatusOK, gin.H{"data": data, "total": total, "page": page, "limit": limit})
 }

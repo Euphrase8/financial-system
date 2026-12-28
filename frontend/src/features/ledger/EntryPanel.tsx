@@ -7,15 +7,19 @@ import { messageFor } from '@/features/auth/api';
 import { useMe } from '@/features/identity/queries';
 import { ApiError } from '@/lib/api';
 import { newId } from '@/lib/id';
+import { toMinor } from '@/lib/money';
 import { useStored } from '@/lib/use-stored';
 import { ledgerApi, type EntryType, type Transaction } from './api';
-import { checkDraft, toBody, withDefaults, type Draft, type DraftErrors, type LastUsed } from './entry';
+import { checkDraft, isSalary, toBody, withDefaults, type Draft, type DraftErrors, type LastUsed, type Propose } from './entry';
 import { EntryFields } from './EntryFields';
+import { IncomeShares } from './IncomeShares';
 import { useAccounts, useCategories, useLedgerWrite } from './queries';
 
 interface EntryPanelProps {
   start: Draft;
   original?: Transaction;
+  /** Without it nothing is set aside from an income. */
+  propose?: Propose;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -26,7 +30,7 @@ const types: { id: EntryType; label: string }[] = [
   { id: 'transfer', label: 'Transfer' },
 ];
 
-export function EntryPanel({ start, original, open, onOpenChange }: EntryPanelProps) {
+export function EntryPanel({ start, original, propose, open, onOpenChange }: EntryPanelProps) {
   const zone = useMe().time_zone;
   const accounts = (useAccounts().data ?? []).filter(({ archived_at }) => !archived_at);
   const categories = (useCategories().data ?? []).filter(({ archived_at }) => !archived_at);
@@ -37,10 +41,15 @@ export function EntryPanel({ start, original, open, onOpenChange }: EntryPanelPr
   const choices = categories.filter((category) => category.direction === direction);
   const draft = withDefaults(typed, last, accounts, choices.map(({ id }) => id));
 
+  const amount = toMinor(draft.amount);
+  const salary = isSalary(draft, choices.find(({ id }) => id === draft.category)?.name);
+  const proposed = draft.type === 'income' && !original && amount > 0 ? (propose?.(amount, salary ? 'salary' : 'income') ?? []) : [];
+  const shares = proposed.length > 0 ? (draft.shares ?? proposed) : [];
+
   const save = useLedgerWrite((body: ReturnType<typeof toBody>) => (original ? ledgerApi.correct(original.id, body) : ledgerApi.record(body)));
   const { state, run } = useAction(
     async () => {
-      const body = toBody(draft, zone);
+      const body = toBody(draft, zone, shares);
       const saved = await save.mutateAsync(body);
       if (saved.amount !== body.amount || saved.fee !== body.fee || saved.type !== body.type) {
         // An earlier try did arrive, and these are its amounts. Nothing was recorded twice.
@@ -62,7 +71,11 @@ export function EntryPanel({ start, original, open, onOpenChange }: EntryPanelPr
   );
 
   const change = (values: Partial<Draft>) => {
-    setTyped((now) => ({ ...now, ...values }));
+    setTyped((now) => {
+      // Another amount or category is another proposal. Switched off stays off.
+      const again = ('amount' in values || 'category' in values || 'type' in values) && now.shares && now.shares.length > 0;
+      return { ...now, ...(again ? { shares: undefined } : {}), ...values };
+    });
     setErrors({});
   };
   const fields = (
@@ -72,11 +85,22 @@ export function EntryPanel({ start, original, open, onOpenChange }: EntryPanelPr
       onSubmit={(event) => {
         event.preventDefault();
         const found = checkDraft(draft);
+        if (shares.reduce((sum, share) => sum + toMinor(share.amount), 0) > amount) found.distribution = 'This sets aside more than the income';
         setErrors(found);
         if (Object.keys(found).length === 0) void run();
       }}
     >
-      <EntryFields {...{ draft, errors, accounts, categories: choices, change }} correcting={original !== undefined} />
+      <EntryFields {...{ draft, errors, accounts, categories: choices, change }} correcting={original !== undefined}>
+        {proposed.length > 0 && (
+          <IncomeShares
+            {...{ amount, shares }}
+            on={shares.length > 0}
+            error={errors.distribution}
+            onToggle={(on) => change({ shares: on ? undefined : [] })}
+            onChange={(next) => change({ shares: next })}
+          />
+        )}
+      </EntryFields>
     </form>
   );
 
