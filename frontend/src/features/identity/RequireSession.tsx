@@ -4,6 +4,7 @@ import { Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { ErrorState } from '@/components/shared/States';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ApiError, onUnauthorized } from '@/lib/api';
+import { forgetKept } from '@/lib/device';
 import { meQuery } from './queries';
 
 const SIGN_IN = '/auth/sign-in';
@@ -18,6 +19,7 @@ export function RequireSession() {
     () =>
       onUnauthorized(() => {
         void Promise.resolve(navigate(SIGN_IN, { replace: true })).then(() => client.clear());
+        void forgetKept();
       }),
     [client, navigate],
   );

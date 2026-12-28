@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router-dom';
 import type { Me } from '@/features/identity/api';
 import { RequireSession } from '@/features/identity/RequireSession';
+import { orKept } from '@/lib/device';
 import { refuse, serve } from '@/test/server';
 import { AccountPage } from './AccountPage';
 import { AccountsPage } from './AccountsPage';
@@ -13,6 +14,7 @@ import { useEntries } from './entry-context';
 import { EntryProvider } from './EntryProvider';
 import { account, category, entry } from './fixtures';
 import { SetupPage } from './SetupPage';
+import { BalanceNote } from './WaitingEntries';
 
 const me: Me = {
   id: 'u1', name: 'Asha Juma', email: 'asha@example.com', currency: 'TZS', time_zone: 'Africa/Dar_es_Salaam',
@@ -34,6 +36,7 @@ function Frame() {
       <button type="button" onClick={() => add()}>
         Open form
       </button>
+      <BalanceNote />
       <Outlet />
     </>
   );
@@ -80,29 +83,63 @@ test('an expense needs an amount, a category and Save', async () => {
   expect(body?.client_id).toMatch(/^[0-9a-f-]{36}$/);
 });
 
-test('a retry after a lost connection repeats the same client ID', async () => {
-  let tries = 0;
+async function addFood(user: ReturnType<typeof userEvent.setup>, amount: string) {
+  await user.click(await screen.findByRole('button', { name: 'Open form' }));
+  await user.keyboard(amount);
+  await user.click(screen.getByLabelText('Category'));
+  await user.click(await screen.findByRole('option', { name: 'Food' }));
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+}
+
+test('without a connection an entry waits, and is sent once with the same client ID', async () => {
+  let online = false;
   const server = serve({
     ...reads,
     'POST /transactions': (body) => {
-      if (++tries === 1) throw new TypeError('offline');
+      if (!online) throw new TypeError('offline');
       return { data: entry(body as Partial<Transaction>) };
     },
   });
-  const { user } = open('/accounts');
-  await screen.findByText('Money in all accounts');
-  await user.click(screen.getByRole('button', { name: 'Open form' }));
-  await user.keyboard('500');
-  await user.click(screen.getByLabelText('Category'));
-  await user.click(await screen.findByRole('option', { name: 'Food' }));
-  const save = screen.getByRole('button', { name: 'Save' });
-  await user.click(save);
-  expect(await screen.findByRole('alert')).toHaveTextContent('No connection');
-  await waitFor(() => expect(save).toHaveAttribute('data-state', 'idle'), { timeout: 3000 });
-  await user.click(save);
-  await waitFor(() => expect(server.sent('POST /transactions')).toHaveLength(2));
-  const [first, second] = server.sent('POST /transactions') as EntryBody[];
-  expect(second?.client_id).toBe(first?.client_id);
+  const { user } = open('/activity');
+  await addFood(user, '500');
+  const waiting = await screen.findByRole('region', { name: 'Waiting to send', hidden: true });
+  expect(waiting).toHaveTextContent('Food');
+  online = true;
+  window.dispatchEvent(new Event('online'));
+  await waitFor(() => expect(waiting).not.toBeInTheDocument());
+  const sent = server.sent('POST /transactions') as EntryBody[];
+  expect(sent).toHaveLength(2);
+  expect(sent[1]).toEqual(sent[0]);
+});
+
+test('a refused waiting entry stays, with its reason and Edit', async () => {
+  let answer: () => unknown = () => {
+    throw new TypeError('offline');
+  };
+  const server = serve({ ...reads, 'POST /transactions': (body) => answer() ?? { data: entry(body as Partial<Transaction>) } });
+  const { user } = open('/activity');
+  await addFood(user, '700');
+  const waiting = await screen.findByRole('region', { name: 'Waiting to send', hidden: true });
+  answer = () => refuse(422, 'Check the fields', { category_id: 'This category is archived' });
+  window.dispatchEvent(new Event('online'));
+  expect(await within(waiting).findByText('This category is archived')).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), { timeout: 3000 });
+  await user.click(within(waiting).getByRole('button', { name: 'Edit' }));
+  expect(screen.getByLabelText('Amount')).toHaveValue('700');
+  answer = () => undefined;
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(waiting).not.toBeInTheDocument());
+  const ids = new Set((server.sent('POST /transactions') as EntryBody[]).map(({ client_id }) => client_id));
+  expect(ids.size).toBe(1);
+});
+
+test('without a connection the accounts of last time are shown with their time', async () => {
+  serve(reads);
+  await orKept('accounts', async () => accounts);
+  serve({ ...reads, 'GET /accounts': () => { throw new TypeError('offline'); } });
+  open('/accounts');
+  expect(await screen.findByText('M-Pesa')).toBeVisible();
+  expect(await screen.findByText(/^Balances from/)).toBeVisible();
 });
 
 test('a used reference is explained at its field', async () => {

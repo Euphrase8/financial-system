@@ -12,6 +12,7 @@ import { fromChips, toChips, useFilterFields } from './activity-filters';
 import { useEntries } from './entry-context';
 import { EntryList } from './EntryList';
 import { useTransactions } from './queries';
+import { WaitingEntries } from './WaitingEntries';
 
 const names = ['q', 'account_id', 'category_id', 'type', 'from', 'to'] as const;
 
@@ -56,6 +57,7 @@ export function ActivityPage() {
           </>
         }
       />
+      <WaitingEntries />
       <ActiveFilters fields={fields} value={toChips(query)} onChange={(chips) => change({ q: query.q, ...fromChips(chips) })} />
       {list.isPending && <LoadingState label="Loading entries" rows={8} />}
       {list.isError && pages.length === 0 && <ErrorState message={list.error.message} onRetry={() => void list.refetch()} />}

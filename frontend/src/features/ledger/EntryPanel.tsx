@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { SidePanel } from '@/components/ui/SidePanel';
 import { Tabs } from '@/components/ui/Tabs';
+import { toast } from '@/components/ui/toast';
 import { useAction } from '@/components/ui/use-action';
 import { messageFor } from '@/features/auth/api';
 import { useMe } from '@/features/identity/queries';
@@ -9,11 +10,13 @@ import { ApiError } from '@/lib/api';
 import { newId } from '@/lib/id';
 import { toMinor } from '@/lib/money';
 import { useStored } from '@/lib/use-stored';
+import { isUnreachable } from '@/lib/device';
 import { ledgerApi, type EntryType, type Transaction } from './api';
 import { checkDraft, isSalary, toBody, withDefaults, type Draft, type DraftErrors, type LastUsed, type Propose } from './entry';
 import { EntryFields } from './EntryFields';
 import { IncomeShares } from './IncomeShares';
 import { useAccounts, useCategories, useLedgerWrite } from './queries';
+import { drop, hold, isSameEntry } from './waiting';
 
 interface EntryPanelProps {
   start: Draft;
@@ -32,7 +35,8 @@ const types: { id: EntryType; label: string }[] = [
 ];
 
 export function EntryPanel({ start, original, propose, onSaved, open, onOpenChange }: EntryPanelProps) {
-  const zone = useMe().time_zone;
+  const me = useMe();
+  const zone = me.time_zone;
   const accounts = (useAccounts().data ?? []).filter(({ archived_at }) => !archived_at);
   const categories = (useCategories().data ?? []).filter(({ archived_at }) => !archived_at);
   const [last, setLast] = useStored<LastUsed>('last-entry', {});
@@ -51,13 +55,22 @@ export function EntryPanel({ start, original, propose, onSaved, open, onOpenChan
   const { state, run } = useAction(
     async () => {
       const body = toBody(draft, zone, shares);
-      const saved = await save.mutateAsync(body);
-      if (saved.amount !== body.amount || saved.fee !== body.fee || saved.type !== body.type) {
+      const saved = await save.mutateAsync(body).catch(async (error: unknown) => {
+        // Only a new entry can wait. A correction needs the entry as it is now.
+        if (original || draft.type === 'opening' || onSaved || !isUnreachable(error)) throw error;
+        await hold(me.id, body, draft).catch(() => {
+          throw error;
+        });
+        toast.success('Waiting to send', { description: 'It is recorded when the connection returns.' });
+        return undefined;
+      });
+      if (saved) await drop(me.id, body.client_id);
+      if (saved && !isSameEntry(saved, body)) {
         // An earlier try did arrive, and these are its amounts. Nothing was recorded twice.
         setTyped({ ...draft, clientId: newId() });
         throw new Error('Your first try was saved after all. Close this and correct it in Activity.');
       }
-      onSaved?.(saved);
+      if (saved) onSaved?.(saved);
       if (!original && !draft.plan && draft.type !== 'opening') {
         setLast({ ...last, [draft.type]: { account: draft.account, toAccount: draft.toAccount, category: draft.category } });
       }

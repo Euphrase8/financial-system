@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from 'react';
 import { createBrowserRouter, RouterProvider, useNavigate } from 'react-router-dom';
 import { ThemeMenu } from '@/components/shared/ThemeMenu';
 import { ConnectionBar, SystemPage } from '@/components/system/SystemPage';
+import { UpdateBar } from '@/components/system/UpdateBar';
 import { Toaster } from '@/components/ui/toast';
 import { authApi } from '@/features/auth/api';
 import { RequireSession } from '@/features/identity/RequireSession';
@@ -28,6 +29,7 @@ import { GoalPage } from '@/features/wealth/GoalPage';
 import { InvestmentPage } from '@/features/wealth/InvestmentPage';
 import { WealthPage } from '@/features/wealth/WealthPage';
 import { ApiError } from '@/lib/api';
+import { forgetKept } from '@/lib/device';
 import { SignedIn } from './SignedIn';
 import { brand } from './product';
 
@@ -41,6 +43,7 @@ function AuthPage() {
   const enter = () => {
     // Nothing of the person before may remain on a shared device.
     client.clear();
+    void forgetKept();
     void navigate('/', { replace: true });
   };
   return (
@@ -89,16 +92,21 @@ const router = createBrowserRouter([
 
 function shouldRetry(failures: number, error: Error): boolean {
   const permanent = error instanceof ApiError && error.status >= 400 && error.status < 500;
-  return !permanent && failures < 2;
+  return !permanent && navigator.onLine && failures < 2;
 }
 
 export function App() {
   const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: shouldRetry, staleTime: 30_000 } } }),
+    () => new QueryClient({ defaultOptions: {
+          // Always asked, so that a lost connection gives the kept answer instead of waiting.
+          queries: { retry: shouldRetry, staleTime: 30_000, networkMode: 'always', refetchOnReconnect: true },
+          mutations: { networkMode: 'always' },
+        } }),
   );
   return (
     <QueryClientProvider client={client}>
       <ConnectionBar />
+      <UpdateBar />
       <InstallGate>
         <RouterProvider router={router} />
       </InstallGate>

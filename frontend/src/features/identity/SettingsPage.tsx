@@ -14,6 +14,8 @@ import { RadioGroup } from '@/components/ui/Radio';
 import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api';
 import { download } from '@/lib/csv';
+import { forgetDevice, waitingStore } from '@/lib/device';
+import { forgetShared } from '@/lib/shared';
 import { setTheme, useTheme } from '@/lib/theme';
 import { identityApi } from './api';
 import { MoneySettings } from './MoneySettings';
@@ -35,6 +37,12 @@ export function SettingsPage() {
   const theme = useTheme();
   const signOut = useSignOut();
   const [deleting, setDeleting] = useState(false);
+  const [unsent, setUnsent] = useState(0);
+  const leave = async () => {
+    const waiting = await waitingStore.all(me.id).catch(() => []);
+    if (waiting.length === 0) return signOut();
+    setUnsent(waiting.length);
+  };
 
   const exportAll = async () => {
     const file = await identityApi.exportAll();
@@ -72,7 +80,7 @@ export function SettingsPage() {
             <ActionButton icon={Download} iconMotion="down" action={exportAll} onError={fail} loadingText="Exporting" successText="Exported">
               Export my data
             </ActionButton>
-            <ActionButton icon={LogOut} iconMotion="forward" action={signOut} onError={fail} loadingText="Signing out">
+            <ActionButton icon={LogOut} iconMotion="forward" action={leave} onError={fail} holdMs={0} loadingText="Signing out">
               Sign out
             </ActionButton>
           </div>
@@ -82,6 +90,17 @@ export function SettingsPage() {
         </Section>
       </div>
       <DeleteAccount open={deleting} onOpenChange={setDeleting} />
+      <ConfirmDialog
+        open={unsent > 0}
+        onOpenChange={(open) => !open && setUnsent(0)}
+        title="Sign out before sending?"
+        confirmText="Sign out"
+        loadingText="Signing out"
+        successText="Signed out"
+        onConfirm={signOut}
+      >
+        {unsent === 1 ? '1 entry has' : `${unsent} entries have`} not been sent yet. Signing out removes {unsent === 1 ? 'it' : 'them'} from this device. Find {unsent === 1 ? 'it' : 'them'} in Activity.
+      </ConfirmDialog>
     </>
   );
 }
@@ -89,6 +108,7 @@ export function SettingsPage() {
 function DeleteAccount({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const client = useQueryClient();
   const navigate = useNavigate();
+  const { id } = useMe();
   const [password, setPassword] = useState('');
   const change = (next: boolean) => {
     if (!next) setPassword('');
@@ -101,6 +121,7 @@ function DeleteAccount({ open, onOpenChange }: { open: boolean; onOpenChange: (o
     });
     await navigate('/auth/sign-in', { replace: true });
     client.clear();
+    await Promise.all([forgetShared(), forgetDevice(id)]);
     toast.success('Account deleted');
   };
   return (

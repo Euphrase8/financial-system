@@ -134,7 +134,7 @@ export function ConnectionBar() {
       <div className="overflow-hidden">
         {shown && (
           <p className={cn('px-4 py-2 text-center text-[13px] font-medium text-status-ink', online ? 'bg-success' : 'bg-neutral')}>
-            {online ? 'Connected again' : 'No connection. Changes cannot be saved right now.'}
+            {online ? 'Connected again' : 'No connection'}
           </p>
         )}
       </div>

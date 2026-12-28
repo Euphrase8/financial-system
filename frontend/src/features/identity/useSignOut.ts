@@ -1,18 +1,22 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { forgetDevice } from '@/lib/device';
 import { forgetShared } from '@/lib/shared';
 import { identityApi } from './api';
+import { useMe } from './queries';
 
 /** Ends the session on the server, then forgets everything this device had loaded. */
 export function useSignOut() {
+  const { id } = useMe();
   const client = useQueryClient();
   const navigate = useNavigate();
   return useCallback(async () => {
     await identityApi.signOut();
     // Leave first: the open page still reads what is about to be forgotten.
     await navigate('/auth/sign-in', { replace: true });
+    await client.cancelQueries();
     client.clear();
-    await forgetShared();
-  }, [client, navigate]);
+    await Promise.all([forgetShared(), forgetDevice(id)]);
+  }, [client, id, navigate]);
 }

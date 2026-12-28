@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { ocrFiles } from './ocr-files';
+import { ocrFiles } from './ocr-files.ts';
 
 export default defineConfig(({ mode }) => {
   // Optional, in frontend/.env.local, for a computer where the usual ports are taken.
@@ -15,6 +15,8 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: { '/api': local.DEV_API ?? 'http://localhost:8080' },
     },
-    test: { environment: 'jsdom', globals: true, setupFiles: './src/test/setup.ts' },
+    // The built app with the API beside it, for the browser tests.
+    preview: { proxy: { '/api': local.DEV_API ?? 'http://localhost:8080' } },
+    test: { include: ['src/**/*.test.{ts,tsx}'], environment: 'jsdom', globals: true, setupFiles: './src/test/setup.ts' },
   };
 });

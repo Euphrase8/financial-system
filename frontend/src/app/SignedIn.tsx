@@ -6,6 +6,7 @@ import { Files } from '@/features/capture/Files';
 import { useMe } from '@/features/identity/queries';
 import { useEntries } from '@/features/ledger/entry-context';
 import { EntryProvider } from '@/features/ledger/EntryProvider';
+import { BalanceNote } from '@/features/ledger/WaitingEntries';
 import { useRules } from '@/features/wealth/queries';
 import { distribute } from '@/features/wealth/wealth';
 import { useAmountsHidden } from '@/lib/privacy';
@@ -41,6 +42,7 @@ function Frame() {
   const hidden = useAmountsHidden();
   return (
     <MoneyShell areas={areas} name={productName} onAdd={() => add()}>
+      <BalanceNote key={`note ${hidden}`} />
       {/* Amounts are plain text, so the page is written again when they hide. */}
       <Outlet key={String(hidden)} />
     </MoneyShell>

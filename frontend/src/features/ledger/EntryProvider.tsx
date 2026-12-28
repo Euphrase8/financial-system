@@ -5,6 +5,7 @@ import { draftFrom, newDraft, type Draft, type Propose } from './entry';
 import { EntryContext, type EntryActions } from './entry-context';
 import { EntryDetail } from './EntryDetail';
 import { EntryPanel } from './EntryPanel';
+import { useSendWaiting } from './waiting';
 
 interface Form {
   start: Draft;
@@ -23,6 +24,7 @@ interface EntryProviderProps {
 /** Holds the Add form and the entry detail once, so every page can open them. */
 export function EntryProvider({ children, propose, files }: EntryProviderProps) {
   const zone = useMe().time_zone;
+  useSendWaiting();
   const [form, setForm] = useState<Form>();
   const [formOpen, setFormOpen] = useState(false);
   const [shown, setShown] = useState<Transaction>();

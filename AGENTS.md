@@ -21,6 +21,7 @@ Uses the `euphrase` engineering system. Rules here win where they differ.
 | Run API | `backend/` | `air` |
 | Test API | `backend/` | `gofmt -l . && go vet ./... && go test -race -tags integration ./...` |
 | Run web | `frontend/` | `npm run dev` |
+| Test in a browser | `frontend/` | `npm run test:e2e` (uses the installed Edge and the test database) |
 | Check web | `frontend/` | `npm run typecheck && npm run lint && npm test && npm run build` |
 
 ## Money rules, never broken

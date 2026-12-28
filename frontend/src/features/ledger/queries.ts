@@ -1,11 +1,12 @@
 import { infiniteQueryOptions, queryOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { orKept } from '@/lib/device';
 import { ledgerApi, type TransactionQuery } from './api';
 
 /** Everything here changes together, because every balance is a sum of entries. */
 const root = ['ledger'] as const;
 
-const accountsQuery = queryOptions({ queryKey: [...root, 'accounts'], queryFn: ({ signal }) => ledgerApi.accounts(signal) });
-const categoriesQuery = queryOptions({ queryKey: [...root, 'categories'], queryFn: ({ signal }) => ledgerApi.categories(signal) });
+const accountsQuery = queryOptions({ queryKey: [...root, 'accounts'], queryFn: ({ signal }) => orKept('accounts', () => ledgerApi.accounts(signal)) });
+const categoriesQuery = queryOptions({ queryKey: [...root, 'categories'], queryFn: ({ signal }) => orKept('categories', () => ledgerApi.categories(signal)) });
 const transactionsQuery = (query: TransactionQuery) =>
   infiniteQueryOptions({
     queryKey: [...root, 'transactions', query],

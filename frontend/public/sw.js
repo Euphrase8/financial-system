@@ -3,8 +3,19 @@ const CACHE = 'app-v1';
 // Text that another app shared waits here until the page takes it. See src/lib/shared.ts.
 const SHARED = 'shared';
 
+// The first visit loads the program before this worker exists, so it is stored here.
+async function store() {
+  const cache = await caches.open(CACHE);
+  const response = await fetch('/', { cache: 'no-store' });
+  if (!response.ok) throw new Error('The page is not ready');
+  const html = await response.clone().text();
+  await cache.put('/', response);
+  const files = [...html.matchAll(/(?:src|href)="(\/(?:assets\/[^"]+|[^"/]+\.(?:svg|png)))"/g)].map((match) => match[1]);
+  await cache.addAll([...new Set(files)]);
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.add('/')).then(() => self.skipWaiting()));
+  event.waitUntil(store().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -23,14 +34,15 @@ async function page(request) {
     if (response.ok) await cache.put('/', response.clone());
     return response;
   } catch {
-    return (await cache.match('/')) ?? Response.error();
+    return (await cache.match('/', { ignoreVary: true })) ?? Response.error();
   }
 }
 
 // Built files have a hash in their name, so a stored copy is always the right one.
 async function asset(request) {
   const cache = await caches.open(CACHE);
-  const stored = await cache.match(request);
+  // The answer is the same for every way of asking, whatever its Vary header says.
+  const stored = await cache.match(request, { ignoreVary: true });
   if (stored) return stored;
   const response = await fetch(request);
   if (response.ok) await cache.put(request, response.clone());
