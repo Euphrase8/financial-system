@@ -7,14 +7,14 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Dialog';
 import { IconButton } from '@/components/ui/IconButton';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { SwitchRow } from '@/components/ui/Switch';
 import { toast } from '@/components/ui/toast';
 import { format } from '@/app/product';
-import { setLock, useLockOn } from '@/lib/lock';
-import { addPasskey, canUsePasskeys, quickName, quickSignIn } from '@/lib/passkey';
+import { setLock } from '@/lib/lock';
+import { canUsePasskeys, quickName } from '@/lib/passkey';
+import { canOpenQuickly, knownPerson, quick } from '@/lib/quick';
 import { identityApi } from './api';
 import { PasswordDialog } from './PasswordDialog';
-import { devicesQuery, passkeysQuery } from './queries';
+import { devicesQuery, passkeysQuery, useMe } from './queries';
 
 interface Row {
   id: string;
@@ -27,11 +27,13 @@ interface RemovableListProps {
   rows: Row[];
   /** "Sign out" or "Remove". */
   verb: string;
+  /** The button of the question, when the verb alone is not enough. */
+  confirmText?: string;
   consequence: string;
   onRemove: (id: string) => Promise<void>;
 }
 
-function RemovableList({ rows, verb, consequence, onRemove }: RemovableListProps) {
+export function RemovableList({ rows, verb, confirmText = verb, consequence, onRemove }: RemovableListProps) {
   const [removing, setRemoving] = useState<Row>();
   return (
     <>
@@ -50,7 +52,7 @@ function RemovableList({ rows, verb, consequence, onRemove }: RemovableListProps
         open={removing !== undefined}
         onOpenChange={(open) => !open && setRemoving(undefined)}
         title={`${verb} ${removing?.name ?? ''}?`}
-        confirmText={verb}
+        confirmText={confirmText}
         loadingText="One moment"
         successText="Done"
         onConfirm={async () => {
@@ -85,7 +87,7 @@ export function Passkeys() {
   const client = useQueryClient();
   const { data, error, refetch } = useQuery(passkeysQuery);
   const [adding, setAdding] = useState(false);
-  const locks = useLockOn();
+  const me = useMe();
   const refresh = () => client.invalidateQueries({ queryKey: passkeysQuery.queryKey });
   if (!canUsePasskeys()) return <p className="text-muted">{window.isSecureContext ? 'This browser cannot use your fingerprint or face. Try Safari, Chrome or Edge.' : 'Fingerprint and face work only at the secure address of the app, which starts with https.'}</p>;
   if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
@@ -100,15 +102,12 @@ export function Passkeys() {
         onRemove={async (id) => {
           await identityApi.removePasskey(id);
           if (data.length === 1) {
-            setLock(false);
-            quickSignIn.forget();
+            quick.faceEnded();
+            if (!canOpenQuickly(knownPerson())) setLock(false);
           }
           await refresh();
         }}
       />
-      {data.length > 0 && (
-        <SwitchRow label="Lock on this device" hint="Ask when the app opens, and after five minutes away" checked={locks} onChange={setLock} />
-      )}
       <Button icon={Fingerprint} className="mt-4" onClick={() => setAdding(true)}>
         {data.length > 0 ? 'Add this device' : `Turn on ${quickName()}`}
       </Button>
@@ -118,7 +117,7 @@ export function Passkeys() {
         title={`Turn on ${quickName()}`}
         confirmText="Continue"
         onConfirm={async (password) => {
-          await addPasskey(password);
+          await quick.turnOnFace(me, password);
           setAdding(false);
           await refresh();
           toast.success('Turned on for this device');

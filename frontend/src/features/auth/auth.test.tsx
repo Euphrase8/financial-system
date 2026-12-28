@@ -159,28 +159,121 @@ describe('auth pages', () => {
     expect(verifyEmail).toHaveBeenCalledExactlyOnceWith({ token: 't1' });
   });
 
-  it('offers the fingerprint or face after a password, once', async () => {
-    const quickSignIn = { name: 'Face ID or Touch ID', ready: vi.fn(() => Promise.resolve(true)), turnOn: vi.fn<(password: string) => Promise<void>>().mockRejectedValueOnce(new Error('It was stopped')).mockResolvedValue(), later: vi.fn() };
-    const { onSignedIn } = setup({ quickSignIn });
+  const person = { id: 'u1', name: 'Asha Juma' };
+  function quickly(changes: Partial<NonNullable<AuthApi['quick']>> = {}) {
+    return {
+      faceName: 'Face ID or Touch ID',
+      known: vi.fn<NonNullable<AuthApi['quick']>['known']>(() => undefined),
+      offer: vi.fn(() => Promise.resolve({ person, pin: true, face: true })),
+      later: vi.fn(),
+      setPin: vi.fn(() => Promise.resolve()),
+      turnOnFace: vi.fn<NonNullable<AuthApi['quick']>['turnOnFace']>().mockResolvedValue(),
+      openWithPin: vi.fn<(pin: string) => Promise<void>>().mockResolvedValue(),
+      openWithFace: vi.fn<() => Promise<void>>().mockResolvedValue(),
+      forgotPin: vi.fn(() => Promise.resolve()),
+      notMe: vi.fn(() => Promise.resolve()),
+      ...changes,
+    };
+  }
+  const known = { id: 'u1', name: 'Asha', pin: true, face: true };
+  const press = async (pin: string) => {
+    for (const digit of pin) await userEvent.click(screen.getByRole('button', { name: digit }));
+  };
+
+  it('sets a PIN after a password, then offers the fingerprint or face', async () => {
+    const quick = quickly();
+    const { onSignedIn } = setup({ quick });
+    expect(screen.queryByRole('button', { name: /^Use / })).not.toBeInTheDocument();
+    await signIn();
+    await screen.findByRole('heading', { name: 'Create a PIN' }, { timeout: 3000 });
+    await press('1234');
+    expect(await screen.findByRole('alert')).toHaveTextContent('too easy');
+    await press('4826');
+    await screen.findByRole('heading', { name: 'Repeat your PIN' });
+    await press('4827');
+    expect(await screen.findByRole('alert')).toHaveTextContent('different');
+    await press('4826');
+    await screen.findByRole('heading', { name: 'Repeat your PIN' });
+    await userEvent.keyboard('4826');
+    await screen.findByRole('button', { name: 'Turn on Face ID or Touch ID' });
+    expect(quick.setPin).toHaveBeenCalledExactlyOnceWith(person, 'secret', '4826');
+    expect(onSignedIn).not.toHaveBeenCalled();
+  });
+
+  it('offers only the fingerprint or face on a computer', async () => {
+    const turnOnFace = vi.fn<NonNullable<AuthApi['quick']>['turnOnFace']>().mockRejectedValueOnce(new Error('It was stopped')).mockResolvedValue();
+    const quick = quickly({ turnOnFace, offer: vi.fn(() => Promise.resolve({ person, pin: false, face: true })) });
+    const { onSignedIn } = setup({ quick });
     await signIn();
     const turnOn = await screen.findByRole('button', { name: 'Turn on Face ID or Touch ID' }, { timeout: 3000 });
-    expect(onSignedIn).not.toHaveBeenCalled();
     await userEvent.click(turnOn);
     expect(await screen.findByRole('alert')).toHaveTextContent('It was stopped');
     await waitFor(() => expect(turnOn).toHaveAttribute('data-state', 'idle'), { timeout: 4000 });
     await userEvent.click(turnOn);
     await waitFor(() => expect(onSignedIn).toHaveBeenCalled(), { timeout: 3000 });
-    expect(quickSignIn.turnOn).toHaveBeenLastCalledWith('secret');
+    expect(quick.turnOnFace).toHaveBeenLastCalledWith(person, 'secret');
   });
 
-  it('signs in with a passkey and shows why it failed', async () => {
-    const signInWithPasskey = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error('It was stopped, or took too long. Try again.')).mockResolvedValue();
-    const { onSignedIn } = setup({ signInWithPasskey });
-    const button = screen.getByRole('button', { name: 'Use fingerprint or face' });
-    await userEvent.click(button);
+  it('skips what the person does not want', async () => {
+    const quick = quickly();
+    const { onSignedIn } = setup({ quick });
+    await signIn();
+    await userEvent.click(await screen.findByRole('button', { name: 'Not now' }, { timeout: 3000 }));
+    expect(quick.later).toHaveBeenLastCalledWith('pin');
+    await screen.findByRole('button', { name: 'Turn on Face ID or Touch ID' });
+    await userEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(quick.later).toHaveBeenLastCalledWith('face');
+    expect(onSignedIn).toHaveBeenCalledOnce();
+  });
+
+  it('greets a known person, who opens with the PIN', async () => {
+    const quick = quickly({ known: () => known, openWithPin: vi.fn<(pin: string) => Promise<void>>().mockRejectedValueOnce(new Error('Wrong PIN. 4 tries left')).mockResolvedValue() });
+    const { onSignedIn } = setup({ quick });
+    expect(screen.getByRole('heading', { name: 'Enter your PIN' })).toBeInTheDocument();
+    expect(screen.getByText('Asha')).toBeInTheDocument();
+    await press('48');
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    await press('999');
+    expect(await screen.findByRole('alert')).toHaveTextContent('4 tries left');
+    expect(quick.openWithPin).toHaveBeenLastCalledWith('4999');
+    expect(onSignedIn).not.toHaveBeenCalled();
+    await press('4826');
+    await waitFor(() => expect(onSignedIn).toHaveBeenCalledOnce());
+  });
+
+  it('opens with the fingerprint or face, and says why it failed', async () => {
+    const quick = quickly({ known: () => known, openWithFace: vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error('It was stopped, or took too long. Try again.')).mockResolvedValue() });
+    const { onSignedIn } = setup({ quick });
+    await userEvent.click(screen.getByRole('button', { name: 'Use Face ID or Touch ID' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('It was stopped');
-    await waitFor(() => expect(button).toHaveAttribute('data-state', 'idle'));
-    await userEvent.click(button);
-    await waitFor(() => expect(onSignedIn).toHaveBeenCalledOnce(), { timeout: 3000 });
+    await userEvent.click(screen.getByRole('button', { name: 'Use Face ID or Touch ID' }));
+    await waitFor(() => expect(onSignedIn).toHaveBeenCalledOnce());
+  });
+
+  it.each([
+    ['Forgot PIN?', 'forgotPin'],
+    ['Not Asha?', 'notMe'],
+  ] as const)('goes back to the password after "%s"', async (name, method) => {
+    let now: typeof known | undefined = known;
+    const forget = vi.fn(() => {
+      now = undefined;
+      return Promise.resolve();
+    });
+    setup({ quick: quickly({ known: () => now, [method]: forget }) });
+    await userEvent.click(screen.getByRole('button', { name }));
+    expect(await screen.findByLabelText('Password')).toBeInTheDocument();
+    expect(forget).toHaveBeenCalledOnce();
+  });
+
+  it('asks for the password once the PIN is blocked', async () => {
+    let now = known;
+    const openWithPin = () => {
+      now = { ...known, pin: false, face: false };
+      return Promise.reject(new Error('Too many wrong PINs. Sign in with your password.'));
+    };
+    setup({ quick: quickly({ known: () => (now.pin ? now : undefined), openWithPin }) });
+    await press('4826');
+    expect(await screen.findByLabelText('Password')).toBeInTheDocument();
+    expect(screen.getByText(/Too many wrong PINs/)).toBeInTheDocument();
   });
 });

@@ -27,7 +27,7 @@ export function RequireSession() {
     [client, navigate],
   );
 
-  if (data) return locked ? <LockScreen userId={data.id} /> : <Outlet />;
+  if (data) return locked ? <LockScreen me={data} /> : <Outlet />;
   if (error instanceof ApiError && error.status === 401) return <Navigate to={SIGN_IN} replace />;
   if (error) {
     return (

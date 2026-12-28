@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { api, ApiError, type Single } from '@/lib/api';
-import { canUsePasskeys, quickSignIn, signInWithPasskey } from '@/lib/passkey';
+import { quick, type Quick } from '@/lib/quick';
 
 export type SignInResult =
   | { status: 'signed_in' }
@@ -16,9 +16,8 @@ export interface AuthApi {
   requestReset?: (input: { email: string }) => Promise<void>;
   resetPassword?: (input: { token: string; password: string }) => Promise<void>;
   verifyEmail?: (input: { token: string }) => Promise<void>;
-  signInWithPasskey?: () => Promise<void>;
-  /** Offers the fingerprint or face of this device after a sign-in with a password. */
-  quickSignIn?: { name: string; ready: () => Promise<boolean>; turnOn: (password: string) => Promise<void>; later: () => void };
+  /** The PIN, fingerprint or face that opens the app on a device that is known. */
+  quick?: Pick<Quick, 'faceName' | 'known' | 'offer' | 'later' | 'setPin' | 'turnOnFace' | 'openWithPin' | 'openWithFace' | 'forgotPin' | 'notMe'>;
 }
 
 const post = (path: string, body: unknown) => api<void>(path, { method: 'POST', body });
@@ -31,8 +30,7 @@ export const authApi: AuthApi = {
   requestReset: (body) => post('/auth/forgot-password', body),
   resetPassword: (body) => post('/auth/reset-password', body),
   verifyEmail: (body) => post('/auth/verify-email', body),
-  signInWithPasskey: canUsePasskeys() ? signInWithPasskey : undefined,
-  quickSignIn,
+  quick,
 };
 
 /** What this server can do. Without a mail company nobody can reset a password by email. */

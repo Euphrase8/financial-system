@@ -101,7 +101,7 @@ export const waitingStore = {
 };
 
 /** Choices about the look of this device. They say nothing about the person. */
-const harmless = new Set(['quick-sign-in', 'theme', 'sidebar:collapsed', 'hide-amounts']);
+const harmless = new Set(['theme', 'sidebar:collapsed', 'hide-amounts']);
 
 /** After sign-out nothing personal stays: no answers, no waiting entries, no last used accounts. */
 export async function forgetDevice(user: string): Promise<void> {
@@ -109,7 +109,11 @@ export async function forgetDevice(user: string): Promise<void> {
   const waiting = await waitingStore.all(user).catch(() => []);
   for (const { id } of waiting) await waitingStore.remove(id);
   try {
-    for (const key of Object.keys(localStorage)) if (!harmless.has(key)) localStorage.removeItem(key);
+    // The greeting with its PIN stays until the person says "Not me", and the lock with it.
+    const greeting = localStorage.getItem('welcome') === null ? [] : ['welcome', 'lock'];
+    for (const key of Object.keys(localStorage)) {
+      if (!harmless.has(key) && !key.startsWith('later:') && !greeting.includes(key)) localStorage.removeItem(key);
+    }
   } catch {
     // Storage that is blocked holds nothing.
   }

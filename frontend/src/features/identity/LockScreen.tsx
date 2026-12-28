@@ -1,61 +1,80 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Fingerprint } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/Button';
-import { useAction } from '@/components/ui/use-action';
+import { useNavigate } from 'react-router-dom';
+import { toast } from '@/components/ui/toast';
+import { WelcomeBack } from '@/features/auth/WelcomeBack';
 import { forgetKept, isUnreachable } from '@/lib/device';
 import { unlock } from '@/lib/lock';
-import { checkOnDevice, signInWithPasskey } from '@/lib/passkey';
-import { identityApi } from './api';
+import { checkOnDevice } from '@/lib/passkey';
+import { checkPinOffline } from '@/lib/pin-offline';
+import { knownPerson, quick, useKnown } from '@/lib/quick';
+import { identityApi, type Me } from './api';
 import { meQuery } from './queries';
 
+const PASSWORD = '/auth/sign-in?with=password';
+
 /** Stands in front of the app. It guards against someone holding the phone, not against someone who took it apart. */
-export function LockScreen({ userId }: { userId: string }) {
+export function LockScreen({ me }: { me: Me }) {
   const client = useQueryClient();
-  const [error, setError] = useState<string>();
+  const navigate = useNavigate();
+  const known = useKnown();
   const [needsOffline, setNeedsOffline] = useState(!navigator.onLine);
-  const { state, run } = useAction(
-    async () => {
-      setError(undefined);
-      if (needsOffline) return checkOnDevice();
-      try {
-        await signInWithPasskey();
-        const me = await identityApi.me();
-        if (me.id !== userId) {
-          client.clear();
-          await forgetKept();
-        }
-        client.setQueryData(meQuery.queryKey, me);
-      } catch (cause) {
-        if (!isUnreachable(cause)) throw cause;
-        // Safari may want a new press for the second question. The next one goes straight to the device.
-        setNeedsOffline(true);
-        await checkOnDevice();
-      }
-    },
-    { holdMs: 300, onDone: unlock, onError: (cause) => setError(cause instanceof Error ? cause.message : 'It did not work. Try again.') },
-  );
+
+  /** The server opened a session. It may belong to another person of this device. */
+  const enter = async () => {
+    const now = await identityApi.me();
+    if (now.id !== me.id) {
+      client.clear();
+      await forgetKept();
+    }
+    client.setQueryData(meQuery.queryKey, now);
+  };
+
   return (
-    <main className="grid min-h-dvh place-content-center justify-items-center gap-6 bg-canvas px-6 text-center">
-      <span className="grid size-20 animate-enter place-items-center rounded-full bg-sunken text-accent">
-        <Fingerprint aria-hidden size={40} strokeWidth={1.5} />
-      </span>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Locked</h1>
-        <p className="mt-2 text-muted">Use your fingerprint, face or device code.</p>
-      </div>
-      <Button variant="primary" size="lg" className="w-64" state={state} loadingText="Checking" successText="Open" onClick={() => void run()}>
-        Unlock
-      </Button>
-      {error && (
-        <p role="alert" className="max-w-xs text-sm text-danger">
-          {error}
-        </p>
-      )}
-      <Link to="/auth/sign-in" className="text-sm font-medium text-accent hover:text-accent-hover">
-        Sign in with your password
-      </Link>
-    </main>
+    <WelcomeBack
+      // Someone who locked the app before there were PINs has only the fingerprint or face.
+      person={known?.id === me.id ? known : { pin: false, face: true, name: me.name.split(' ')[0] }}
+      faceName={quick.faceName}
+      openWithPin={async (pin) => {
+        try {
+          await quick.openWithPin(pin);
+          await enter();
+        } catch (cause) {
+          if (isUnreachable(cause)) return checkPinOffline(pin);
+          if (known?.pin && !knownPerson()?.pin) {
+            toast.error(cause instanceof Error ? cause.message : 'Sign in with your password');
+            await navigate(PASSWORD);
+          }
+          throw cause;
+        }
+      }}
+      openWithFace={async () => {
+        if (needsOffline) return checkOnDevice();
+        try {
+          await quick.openWithFace();
+          await enter();
+        } catch (cause) {
+          if (!isUnreachable(cause)) throw cause;
+          // Safari may want a new press for the second question. The next one goes straight to the device.
+          setNeedsOffline(true);
+          await checkOnDevice();
+        }
+      }}
+      onOpened={unlock}
+      onForgotPin={async () => {
+        await quick.forgotPin();
+        await navigate(PASSWORD);
+      }}
+      onNotMe={async () => {
+        // The lock opens only after the session has ended. Entries that wait stay for their owner.
+        await identityApi.signOut();
+        await quick.notMe();
+        await navigate('/auth/sign-in', { replace: true });
+        client.clear();
+        await forgetKept();
+        unlock();
+      }}
+      onPassword={() => void navigate(PASSWORD)}
+    />
   );
 }

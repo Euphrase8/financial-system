@@ -1,11 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, Fingerprint, Mail, UserRound } from 'lucide-react';
+import { ArrowLeft, Mail, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { SuccessCheck } from '@/components/motion/SuccessCheck';
-import { ActionButton } from '@/components/ui/ActionButton';
 import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api';
 import { messageFor, newPassword, type AuthApi } from './api';
@@ -36,7 +35,8 @@ const signInSchema = z.object({ email, password: z.string().min(1, 'Enter your p
 
 export function SignInPage({ api, productName, onSignedIn }: SignInPageProps) {
   const [challenge, setChallenge] = useState<{ challenge: string; destination?: string }>();
-  const [done, setDone] = useState<'password' | 'device'>();
+  const [done, setDone] = useState(false);
+  const known = api.quick?.known();
   const { register, handleSubmit, setError, setFocus, getValues, formState } = useForm({
     resolver: zodResolver(signInSchema),
     mode: 'onTouched',
@@ -44,14 +44,14 @@ export function SignInPage({ api, productName, onSignedIn }: SignInPageProps) {
   });
   const { errors, isSubmitting } = formState;
 
-  if (done) return <SignedIn title="You're signed in" password={done === 'password' ? getValues('password') : ''} quick={api.quickSignIn} onDone={onSignedIn} />;
+  if (done) return <SignedIn title="You're signed in" password={getValues('password')} quick={api.quick} onDone={onSignedIn} />;
   if (challenge) {
     return (
       <VerifyStep
         api={api}
         challenge={challenge.challenge}
         destination={challenge.destination}
-        onVerified={() => setDone('password')}
+        onVerified={() => setDone(true)}
         onBack={() => setChallenge(undefined)}
       />
     );
@@ -61,7 +61,7 @@ export function SignInPage({ api, productName, onSignedIn }: SignInPageProps) {
     try {
       const result = await api.signIn(values);
       if (result.status === 'code_required') setChallenge(result);
-      else setDone('password');
+      else setDone(true);
     } catch (error) {
       setError('root', { message: messageFor(error) });
       setFocus('password');
@@ -94,20 +94,10 @@ export function SignInPage({ api, productName, onSignedIn }: SignInPageProps) {
         <FormError>{errors.root?.message}</FormError>
         <SubmitButton loading={isSubmitting} loadingText="Signing in">Sign in</SubmitButton>
       </form>
-      {api.signInWithPasskey && (
-        <ActionButton
-          size="lg"
-          icon={Fingerprint}
-          className="mt-3 w-full"
-          action={api.signInWithPasskey}
-          onDone={() => setDone('device')}
-          onError={(cause) => setError('root', { message: cause instanceof ApiError || !(cause instanceof Error) ? messageFor(cause) : cause.message })}
-          holdMs={300}
-          loadingText="Checking"
-          successText="Checked"
-        >
-          Use {api.quickSignIn?.name ?? 'fingerprint or face'}
-        </ActionButton>
+      {known && (
+        <Link to="../sign-in" replace className={`mt-6 block text-center text-sm ${link}`}>
+          Use {known.pin ? 'your PIN' : api.quick?.faceName}
+        </Link>
       )}
       {api.register && (
         <p className="mt-8 text-sm text-muted">
@@ -130,7 +120,7 @@ const registerSchema = z.object({
 interface RegisterPageProps {
   submit: NonNullable<AuthApi['register']>;
   /** The server signs the new person in at once. */
-  quick?: AuthApi['quickSignIn'];
+  quick?: AuthApi['quick'];
   onRegistered: () => void;
 }
 

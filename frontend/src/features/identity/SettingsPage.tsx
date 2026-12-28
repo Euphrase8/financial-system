@@ -19,12 +19,14 @@ import { cn } from '@/lib/cn';
 import { download } from '@/lib/csv';
 import { forgetDevice, waitingStore } from '@/lib/device';
 import { unlock } from '@/lib/lock';
+import { forgetPerson } from '@/lib/quick';
 import { forgetShared } from '@/lib/shared';
 import { setTheme, useTheme } from '@/lib/theme';
 import { identityApi } from './api';
 import { Devices, Passkeys } from './Devices';
 import { MoneySettings } from './MoneySettings';
 import { PasswordForm } from './PasswordForm';
+import { LockSwitch, Pin } from './Pin';
 import { useMe } from './queries';
 import { TwoStep } from './TwoStep';
 import { useSignOut } from './useSignOut';
@@ -91,8 +93,12 @@ export function SettingsPage() {
         <Section title="Two-step sign-in" className={only('security')}>
           <TwoStep />
         </Section>
+        <Section title="PIN" className={only('security')}>
+          <Pin />
+        </Section>
         <Section title="Fingerprint and face" className={only('security')}>
           <Passkeys />
+          <LockSwitch />
         </Section>
         <Section title="Signed-in devices" className={only('security')}>
           <Devices />
@@ -152,7 +158,7 @@ function DeleteAccount({ open, onOpenChange }: { open: boolean; onOpenChange: (o
     });
     await navigate('/auth/sign-in', { replace: true });
     client.clear();
-    await Promise.all([forgetShared(), forgetDevice(id)]);
+    await Promise.all([forgetShared(), forgetDevice(id), forgetPerson().catch(() => undefined)]);
     unlock();
     toast.success('Account deleted');
   };

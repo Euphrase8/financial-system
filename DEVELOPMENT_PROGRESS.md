@@ -5,7 +5,8 @@
 
 ## Completed
 - Softly filled input fields and new buttons across the app
-- After a password sign-in or sign-up, the device offers Face ID, Touch ID, Windows Hello or the Android fingerprint. Settings, Security has it too
+- After the first password sign-in or sign-up, a phone sets a 4-digit PIN, then offers Face ID, Touch ID or fingerprint. A computer offers Windows Hello or Touch ID. Settings, Security has both
+- From then on the app opens on "Welcome back" with a keypad, also after a sign-out and without a connection. The sign-in page itself has only email and password
 - Phones: a floating glass bar, and long pages split into parts with one open at a time (`useParts`). Computers show the whole page
 - Selcom Microfinance Bank is its own provider beside Selcom Pesa, also when messages are read. Home, Accounts has Add account
 - Page header stays at the top on every page. Home has charts for 4 weeks, 3 months or 12 months from `GET /dashboard/analytics`
@@ -51,7 +52,9 @@
 - Daily use leaves out fees, because their category is not a daily one.
 
 - The API runs as `finance_identity` in every test, so a missing grant fails a test instead of production.
-- A password reset removes the passkeys and all sessions, and leaves two-step sign-in on. Losing the phone and the recovery codes needs help from the operator.
+- The app PIN is its own, never one of a bank or mobile money, and the screens say so. It works only with a random secret in an HttpOnly cookie of that device; the server stores a mix of both. Five wrong tries end it. It stands for both sign-in steps, like a passkey.
+- A device keeps the first name for the greeting after a sign-out, until "Not me". "Not me", a password reset, and signing a device out from another one end its PIN; a password change ends the PINs of the other devices.
+- A password reset removes the passkeys, PINs and all sessions, and leaves two-step sign-in on. Losing the phone and the recovery codes needs help from the operator.
 - The app lock guards the screen of one device. It does not encrypt what the device keeps.
 
 ## Known issues
@@ -63,6 +66,8 @@
 
 | Check | Command | Result | Date |
 | --- | --- | --- | --- |
+| App PIN and Welcome back: 167 web tests, build; all server packages with the race detector | see `AGENTS.md` | passed | 2026-12-28 |
+| Same: browser tests, one as a phone with a simulated fingerprint | `npm run test:e2e` | 6 passed | 2026-12-28 |
 | Glass bar, phone parts, fields, Face ID offer: 161 web tests, build | see `AGENTS.md` | passed | 2026-12-28 |
 | Same: browser tests, with a simulated fingerprint device | `npm run test:e2e` | 6 passed | 2026-12-28 |
 | Same: race detector, all server packages | `go test -race` | passed; `TestLongTextIsQuick` went over its time under load and passed alone | 2026-12-28 |

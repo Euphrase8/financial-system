@@ -31,6 +31,11 @@ export interface Passkey {
   last_used_at: string | null;
 }
 
+/** A device whose PIN opens the account. */
+export interface PinDevice extends Passkey {
+  current: boolean;
+}
+
 export interface TwoStepStart {
   secret: string;
   /** Opens an authenticator app that is on the same phone. */
@@ -56,6 +61,8 @@ export const identityApi = {
   signOutDevice: (id: string) => api<void>(`/me/devices/${id}`, { method: 'DELETE' }),
   passkeys: async (signal?: AbortSignal) => (await api<Single<Passkey[]>>('/me/passkeys', { signal })).data,
   removePasskey: (id: string) => api<void>(`/me/passkeys/${id}`, { method: 'DELETE' }),
+  pins: async (signal?: AbortSignal) => (await api<Single<PinDevice[]>>('/me/pins', { signal })).data,
+  removePin: (id: string) => api<void>(`/me/pins/${id}`, { method: 'DELETE' }),
   startTwoStep: async (password: string) => (await api<Single<TwoStepStart>>('/me/two-step', { method: 'POST', body: { password } })).data,
   confirmTwoStep: async (code: string) =>
     (await api<Single<{ recovery_codes: string[] }>>('/me/two-step/confirm', { method: 'POST', body: { code } })).data.recovery_codes,

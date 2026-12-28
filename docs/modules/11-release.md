@@ -17,6 +17,7 @@ words in square brackets are missing, so their box stays open.
 ## Accounts for other people
 - [x] Verified email, password reset, two-step sign-in with an authenticator app. Messages need a mail company: set `MAIL_*`. In development they are files in `backend/tmp/mail`
 - [x] Unlock the installed app with fingerprint or face (passkey). Tried with the virtual device of Edge; try a real phone after the site has HTTPS
+- [x] A PIN for the app on each phone, asked after the first sign-in. Then the app opens on "Welcome back" with the PIN, fingerprint or face
 - [x] Signed-in devices, with sign out for each
 - [ ] Plans and payment. Payment details stay with the payment company
 - [ ] Privacy notice and terms, in English and Swahili

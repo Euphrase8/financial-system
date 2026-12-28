@@ -1,38 +1,40 @@
-import { Fingerprint } from 'lucide-react';
+import { Fingerprint, ScanFace } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { SuccessCheck } from '@/components/motion/SuccessCheck';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { Button } from '@/components/ui/Button';
 import { ApiError } from '@/lib/api';
+import type { Offer } from '@/lib/quick';
 import { messageFor, type AuthApi } from './api';
 import { FormError, Heading } from './fields';
+import { PinSetup } from './PinSetup';
 
 const SUCCESS_MS = 900;
+const text = (cause: unknown) => (cause instanceof ApiError || !(cause instanceof Error) ? messageFor(cause) : cause.message);
 
 interface SignedInProps {
   title: string;
-  /** Just typed, so nobody has to type it again. Empty after a sign-in without one. */
+  /** Just typed, so nobody has to type it again. */
   password: string;
-  quick?: AuthApi['quickSignIn'];
+  quick?: AuthApi['quick'];
   onDone: () => void;
 }
 
-/** Announces the result. Where the device can, it then offers its fingerprint or face for the next time. */
+/** Announces the result. Then a phone gets a PIN, and a device with a fingerprint or face reader may use that. */
 export function SignedIn({ title, password, quick, onDone }: SignedInProps) {
-  const [offering, setOffering] = useState(false);
+  const [offer, setOffer] = useState<Offer>();
   const [error, setError] = useState<string>();
-  const latest = useRef({ password, quick, onDone });
+  const latest = useRef({ quick, onDone });
   useEffect(() => {
-    latest.current = { password, quick, onDone };
+    latest.current = { quick, onDone };
   });
   useEffect(() => {
     let gone = false;
-    const { password: typed, quick: offer } = latest.current;
-    const ready = typed && offer ? offer.ready().catch(() => false) : false;
+    const asked = latest.current.quick?.offer().catch(() => undefined);
     const timer = setTimeout(() => {
-      void Promise.resolve(ready).then((can) => {
+      void Promise.resolve(asked).then((found) => {
         if (gone) return;
-        if (can) setOffering(true);
+        if (found && (found.pin || found.face)) setOffer(found);
         else latest.current.onDone();
       });
     }, SUCCESS_MS);
@@ -42,20 +44,43 @@ export function SignedIn({ title, password, quick, onDone }: SignedInProps) {
     };
   }, []);
 
-  if (!offering || !quick) {
+  const success = (
+    <div role="status" className="grid animate-step justify-items-center gap-6 text-center">
+      <SuccessCheck />
+      <p className="text-2xl font-semibold tracking-tight">{title}</p>
+    </div>
+  );
+  if (!offer || !quick) return success;
+
+  const afterPin = () => (offer.face ? setOffer({ ...offer, pin: false }) : onDone());
+  if (offer.pin) {
     return (
-      <div role="status" className="grid animate-step justify-items-center gap-6 text-center">
-        <SuccessCheck />
-        <p className="text-2xl font-semibold tracking-tight">{title}</p>
-      </div>
+      <>
+        {success}
+        <PinSetup
+          onPin={async (pin) => {
+            await quick.setPin(offer.person, password, pin).catch((cause: unknown) => {
+              throw new Error((cause instanceof ApiError && cause.fields.pin) || text(cause));
+            });
+            afterPin();
+          }}
+          skipText="Not now"
+          onSkip={() => {
+            quick.later('pin');
+            afterPin();
+          }}
+        />
+      </>
     );
   }
+
+  const Glyph = quick.faceName.startsWith('Face') ? ScanFace : Fingerprint;
   return (
     <div className="animate-step">
       <span className="mb-6 grid size-16 place-items-center rounded-2xl bg-accent/10 text-accent">
-        <Fingerprint aria-hidden size={32} strokeWidth={1.5} />
+        <Glyph aria-hidden size={32} strokeWidth={1.5} />
       </span>
-      <Heading title="Sign in faster next time">Use {quick.name} instead of your password. It never leaves your device.</Heading>
+      <Heading title="Open it even faster">Use {quick.faceName} the next time. It never leaves your device.</Heading>
       <div className="grid gap-3">
         <ActionButton
           variant="primary"
@@ -63,20 +88,20 @@ export function SignedIn({ title, password, quick, onDone }: SignedInProps) {
           className="w-full"
           action={() => {
             setError(undefined);
-            return quick.turnOn(password);
+            return quick.turnOnFace(offer.person, password);
           }}
           onDone={onDone}
-          onError={(cause) => setError(cause instanceof ApiError || !(cause instanceof Error) ? messageFor(cause) : cause.message)}
+          onError={(cause) => setError(text(cause))}
           loadingText="Waiting for your device"
           successText="Turned on"
         >
-          Turn on {quick.name}
+          Turn on {quick.faceName}
         </ActionButton>
         <Button
           variant="ghost"
           size="lg"
           onClick={() => {
-            quick.later();
+            quick.later('face');
             onDone();
           }}
         >
