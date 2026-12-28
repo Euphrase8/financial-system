@@ -41,6 +41,7 @@ Base path `/api/v1`. JSON in and out. Session in an HttpOnly cookie. Writes need
 | | `GET /forecast/checks`, `POST /forecast/checks`, `DELETE /forecast/checks/:id` | questions kept until they are safe |
 | dashboard | `GET /dashboard` | everything on Home in one answer |
 | | `GET /dashboard/analytics?period=4w` | charts of Home; `13w` and `12m` as well |
+| | `GET /dashboard/spending` | what each day of this month and up to five before it cost, newest first |
 | statements | `GET /statements/:type`, `GET /statements/:type/export?format=pdf` | preview and file |
 | capture | `POST /capture/sms`, `GET /capture/messages`, `POST /capture/messages/:id/ignore`, `/link` | keep messages, review list with a proposal each, leave out, same as an entry that exists |
 | | `POST /capture/import` | read a CSV or Excel statement; returns rows, saves nothing |

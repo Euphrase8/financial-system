@@ -12,7 +12,7 @@
 6. This month: income, spending by category (`BarList`), fees paid.
 7. Akiba and investment progress.
 
-On a computer, 1 to 4 sit left and 5 to 7 right.
+On a computer, 1 to 4 sit left and 5 to 7 right. On a phone, today's limit is inside the leading card, actions follow the balances, and spending has three views to swipe: this month against the last one, categories, and up to six months.
 
 ## Work
 - [x] `GET /dashboard` in one read-only transaction, so the figures agree with each other

@@ -278,3 +278,34 @@ func TestAnalyticsAgreeWithTheEntries(t *testing.T) {
 	o.Must(t, 422, "GET", "/dashboard/analytics?period=ever", nil)
 	server.Client().Must(t, 401, "GET", "/dashboard/analytics", nil)
 }
+
+func TestSpendingByDay(t *testing.T) {
+	o, server := newOwner(t)
+	o.entry(t, "expense", 10_000, "Food", "2026-12-28")
+	o.entry(t, "expense", 40_000, "Rent", "2026-12-05")
+	o.entry(t, "income", 5_000, "Salary", "2026-12-05")
+	o.make(t, "/transactions", body{"type": "transfer", "amount": 20_000 * tzs, "fee": 500 * tzs, "account_id": o.crdb, "to_account_id": o.cash, "occurred_at": "2026-12-28T23:30:00+03:00"})
+	type month struct {
+		Period string
+		Spent  int64
+		Days   []int64
+	}
+	read := func(client *apptest.Client) (months []month) {
+		client.Must(t, 200, "GET", "/dashboard/spending", nil).Into(t, &months)
+		return months
+	}
+	got := read(o.Client)
+	if len(got) != 1 || got[0].Period != "2026-12" || len(got[0].Days) != 28 || got[0].Spent != 50_500*tzs || got[0].Days[4] != 40_000*tzs || got[0].Days[27] != 10_500*tzs {
+		t.Errorf("one month: %+v", got)
+	}
+	// An older entry opens the months between, and whole months have all their days.
+	o.make(t, "/transactions", body{"type": "expense", "amount": 30 * tzs, "account_id": o.cash, "category_id": o.categories["Food"], "occurred_at": "2026-10-31T23:59:00+03:00"})
+	got = read(o.Client)
+	if len(got) != 3 || got[2].Period != "2026-10" || len(got[2].Days) != 31 || got[2].Days[30] != 30*tzs || len(got[1].Days) != 30 || got[1].Spent != 0 {
+		t.Errorf("three months: %+v", got)
+	}
+	if empty := read(server.User(t)); len(empty) != 1 || empty[0].Spent != 0 {
+		t.Errorf("a new person: %+v", empty)
+	}
+	server.Client().Must(t, 401, "GET", "/dashboard/spending", nil)
+}

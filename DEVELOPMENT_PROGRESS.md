@@ -55,6 +55,8 @@
 - The app PIN is its own, never one of a bank or mobile money, and the screens say so. It works only with a random secret in an HttpOnly cookie of that device; the server stores a mix of both. Five wrong tries end it. It stands for both sign-in steps, like a passkey.
 - A device keeps the first name for the greeting after a sign-out, until "Not me". "Not me", a password reset, and signing a device out from another one end its PIN; a password change ends the PINs of the other devices.
 - A password reset removes the passkeys, PINs and all sessions, and leaves two-step sign-in on. Losing the phone and the recovery codes needs help from the operator.
+- Where a fingerprint or face is set, it is asked for as soon as the app is seen, but not right after signing out. Safari may want a tap first; a tap anywhere asks again.
+- Below 64rem Home is its own page (`PhoneHome`): one card that leads, then sections split by thin lines. The full charts are at `/?view=charts`.
 - The app lock guards the screen of one device. It does not encrypt what the device keeps.
 
 ## Known issues
@@ -66,6 +68,10 @@
 
 | Check | Command | Result | Date |
 | --- | --- | --- | --- |
+| Phone Home, sheets, fingerprint or face first: 174 web tests, types, lint, build | see `AGENTS.md` | passed | 2026-12-28 |
+| Same: browser tests, the app opens with the fingerprint by itself | `npm run test:e2e` | 6 passed | 2026-12-28 |
+| Same: all server packages with the race detector | `go test -race` | passed; `TestLongTextIsQuick` went over its time under load and passed alone | 2026-12-28 |
+| Same: Home, sheets, swipes by touch, PIN keypad on short screens | browser, 360x640, 390x844 and 1366x768, light and dark | passed | 2026-12-28 |
 | App PIN and Welcome back: 167 web tests, build; all server packages with the race detector | see `AGENTS.md` | passed | 2026-12-28 |
 | Same: browser tests, one as a phone with a simulated fingerprint | `npm run test:e2e` | 6 passed | 2026-12-28 |
 | Glass bar, phone parts, fields, Face ID offer: 161 web tests, build | see `AGENTS.md` | passed | 2026-12-28 |

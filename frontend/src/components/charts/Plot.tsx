@@ -45,6 +45,9 @@ export function Plot({
   const [width, setWidth] = useState(640);
   const [active, setActive] = useState<number>();
   const count = labels.length;
+  /** The last position that has a value, and the last one of the leading series. */
+  const end = Math.min(count, Math.max(0, ...series.map(({ values }) => values.length)) || count) - 1;
+  const rest = Math.min(end, (series[0]?.values.length || count) - 1);
 
   useLayoutEffect(() => {
     const element = ref.current;
@@ -80,20 +83,22 @@ export function Plot({
     if (!box) return;
     const offset = (event.clientX - box.left - left) / band;
     const index = banded ? Math.floor(offset) : Math.round(offset);
-    setActive(Math.min(count - 1, Math.max(0, index)));
+    setActive(Math.min(end, Math.max(0, index)));
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    const at = active ?? count - 1;
-    const next = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: count - 1 }[event.key];
+    const at = active ?? rest;
+    const next = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: end }[event.key];
     if (event.key === 'Escape') setActive(undefined);
     if (next === undefined) return;
     event.preventDefault();
-    setActive(Math.min(count - 1, Math.max(0, next)));
+    setActive(Math.min(end, Math.max(0, next)));
   };
 
   if (count === 0) return null;
-  const shown = active === undefined ? count - 1 : Math.min(active, count - 1);
-  const summary = series.map(({ name, values }) => `${name} ${format(values[shown] ?? 0)}`).join(', ');
+  const shown = active === undefined ? rest : Math.min(active, end);
+  /** A line may end before another one does. */
+  const known = series.filter(({ values }) => values.length === 0 || shown < values.length);
+  const summary = known.map(({ name, values }) => `${name} ${format(values[shown] ?? 0)}`).join(', ');
   const at = geometry.x(shown);
 
   return (
@@ -103,13 +108,15 @@ export function Plot({
       tabIndex={0}
       aria-label={label}
       aria-valuemin={1}
-      aria-valuemax={count}
+      aria-valuemax={end + 1}
       aria-valuenow={shown + 1}
       aria-valuetext={`${labels[shown]}: ${summary}`}
       onPointerMove={point}
       onPointerDown={point}
-      onPointerLeave={() => setActive(undefined)}
-      onFocus={(event) => event.currentTarget.matches(':focus-visible') && setActive(count - 1)}
+      // A finger that lifts leaves the figure to be read. A tap elsewhere or a swipe puts it away.
+      onPointerLeave={(event) => event.pointerType !== 'touch' && setActive(undefined)}
+      onPointerCancel={() => setActive(undefined)}
+      onFocus={(event) => event.currentTarget.matches(':focus-visible') && setActive(rest)}
       onBlur={() => setActive(undefined)}
       onKeyDown={onKeyDown}
       className="relative touch-pan-y rounded-sm select-none"
@@ -157,7 +164,7 @@ export function Plot({
             style={at > width / 2 ? { right: 12 } : { left: 12 }}
           >
             <p className="text-muted">{labels[shown]}</p>
-            {series.map(({ name, color, values }) => (
+            {known.map(({ name, color, values }) => (
               <p key={name} className="mt-1 flex items-center gap-2">
                 <span className="h-0.5 w-3 rounded-full" style={{ background: color }} />
                 <span className="font-semibold tabular-nums">{format(values[shown] ?? 0)}</span>

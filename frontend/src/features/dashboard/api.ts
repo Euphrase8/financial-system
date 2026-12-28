@@ -64,7 +64,15 @@ export interface Analytics {
   before: { income: number; spent: number } | null;
 }
 
+/** Newest first. A day that has not come yet is missing. */
+export interface MonthSpending {
+  period: string;
+  spent: number;
+  days: number[];
+}
+
 export const homeApi = {
+  spending: async (signal?: AbortSignal) => (await api<Single<MonthSpending[]>>('/dashboard/spending', { signal })).data,
   analytics: async (period: Period, signal?: AbortSignal) => (await api<Single<Analytics>>('/dashboard/analytics', { query: { period }, signal })).data,
   home: async (signal?: AbortSignal) => (await api<Single<Home>>('/dashboard', { signal })).data,
 };

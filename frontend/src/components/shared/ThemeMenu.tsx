@@ -11,7 +11,7 @@ const options: { value: Theme; label: string; icon: LucideIcon }[] = [
 ];
 
 /** Theme for pages outside the frame. Inside it, the choice is in Settings. */
-export function ThemeMenu({ onDark = false }: { /** Stands on the dark brand panel. */ onDark?: boolean }) {
+export function ThemeMenu({ onDark = false, className }: { /** Stands on the dark brand panel. */ onDark?: boolean; className?: string }) {
   const theme = useTheme();
   const Icon = options.find(({ value }) => value === theme)?.icon ?? Monitor;
   return (
@@ -24,6 +24,7 @@ export function ThemeMenu({ onDark = false }: { /** Stands on the dark brand pan
             'sm:size-11 [&_svg]:size-5',
             onDark &&
               'text-brand-ink hover:bg-brand-ink/10 hover:text-brand-ink data-[state=open]:bg-brand-ink/10 data-[state=open]:text-brand-ink',
+            className,
           )}
         />
       }

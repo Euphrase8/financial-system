@@ -18,6 +18,7 @@ func NewHandler(service *Service) *Handler { return &Handler{service: service} }
 func (h *Handler) Register(group *gin.RouterGroup) {
 	group.GET("/dashboard", route.List(h.service.Home))
 	group.GET("/dashboard/analytics", h.analytics)
+	group.GET("/dashboard/spending", route.List(h.service.Spending))
 }
 
 func (h *Handler) analytics(c *gin.Context) {

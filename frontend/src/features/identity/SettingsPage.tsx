@@ -17,7 +17,7 @@ import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { download } from '@/lib/csv';
-import { forgetDevice, waitingStore } from '@/lib/device';
+import { forgetDevice } from '@/lib/device';
 import { unlock } from '@/lib/lock';
 import { forgetPerson } from '@/lib/quick';
 import { forgetShared } from '@/lib/shared';
@@ -29,7 +29,7 @@ import { PasswordForm } from './PasswordForm';
 import { LockSwitch, Pin } from './Pin';
 import { useMe } from './queries';
 import { TwoStep } from './TwoStep';
-import { useSignOut } from './useSignOut';
+import { useLeave } from './useLeave';
 
 function Section({ title, className, children }: { title: string; className: string; children: ReactNode }) {
   return (
@@ -50,14 +50,8 @@ export function SettingsPage() {
   const { bar, only } = useParts(parts, 'money');
   const me = useMe();
   const theme = useTheme();
-  const signOut = useSignOut();
+  const { leave, question } = useLeave();
   const [deleting, setDeleting] = useState(false);
-  const [unsent, setUnsent] = useState(0);
-  const leave = async () => {
-    const waiting = await waitingStore.all(me.id).catch(() => []);
-    if (waiting.length === 0) return signOut();
-    setUnsent(waiting.length);
-  };
 
   const exportAll = async () => {
     const file = await identityApi.exportAll();
@@ -127,17 +121,7 @@ export function SettingsPage() {
         </Section>
       </div>
       <DeleteAccount open={deleting} onOpenChange={setDeleting} />
-      <ConfirmDialog
-        open={unsent > 0}
-        onOpenChange={(open) => !open && setUnsent(0)}
-        title="Sign out before sending?"
-        confirmText="Sign out"
-        loadingText="Signing out"
-        successText="Signed out"
-        onConfirm={signOut}
-      >
-        {unsent === 1 ? '1 entry has' : `${unsent} entries have`} not been sent yet. Signing out removes {unsent === 1 ? 'it' : 'them'} from this device. Find {unsent === 1 ? 'it' : 'them'} in Activity.
-      </ConfirmDialog>
+      {question}
     </>
   );
 }
