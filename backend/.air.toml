@@ -1,0 +1,16 @@
+# Local development only. Never run Air in production.
+root = "."
+tmp_dir = "tmp"
+env_files = [".env"]
+
+[build]
+  cmd = "go build -o ./tmp/api.exe ./cmd/api"
+  bin = "./tmp/api.exe"
+  include_ext = ["go"]
+  exclude_dir = ["tmp", "migrations", "tests"]
+  exclude_regex = ["_test\\.go$"]
+  delay = 500
+  kill_delay = "2s"
+
+[misc]
+  clean_on_exit = true

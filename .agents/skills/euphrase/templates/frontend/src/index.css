@@ -1,0 +1,434 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Replace the accent values with the project brand. Keep status meanings. */
+:root {
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  --sunken: #f7f7f8;
+  --ink: #18181b;
+  --muted: #5f5f69;
+  --line: #e6e6e9;
+  --control: #8a8a94;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-ink: #ffffff;
+  --success: #15803d;
+  --warning: #a14f06;
+  --danger: #b91c1c;
+  --info: #1d4ed8;
+  --neutral: #5f5f69;
+  /* Chart fills, in fixed order. Checked for color blindness and contrast as a set. */
+  --chart-1: #1d4ed8;
+  --chart-2: #0d9488;
+  --chart-3: #d97706;
+  --chart-4: #be185d;
+  --chart-quiet: #a6a6b0;
+  /* Brand surfaces only: auth, onboarding and marketing pages. */
+  --brand: #0a0f1e;
+  --brand-ink: #ffffff;
+  --brand-muted: #b4bccd;
+  --brand-glow: #4f7cff;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --canvas: #111113;
+  --surface: #18181b;
+  --sunken: #1f1f23;
+  --ink: #f4f4f5;
+  --muted: #a5a5af;
+  --line: #2e2e33;
+  --control: #75757f;
+  --accent: #7ea6ff;
+  --accent-hover: #a3c0ff;
+  --accent-ink: #0b1220;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --info: #7ea6ff;
+  --neutral: #a5a5af;
+  --chart-1: #4f82f0;
+  --chart-2: #14a08f;
+  --chart-3: #c9790f;
+  --chart-4: #d6478a;
+  --chart-quiet: #6b6b76;
+  color-scheme: dark;
+}
+
+/*
+ * Choices made once per product, as attributes on <html>:
+ *   data-accent   green, teal, orange, rose, violet, ink. Blue without it.
+ *   data-buttons  ink or soft. Solid accent without it.
+ *   data-corners  sharp or round. Gently rounded without it.
+ * Each color was measured at 4.5:1 or better, solid and soft, in both themes.
+ */
+:root {
+  --status-ink: light-dark(#ffffff, #0b1220);
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-ink: var(--accent-ink);
+  --corner: 6px;
+  --tint: 10%;
+}
+[data-theme='dark'] {
+  --tint: 16%;
+}
+[data-accent] {
+  --accent-hover: color-mix(in oklab, var(--accent) 84%, light-dark(black, white));
+}
+[data-accent='green'] {
+  --accent: light-dark(#13713a, #4ade80);
+}
+[data-accent='teal'] {
+  --accent: light-dark(#0f766e, #2dd4bf);
+}
+[data-accent='orange'] {
+  --accent: light-dark(#b93c0b, #fb923c);
+}
+[data-accent='rose'] {
+  --accent: light-dark(#be123c, #fb7185);
+}
+[data-accent='violet'] {
+  --accent: light-dark(#6d28d9, #a78bfa);
+}
+[data-accent='ink'] {
+  --accent: light-dark(#18181b, #f4f4f5);
+}
+[data-buttons='ink'] {
+  --primary: var(--ink);
+  --primary-hover: color-mix(in oklab, var(--ink) 84%, var(--surface));
+  --primary-ink: var(--surface);
+}
+[data-buttons='soft'] {
+  --primary: color-mix(in srgb, var(--accent) var(--tint), var(--surface));
+  --primary-hover: color-mix(in srgb, var(--accent) calc(var(--tint) * 1.3), var(--surface));
+  --primary-ink: var(--accent);
+}
+[data-corners='sharp'] {
+  --corner: 2px;
+}
+[data-corners='round'] {
+  --corner: 22px;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-status-ink: var(--status-ink);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-neutral: var(--neutral);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-glow: var(--brand-glow);
+
+  --radius-control: var(--corner);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-float: 0 4px 16px rgb(0 0 0 / 0.08);
+  --shadow-hero: 0 24px 80px rgb(10 15 30 / 0.1);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-enter: enter 600ms var(--ease-out-expo) both;
+  --animate-step: enter 280ms var(--ease-out-expo) both;
+  --animate-shake: shake 300ms ease-out;
+  --animate-draw: draw 360ms cubic-bezier(0.65, 0, 0.45, 1) both;
+  --animate-trace: draw 900ms var(--ease-out-expo) both;
+  --animate-rise: rise 600ms var(--ease-out-expo) both;
+  --animate-extend: extend 600ms var(--ease-out-expo) both;
+  --animate-next: next 260ms var(--ease-out-expo);
+  --animate-previous: previous 260ms var(--ease-out-expo);
+  --animate-sweep: sweep 1.1s ease-in-out infinite;
+  --animate-drop-in: drop 320ms var(--ease-out-expo);
+  --animate-drop-out: drop 160ms ease-in reverse forwards;
+  --animate-slide-in: slide 280ms var(--ease-out-expo);
+  --animate-slide-out: slide 160ms ease-in reverse forwards;
+  --animate-panel-in: panel 320ms var(--ease-out-expo);
+  --animate-panel-out: panel 180ms ease-in reverse forwards;
+  --animate-pop-in: pop 180ms var(--ease-out-expo);
+  --animate-pop-out: pop 120ms ease-out reverse forwards;
+  --animate-fade-in: fade 180ms ease-out;
+  --animate-fade-out: fade 120ms ease-out reverse forwards;
+  --animate-flow: flow 14s linear infinite;
+  --animate-drift: drift 24s ease-in-out infinite alternate;
+  --animate-float: float 7s ease-in-out infinite alternate;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes next {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+@keyframes previous {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes extend {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-32px);
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes panel {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+/* For paths with pathLength={1} and a dash of 1. */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes flow {
+  from {
+    stroke-dashoffset: 0.12;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translate(-6%, 4%) scale(1);
+  }
+  to {
+    transform: translate(8%, -6%) scale(1.15);
+  }
+}
+@keyframes float {
+  from {
+    transform: translateY(5px);
+  }
+  to {
+    transform: translateY(-5px);
+  }
+}
+@keyframes scroll-open {
+  from {
+    clip-path: inset(10% 12% round 24px);
+    transform: scale(0.94);
+  }
+  to {
+    clip-path: inset(0 round 16px);
+    transform: none;
+  }
+}
+
+/* Scrollbars are hidden everywhere, so cut-off content fades at the edge instead. */
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes edge-fade {
+  from {
+    --fade-start: 0px;
+    --fade-end: 32px;
+  }
+  to {
+    --fade-start: 32px;
+    --fade-end: 0px;
+  }
+}
+@utility scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start) calc(100% - var(--fade-end)), transparent);
+  @supports (animation-timeline: scroll(self inline)) {
+    animation: edge-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+@utility scroll-y {
+  overflow-y: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-start) calc(100% - var(--fade-end)), transparent);
+  @supports (animation-timeline: scroll(self)) {
+    animation: edge-fade linear both;
+    animation-timeline: scroll(self);
+  }
+}
+
+/* Opens a wide image as it scrolls into view. Browsers without support show it still. */
+@utility scroll-open {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: scroll-open linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+    scrollbar-width: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  body {
+    @apply bg-canvas font-sans text-sm text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-delay: 0s !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* On a phone, calendars and times open at the top of the screen like dialogs. */
+@media (width < 40rem) {
+  [data-radix-popper-content-wrapper]:has(> [data-phone-sheet]) {
+    inset: 12px 12px auto !important;
+    min-width: 0 !important;
+    transform: none !important;
+  }
+  [data-phone-sheet] {
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.4);
+  }
+}
+
+/* Paper is white whatever the theme, and shows everything a screen would scroll. */
+@page {
+  size: A4;
+  margin: 16mm;
+}
+@media print {
+  :root,
+  [data-theme='dark'] {
+    --canvas: #ffffff;
+    --surface: #ffffff;
+    --sunken: #ffffff;
+    --ink: #18181b;
+    --muted: #5f5f69;
+    --line: #d4d4d8;
+    color-scheme: light;
+  }
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    mask-image: none !important;
+  }
+  .scroll-x,
+  .scroll-y {
+    overflow: visible;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  /* One document fills the paper, without the page around it. */
+  body:has([data-print-page]) {
+    visibility: hidden;
+  }
+  [data-print-page] {
+    position: absolute;
+    inset: 0 0 auto;
+    visibility: visible;
+  }
+  [data-sonner-toaster] {
+    display: none;
+  }
+}

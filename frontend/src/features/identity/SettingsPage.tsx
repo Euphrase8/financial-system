@@ -1,0 +1,125 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { Download, LogOut } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { messageFor } from '@/features/auth/api';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { ActionButton } from '@/components/ui/ActionButton';
+import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/Dialog';
+import { FormField, Input } from '@/components/ui/FormField';
+import { RadioGroup } from '@/components/ui/Radio';
+import { toast } from '@/components/ui/toast';
+import { ApiError } from '@/lib/api';
+import { download } from '@/lib/csv';
+import { setTheme, useTheme } from '@/lib/theme';
+import { identityApi } from './api';
+import { MoneySettings } from './MoneySettings';
+import { PasswordForm } from './PasswordForm';
+import { useMe } from './queries';
+import { useSignOut } from './useSignOut';
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="grid gap-4 border-b border-line py-7 last:border-b-0 md:grid-cols-[200px_minmax(0,420px)] md:gap-10">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+export function SettingsPage() {
+  const me = useMe();
+  const theme = useTheme();
+  const signOut = useSignOut();
+  const [deleting, setDeleting] = useState(false);
+
+  const exportAll = async () => {
+    const file = await identityApi.exportAll();
+    download('my-finance.json', JSON.stringify(file, null, 2), 'application/json');
+  };
+  const fail = (error: unknown) => void toast.error(messageFor(error));
+
+  return (
+    <>
+      <PageHeader title="Settings" />
+      <div className="px-4 pb-6 sm:px-6">
+        <Section title="You and your money">
+          <MoneySettings me={me} />
+        </Section>
+        <Section title="Theme">
+          <RadioGroup
+            label="Theme"
+            hideLabel
+            look="cards"
+            value={theme}
+            onChange={setTheme}
+            options={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+              { value: 'system', label: 'Device' },
+            ]}
+          />
+        </Section>
+        <Section title="Password">
+          <PasswordForm email={me.email} />
+        </Section>
+        <Section title="Your account">
+          <p className="mb-4 truncate text-muted">{me.email}</p>
+          <div className="flex flex-wrap gap-2">
+            <ActionButton icon={Download} iconMotion="down" action={exportAll} onError={fail} loadingText="Exporting" successText="Exported">
+              Export my data
+            </ActionButton>
+            <ActionButton icon={LogOut} iconMotion="forward" action={signOut} onError={fail} loadingText="Signing out">
+              Sign out
+            </ActionButton>
+          </div>
+          <Button variant="ghost" className="mt-6 -ml-3.5 text-danger" onClick={() => setDeleting(true)}>
+            Delete account
+          </Button>
+        </Section>
+      </div>
+      <DeleteAccount open={deleting} onOpenChange={setDeleting} />
+    </>
+  );
+}
+
+function DeleteAccount({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const client = useQueryClient();
+  const navigate = useNavigate();
+  const [password, setPassword] = useState('');
+  const change = (next: boolean) => {
+    if (!next) setPassword('');
+    onOpenChange(next);
+  };
+  const remove = async () => {
+    if (!password) throw new Error('Enter your password');
+    await identityApi.remove(password).catch((error: unknown) => {
+      throw new Error((error instanceof ApiError && error.fields.password) || messageFor(error));
+    });
+    await navigate('/auth/sign-in', { replace: true });
+    client.clear();
+    toast.success('Account deleted');
+  };
+  return (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={change}
+      title="Delete your account?"
+      confirmText="Delete everything"
+      loadingText="Deleting"
+      successText="Deleted"
+      onConfirm={remove}
+      field={
+        <FormField label="Your password">
+          {(control) => (
+            <Input {...control} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+          )}
+        </FormField>
+      }
+    >
+      Every account and entry is removed from the system at once. This cannot be undone, so export your data first.
+    </ConfirmDialog>
+  );
+}

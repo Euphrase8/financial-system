@@ -1,0 +1,49 @@
+# Only the web service is public. Values come from a server-side .env (mode 600).
+services:
+  web:
+    image: ${WEB_IMAGE:?set an image tagged by commit}
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
+    volumes: ["caddy:/data"]
+    depends_on: { api: { condition: service_healthy } }
+
+  api:
+    image: ${API_IMAGE:?set an image tagged by commit}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      APP_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?}
+      ALLOWED_ORIGIN: https://${SITE_ADDRESS:?}
+      # Caddy's network. The API uses it to see the real address of a visitor.
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-172.16.0.0/12}
+    depends_on: { db: { condition: service_healthy } }
+
+  # Run on its own before a release: docker compose run --rm migrate
+  migrate:
+    image: migrate/migrate:v4.19.1
+    profiles: [tools]
+    command: ["-path=/migrations", "-database=${DATABASE_URL:?}", "up"]
+    volumes: ["./migrations:/migrations:ro"]
+    depends_on: { db: { condition: service_healthy } }
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+    volumes: ["db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      retries: 10
+
+volumes:
+  db:
+  caddy:

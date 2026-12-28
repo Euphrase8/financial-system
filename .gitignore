@@ -1,0 +1,19 @@
+# Copy to .gitignore
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.dump
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+tmp/
+bin/
+*.exe
+*.log
+.DS_Store
+.idea/
+.vite/

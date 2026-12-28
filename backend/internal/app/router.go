@@ -1,0 +1,53 @@
+// Package app connects the modules to each other and to HTTP.
+package app
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
+
+	"financial-system/backend/internal/modules/identity"
+	"financial-system/backend/internal/platform/config"
+	"financial-system/backend/internal/platform/middleware"
+)
+
+func New(cfg config.Config, db *gorm.DB) (http.Handler, error) {
+	if cfg.Production() {
+		gin.SetMode(gin.ReleaseMode)
+	}
+	router := gin.New()
+	if err := router.SetTrustedProxies(cfg.TrustedProxy); err != nil {
+		return nil, fmt.Errorf("trust proxy: %w", err)
+	}
+	router.Use(middleware.RequestID(), middleware.Log(), middleware.Recover(), middleware.Secure(cfg.Production()))
+
+	router.GET("/healthz", func(c *gin.Context) { c.Status(http.StatusOK) })
+	router.GET("/readyz", ready(db))
+
+	people, err := identity.NewService(db)
+	if err != nil {
+		return nil, err
+	}
+
+	public := router.Group("/api/v1", middleware.CSRF(cfg.AllowedOrigin))
+	private := public.Group("", middleware.RequireAuth(people))
+	identity.NewHandler(people, cfg.Production()).Register(public, private)
+	return router, nil
+}
+
+func ready(db *gorm.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
+		defer cancel()
+		pool, err := db.DB()
+		if err != nil || pool.PingContext(ctx) != nil {
+			c.Status(http.StatusServiceUnavailable)
+			return
+		}
+		c.Status(http.StatusOK)
+	}
+}

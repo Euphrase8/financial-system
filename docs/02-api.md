@@ -1,0 +1,68 @@
+# API
+
+Base path `/api/v1`. JSON in and out. Session in an HttpOnly cookie. Writes need the header `X-Requested-With: app`.
+
+- One record: `{"data": {...}}`. A list: `{"data": [...], "total": 120, "page": 1, "limit": 20}`.
+- Error: `{"error": {"code", "message", "fields", "request_id"}}` with 400, 401, 403, 404, 409, 422, 429 or 500.
+- Money: integer minor units, field names such as `amount`, `fee`, `balance`.
+- Day: `2026-12-28`. Moment: RFC 3339 with offset. Month: `2026-12`.
+- Unknown fields are refused. Limits: amount 1 to 1,000,000,000,000,000; fee not below 0; `occurred_at` not more than one day ahead.
+
+## Endpoints
+| Module | Method and path | Purpose |
+| --- | --- | --- |
+| identity | `POST /auth/register`, `POST /auth/sign-in`, `POST /auth/sign-out` | sessions |
+| | `GET /me`, `PATCH /me` | profile, daily limit, emergency minimum, setup finished |
+| | `POST /me/password`, `GET /me/export`, `DELETE /me` | change password, take data, leave |
+| ledger | `GET POST /accounts`, `PATCH /accounts/:id` | accounts with balance, set aside and free |
+| | `POST /accounts/:id/checks`, `POST /accounts/:id/checks/adjust` | compare with the real balance, record the difference |
+| | `GET POST /categories`, `PATCH /categories/:id` | categories |
+| | `GET POST /transactions`, `GET PUT /transactions/:id` | list with filters, record, open, correct |
+| | `POST /transactions/:id/void` | cancel with a reversal |
+| planning | `GET POST /plan/items`, `PATCH /plan/items/:id` | salary, income and monthly purchases; `?month=` gives status |
+| | `POST DELETE /plan/items/:id/skip` | skip or restore one month |
+| | `GET /plan/daily` | limit, spent today, left, average, last 14 days |
+| wealth | `GET POST /goals`, `PATCH /goals/:id`, `POST /goals/:id/moves` | akiba; a move sets aside or releases |
+| | `GET POST /investments`, `GET PATCH /investments/:id` | by title |
+| | `POST /investments/:id/payments`, `/returns`, `/valuations`, `/moves` | pay, money back, new value, set aside |
+| | `GET POST /debts`, `PATCH /debts/:id`, `POST /debts/:id/repayments` | lent and borrowed |
+| | `GET PUT /distribution-rules`, `POST /distribution-rules/preview` | how income is split |
+| forecast | `GET /forecast?days=90` | expected balance by day |
+| | `POST /forecast/check`, `GET /forecast/checks`, `DELETE /forecast/checks/:id` | Can I buy this? |
+| dashboard | `GET /dashboard` | everything on Home in one answer |
+| statements | `GET /statements/:type`, `GET /statements/:type/export?format=pdf` | preview and file |
+| capture | `POST /capture/sms`, `GET /capture/messages`, `POST /capture/messages/:id/ignore` | read messages, review list |
+| | `POST /capture/import` | read a CSV or Excel statement; returns rows, saves nothing |
+| | `POST /attachments`, `GET DELETE /attachments/:id` | receipts and documents |
+
+## Record a transaction
+```json
+POST /transactions
+{
+  "client_id": "b1f7…", "type": "expense", "amount": 1500000, "fee": 50000,
+  "account_id": "…", "to_account_id": null, "category_id": "…",
+  "occurred_at": "2026-12-28T13:05:00+03:00", "payee": "Shop", "note": "",
+  "reference": "ABC123", "to_reference": "", "source": "manual",
+  "plan_item_id": null, "period": null,
+  "distribution": [{"goal_id": "…", "amount": 20000000}],
+  "attachment_id": null, "message_id": null
+}
+```
+`type` is `income`, `expense` or `transfer`. `distribution` is only for income and cannot be more than its amount. A repeated `client_id` answers 200 with the first transaction instead of 201.
+
+## Can I buy this?
+```json
+POST /forecast/check
+{"title": "Phone", "amount": 80000000, "fee": 0, "buy_on": "2026-12-28", "target_on": "2027-01-31"}
+
+{"data": {
+  "verdict": "not_yet",
+  "target": {"on": "2027-01-31", "without": 202000000, "with": 122000000},
+  "lowest": {"on": "2027-01-24", "free": -17500000},
+  "max_now": 12500000,
+  "first_safe_on": "2027-02-25",
+  "accounts": [{"id": "…", "name": "CRDB", "free": 90000000, "enough": true}],
+  "late_income": [], "possible_income": [],
+  "series": [{"on": "2026-12-28", "without": 170000000, "with": 90000000}]
+}}
+```

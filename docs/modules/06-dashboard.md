@@ -1,0 +1,31 @@
+# 06 Dashboard
+
+**Result:** Home answers "how am I doing?" in five seconds.
+**Tables:** none. It reads through the other modules.
+
+## Home, top to bottom
+1. **Free to spend**, the leading figure: the most you can spend today and stay safe. Total money under it.
+2. Left for today, from the daily limit.
+3. Warnings, only when they exist: a late bill, late salary, unexplained money, an account below zero, akiba that was spent.
+4. Next bills until payday, with Pay. Days to payday.
+5. Accounts with their balances.
+6. This month: income, spending by category (`BarList`), fees paid.
+7. Akiba and investment progress.
+
+On a computer, 1 to 4 sit left and 5 to 7 right.
+
+## Work
+- [ ] `GET /dashboard` in one read-only transaction, so the figures agree with each other
+- [ ] Eye button that hides amounts, remembered on the device
+- [ ] Every figure opens the list behind it
+- [ ] Refresh after any entry by invalidating the query keys in one place
+- [ ] A new user sees the next setup step, not zeros
+
+## Tests
+- [ ] Total equals the sum of accounts; free to spend equals `max_now` from the forecast
+- [ ] No more than 20 queries however many entries exist
+- [ ] Home shows its content in under 2 seconds on a slow 4G profile
+
+## Gate
+- [ ] Everything important fits the first phone screen
+- [ ] General checklist in `00-overview.md`

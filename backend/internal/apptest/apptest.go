@@ -1,0 +1,176 @@
+//go:build integration
+
+// Package apptest drives the whole API against a real, migrated, disposable database.
+package apptest
+
+import (
+	"bytes"
+	"crypto/rand"
+	"encoding/json"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
+
+	"financial-system/backend/internal/app"
+	"financial-system/backend/internal/platform/config"
+	"financial-system/backend/internal/platform/database"
+)
+
+const (
+	Origin   = "http://app.test"
+	Password = "correct horse battery"
+)
+
+func init() {
+	gin.SetMode(gin.TestMode)
+	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelError})))
+}
+
+type Server struct {
+	Handler http.Handler
+	DB      *gorm.DB
+}
+
+// Start needs TEST_DATABASE_URL to name a migrated database that holds nothing of value.
+// Tests run side by side, because every one has its own people.
+func Start(t testing.TB) *Server {
+	t.Helper()
+	url := os.Getenv("TEST_DATABASE_URL")
+	if url == "" {
+		t.Fatal("TEST_DATABASE_URL is required")
+	}
+	if test, ok := t.(*testing.T); ok {
+		test.Parallel()
+	}
+	db, err := database.Open(t.Context(), url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool, err := db.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool.SetMaxOpenConns(4)
+	t.Cleanup(func() { _ = pool.Close() })
+	handler, err := app.New(config.Config{Env: "test", AllowedOrigin: Origin}, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &Server{Handler: handler, DB: db}
+}
+
+// Client is one device: its own address and its own cookies.
+type Client struct {
+	Email   string
+	Cookies map[string]string
+	Header  http.Header
+	server  *Server
+	address string
+}
+
+func (s *Server) Client() *Client {
+	random := make([]byte, 3)
+	_, _ = rand.Read(random)
+	return &Client{
+		Cookies: map[string]string{}, server: s,
+		address: fmt.Sprintf("10.%d.%d.%d:1000", random[0], random[1], random[2]),
+		Header:  http.Header{"X-Requested-With": {"app"}, "Origin": {Origin}},
+	}
+}
+
+func Email() string { return strings.ToLower(rand.Text()) + "@example.com" }
+
+// User is a new, signed-in person who is removed after the test.
+func (s *Server) User(t testing.TB) *Client {
+	t.Helper()
+	client := s.Client()
+	client.Email = Email()
+	client.Must(t, http.StatusCreated, "POST", "/auth/register", map[string]any{"name": "Asha", "email": client.Email, "password": Password})
+	t.Cleanup(func() { s.DB.Exec("DELETE FROM users WHERE email = ?", client.Email) })
+	return client
+}
+
+type Reply struct {
+	Status int
+	Body   []byte
+	Data   map[string]any
+	Header http.Header
+}
+
+func (r Reply) error() map[string]any {
+	var body struct {
+		Error map[string]any `json:"error"`
+	}
+	_ = json.Unmarshal(r.Body, &body)
+	return body.Error
+}
+
+func (r Reply) Message() string {
+	message, _ := r.error()["message"].(string)
+	return message
+}
+
+func (r Reply) Field(name string) string {
+	fields, _ := r.error()["fields"].(map[string]any)
+	message, _ := fields[name].(string)
+	return message
+}
+
+// Into reads the data part of the answer.
+func (r Reply) Into(t testing.TB, target any) {
+	t.Helper()
+	if err := json.Unmarshal(r.Body, &struct {
+		Data any `json:"data"`
+	}{target}); err != nil {
+		t.Fatalf("read %s: %v", r.Body, err)
+	}
+}
+
+func (c *Client) Do(method, path string, body any) Reply {
+	var payload bytes.Buffer
+	if body != nil {
+		if err := json.NewEncoder(&payload).Encode(body); err != nil {
+			panic(err)
+		}
+	}
+	req := httptest.NewRequest(method, "/api/v1"+path, &payload)
+	req.RemoteAddr = c.address
+	req.Header = c.Header.Clone()
+	for name, value := range c.Cookies {
+		req.AddCookie(&http.Cookie{Name: name, Value: value})
+	}
+	recorder := httptest.NewRecorder()
+	c.server.Handler.ServeHTTP(recorder, req)
+	result := recorder.Result()
+	defer result.Body.Close()
+	for _, cookie := range result.Cookies() {
+		if cookie.MaxAge < 0 {
+			delete(c.Cookies, cookie.Name)
+		} else {
+			c.Cookies[cookie.Name] = cookie.Value
+		}
+	}
+	reply := Reply{Status: recorder.Code, Body: recorder.Body.Bytes(), Header: result.Header}
+	var data struct {
+		Data map[string]any `json:"data"`
+	}
+	_ = json.Unmarshal(reply.Body, &data)
+	reply.Data = data.Data
+	return reply
+}
+
+func (c *Client) Must(t testing.TB, status int, method, path string, body any) Reply {
+	t.Helper()
+	reply := c.Do(method, path, body)
+	if reply.Status != status {
+		t.Fatalf("%s %s: status %d, want %d: %s", method, path, reply.Status, status, reply.Body)
+	}
+	return reply
+}
