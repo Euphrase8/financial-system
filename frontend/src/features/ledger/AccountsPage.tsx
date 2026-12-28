@@ -1,4 +1,4 @@
-import { ChevronRight, Plus, Settings } from 'lucide-react';
+import { ChevronRight, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -37,14 +37,9 @@ export function AccountsPage() {
       <PageHeader
         title="Accounts"
         actions={
-          <>
-            <Link to="/settings" aria-label="Settings" className="grid size-11 place-items-center rounded-md text-muted transition-colors hover:text-ink lg:hidden">
-              <Settings aria-hidden size={20} strokeWidth={1.75} />
-            </Link>
-            <Button icon={Plus} iconMotion="turn" onClick={() => setAdding(true)}>
-              New account
-            </Button>
-          </>
+          <Button icon={Plus} iconMotion="turn" onClick={() => setAdding(true)}>
+            New account
+          </Button>
         }
       />
       {!data && !error && <LoadingState label="Loading accounts" rows={6} />}

@@ -1,3 +1,5 @@
+import { amountsHidden } from './privacy';
+
 /**
  * Money is decimal text such as "1250.50". Sums run on whole minor units, so no
  * amount ever becomes 0.30000000000000004. The server computes the total again.
@@ -58,8 +60,14 @@ interface MoneyTextOptions {
   locale?: string;
 }
 
+const compact = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 });
+
+/** Short figures along the side of a chart. Values are whole shillings. */
+export const moneyAxis = (value: number) => (amountsHidden() ? '•••' : compact.format(value));
+
 /** "TZS 1,250,000", with decimals only when there are cents. */
 export function moneyText(minor: number, { currency, signed = false, locale = 'en-GB' }: MoneyTextOptions = {}): string {
+  if (amountsHidden()) return '••••••';
   const digits = minor % 100 === 0 ? 0 : 2;
   const number = new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(Math.abs(minor) / 100);
   const sign = minor < 0 ? MINUS : signed && minor > 0 ? '+' : '';

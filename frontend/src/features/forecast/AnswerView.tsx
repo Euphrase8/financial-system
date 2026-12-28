@@ -10,12 +10,11 @@ import { useLedgerWrite } from '@/features/ledger/queries';
 import { cn } from '@/lib/cn';
 import { formatDay } from '@/lib/dates';
 import { newId } from '@/lib/id';
-import { fromMinor, moneyText } from '@/lib/money';
+import { fromMinor, moneyAxis, moneyText } from '@/lib/money';
 import { forecastApi, type Answer, type Money, type Question } from './api';
 import { dayText, firstSafe, payWith, shortAnyway, verdicts } from './forecast';
 
 const tones = { safe: 'text-success', tight: 'text-warning', not_yet: 'text-danger' };
-const compact = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 });
 
 interface AnswerViewProps {
   answer: Answer;
@@ -127,7 +126,7 @@ function Lines({ answer: { series, emergency } }: { answer: Answer }) {
         labels={series.map(({ on }, index) => (index === 0 ? 'Today' : formatDay(on, 'en-GB', { day: 'numeric', month: 'short', ...(long ? { year: '2-digit' } : {}) })))}
         series={legend}
         format={(value) => moneyText(Math.round(value * 100))}
-        formatAxis={(value) => compact.format(value)}
+        formatAxis={moneyAxis}
         height={260}
       />
     </>

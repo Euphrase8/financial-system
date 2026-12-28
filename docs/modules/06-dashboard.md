@@ -15,17 +15,17 @@
 On a computer, 1 to 4 sit left and 5 to 7 right.
 
 ## Work
-- [ ] `GET /dashboard` in one read-only transaction, so the figures agree with each other
-- [ ] Eye button that hides amounts, remembered on the device
-- [ ] Every figure opens the list behind it
-- [ ] Refresh after any entry by invalidating the query keys in one place
-- [ ] A new user sees the next setup step, not zeros
+- [x] `GET /dashboard` in one read-only transaction, so the figures agree with each other
+- [x] Eye button that hides amounts, remembered on the device
+- [x] Every figure opens the list behind it
+- [x] Refresh after any entry by invalidating the query keys in one place
+- [x] A new user sees the next setup step, not zeros
 
 ## Tests
-- [ ] Total equals the sum of accounts; free to spend equals `max_now` from the forecast
-- [ ] No more than 20 queries however many entries exist
+- [x] Total equals the sum of accounts; free to spend equals `max_now` from the forecast
+- [x] No more than 20 queries however many entries exist
 - [ ] Home shows its content in under 2 seconds on a slow 4G profile
 
 ## Gate
-- [ ] Everything important fits the first phone screen
+- [x] Everything important fits the first phone screen
 - [ ] General checklist in `00-overview.md`

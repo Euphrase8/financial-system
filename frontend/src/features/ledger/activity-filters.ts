@@ -3,8 +3,7 @@ import type { TransactionQuery } from './api';
 import { typeName } from './kinds';
 import { useAccounts, useCategories } from './queries';
 
-/** Only types that can exist now. Investments and debts join with Module 05. */
-export const typeOptions = (['expense', 'income', 'transfer', 'opening', 'adjustment'] as const).map((type) => ({ value: type, label: typeName[type] }));
+export const typeOptions = (['expense', 'income', 'transfer', 'investment', 'debt', 'opening', 'adjustment'] as const).map((type) => ({ value: type, label: typeName[type] }));
 
 export function useFilterFields(): FilterField[] {
   const accounts = useAccounts().data ?? [];

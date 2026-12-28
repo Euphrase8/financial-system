@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useState } from 'react';
-import { createBrowserRouter, Navigate, RouterProvider, useNavigate } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, useNavigate } from 'react-router-dom';
 import { ThemeMenu } from '@/components/shared/ThemeMenu';
 import { ConnectionBar, SystemPage } from '@/components/system/SystemPage';
 import { Toaster } from '@/components/ui/toast';
@@ -8,6 +8,7 @@ import { authApi } from '@/features/auth/api';
 import { RequireSession } from '@/features/identity/RequireSession';
 import { SettingsPage } from '@/features/identity/SettingsPage';
 import { InstallGate } from '@/features/install/InstallGate';
+import { HomePage } from '@/features/dashboard/HomePage';
 import { BuyPage } from '@/features/forecast/BuyPage';
 import { BuyLink } from '@/features/forecast/BuyLink';
 import { LastMonth } from '@/features/forecast/LastMonth';
@@ -56,7 +57,7 @@ const router = createBrowserRouter([
           {
             element: <SignedIn />,
             children: [
-              { path: '/', element: <Navigate to="/accounts" replace /> },
+              { path: '/', element: <HomePage /> },
               { path: '/accounts', element: <AccountsPage /> },
               { path: '/accounts/:id', element: <AccountPage split={(account) => <AccountSplit account={account} />} /> },
               { path: '/activity', element: <ActivityPage /> },

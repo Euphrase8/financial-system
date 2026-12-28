@@ -13,12 +13,11 @@ import { useLedgerWrite } from '@/features/ledger/queries';
 import { ApiError } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { formatDay } from '@/lib/dates';
-import { fromMinor, moneyText, toMinor } from '@/lib/money';
+import { fromMinor, moneyAxis, moneyText, toMinor } from '@/lib/money';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Daily } from './api';
 import { useDaily } from './queries';
 
-const compact = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 });
 
 /** Ordinary spending against the limit. Bills that were paid from the plan are not in it. */
 export function DailyUse() {
@@ -72,7 +71,7 @@ function Figures({ daily: { limit, spent_today, left_today, average, days } }: {
         labels={days.map(({ on }) => formatDay(on, 'en-GB', { day: 'numeric', month: 'short' }))}
         series={[{ name: 'spent', color: 'var(--chart-1)', values: days.map(({ spent }) => spent / 100) }]}
         format={(value) => moneyText(Math.round(value * 100))}
-        formatAxis={(value) => compact.format(value)}
+        formatAxis={moneyAxis}
         height={200}
       />
     </>

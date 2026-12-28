@@ -1,12 +1,13 @@
 # Development progress
 
-**Phase:** Modules 01 to 05 are built and tested. The owner said to build all modules before the real week, so the owner boxes in the gates are still open.
-**Next task:** Module 06, dashboard.
+**Phase:** Modules 01 to 06 are built and tested. The owner said to build all modules before the real week, so the owner boxes in the gates are still open.
+**Next task:** Module 07, statements.
 
 ## Completed
 - Project structure, design tokens and interface components from the `euphrase` templates
 - Install screen, app manifest, icons and offline opening
 - Database schema for modules 01 to 09, up and down
+- Module 06: Home with free to spend, warnings, bills until payday, this month, hidden amounts, next setup step
 - Module 05: Can I buy this?, kept questions, last month against its prediction, `GET /forecast`
 - Module 01: sign-up, sign-in, sessions, profile, money settings, password, export, delete account, theme, frame
 - Module 03: salary, other income, monthly purchases, month status, pay and skip, daily use, planned events for the forecast
@@ -15,13 +16,15 @@
 
 ## Pending
 - Owner: real balances and one real week (gate 02); real salary, monthly purchases and daily limit (gate 03)
-- Modules 06 to 11
+- Modules 07 to 11
 
 ## Decisions
 - `internal/app` connects modules to HTTP, and `internal/apptest` drives the whole API in tests.
 - Attempts are counted in the memory of the one API process. More than one process needs a shared store.
 - An opening balance is dated at the start of its day. The Add form warns when an entry is from before it.
-- `/` opens Accounts until Home exists in Module 06.
+- `platform/once` shares rows between modules inside one read-only answer. Writes never use it.
+- User transactions prefer hash joins. With old statistics a nested loop read a year of entries for every line and took over 10 seconds.
+- The eye button works inside `moneyText`, so it covers every amount in the app.
 - Sign-in and install screens show the 500 shilling coin, both sides, over banknote line work (`CoinScene`, `Guilloche`). The coin faces are our own drawings of the Bank of Tanzania design; ask the Bank about using currency images before customers see them. All fields share one look in `field-look.ts`.
 - The theme follows the device until the person chooses. Sign-in, install and setup have a theme button; inside the app it is in Settings.
 - Sign-up signs the person in at once. Email verification comes in Module 11.
@@ -47,11 +50,13 @@
 | Module 03: pay, real amount against plan, daily use, forms | browser, 390x844 and 1366x820, light and dark | passed | 2026-12-28 |
 | Module 04: wealth, investment, account split, income rule | browser, 390x844 light and 1366x820 dark | passed | 2026-12-28 |
 | Module 05: question, answer, line, kept question, Plan page | browser, 390x844 light and 1366x820 dark | passed | 2026-12-28 |
+| Module 06: Home, eye button | browser, 390x844 light and 1366x820 dark | passed | 2026-12-28 |
+| A year of entries (4,300) with old statistics | `TestAYearOfEntriesAnswersFast` | 15 ms | 2026-12-28 |
 | Schema up, down, up on PostgreSQL 19 | `migrate` | passed | 2026-12-28 |
 | Money rules in SQL | `ledger_rules.sql` | passed | 2026-12-28 |
 | API format, vet, tests with race detector | see `AGENTS.md` | passed | 2026-12-28 |
 | Known vulnerabilities | `govulncheck ./...`, `npm ci` audit | none | 2026-12-28 |
-| Web types, lint, 117 tests, build | see `AGENTS.md` | passed | 2026-12-28 |
+| Web types, lint, 131 tests, build | see `AGENTS.md` | passed | 2026-12-28 |
 | Setup, expense in 3 taps, transfer preview, correction, balance check, statement | browser, 390x844 and 1366x820, light and dark | passed | 2026-12-28 |
 | New sign-in design: sign in, focused field, forms, install screen | browser, 360x640, 390x844 and 1366x820 | passed | 2026-12-28 |
 | Sign up, set daily limit, reload | browser, 390x844 and 1366x820, light and dark | passed | 2026-12-28 |
