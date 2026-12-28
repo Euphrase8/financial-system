@@ -1,6 +1,7 @@
 import { Download, EllipsisVertical, Share, SquarePlus, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { MonthBars } from '@/components/motion/MonthBars';
+import { CoinScene } from '@/components/motion/CoinScene';
+import { Guilloche } from '@/components/motion/Guilloche';
 import { ThemeMenu } from '@/components/shared/ThemeMenu';
 import { SuccessCheck } from '@/components/motion/SuccessCheck';
 import { Button } from '@/components/ui/Button';
@@ -86,7 +87,8 @@ export function InstallGate({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative isolate flex min-h-dvh flex-col bg-brand text-brand-ink">
-      <header className="flex flex-1 flex-col px-6 pt-[max(2rem,env(safe-area-inset-top))]">
+      <header className="relative isolate flex flex-1 flex-col overflow-hidden px-6 pt-[max(2rem,env(safe-area-inset-top))]">
+        <Guilloche className="absolute -right-32 -bottom-24 -z-10 size-[560px]" />
         <div className="-mx-3 flex items-center justify-between">
           <img src="/icon.svg" alt="" className="size-14 animate-enter" />
           <ThemeMenu onDark />
@@ -95,7 +97,7 @@ export function InstallGate({ children }: { children: ReactNode }) {
           {brand.headline}
         </h1>
         <div className="relative mt-8 min-h-24 flex-1">
-          <MonthBars className="absolute inset-0" />
+          <CoinScene className="absolute inset-x-0 top-0 bottom-4" />
         </div>
       </header>
       <main className="relative -mt-4 animate-enter rounded-t-3xl bg-surface px-6 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-hero">

@@ -1,7 +1,8 @@
 import { Check } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { BrandScene } from '@/components/motion/BrandScene';
-import { MonthBars } from '@/components/motion/MonthBars';
+import { CoinScene } from '@/components/motion/CoinScene';
+import { Guilloche } from '@/components/motion/Guilloche';
 import { cn } from '@/lib/cn';
 import { AccessIllustration } from './AccessIllustration';
 
@@ -157,7 +158,8 @@ export function AuthShell({ layout, brand, step, recovery = false, tools, footer
     return (
       <div className="relative flex min-h-dvh flex-col bg-brand text-brand-ink lg:flex-row">
         {tools && <div className="absolute top-[max(1.25rem,env(safe-area-inset-top))] right-4 z-20 lg:top-8 lg:right-8">{tools}</div>}
-        <aside className="flex flex-1 flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] lg:sticky lg:top-0 lg:order-2 lg:h-dvh lg:px-12 lg:pt-12">
+        <aside className="relative isolate flex flex-1 flex-col overflow-hidden px-6 pt-[max(1.5rem,env(safe-area-inset-top))] lg:sticky lg:top-0 lg:order-2 lg:h-dvh lg:px-12 lg:pt-12">
+          <Guilloche className="absolute -right-32 -bottom-24 -z-10 size-[560px] lg:-right-1/4 lg:-bottom-1/4 lg:size-[125%]" />
           <div className="-ml-2 lg:hidden">
             <Logo brand={brand} onDark />
           </div>
@@ -167,8 +169,9 @@ export function AuthShell({ layout, brand, step, recovery = false, tools, footer
           <div className="hidden lg:block">
             <Message brand={brand} />
           </div>
-          <div className="relative mt-6 min-h-20 flex-1 lg:mt-16">
-            <MonthBars className="absolute inset-0" />
+          <div className="relative mt-4 min-h-24 flex-1 lg:mt-12">
+            {/* Above the sheet on phones, on an open floor on computers. */}
+            <CoinScene className="absolute inset-x-0 top-0 bottom-6 lg:bottom-16" />
           </div>
         </aside>
         <main className="relative z-10 -mt-6 flex flex-col rounded-t-3xl bg-surface px-6 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-hero sm:px-12 lg:mt-0 lg:w-[44%] lg:max-w-[640px] lg:rounded-none lg:rounded-r-3xl lg:py-12">
