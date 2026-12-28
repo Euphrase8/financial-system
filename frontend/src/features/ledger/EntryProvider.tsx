@@ -28,7 +28,7 @@ export function EntryProvider({ children, propose }: { children: ReactNode; prop
     };
     return {
       add: (start) => open({ start: newDraft(zone, start) }),
-      correct: (original) => open({ start: draftFrom(original, zone), original }),
+      correct: (original, change) => open({ start: { ...draftFrom(original, zone), ...change }, original }),
       show: (entry) => {
         setShown(entry);
         setDetailOpen(true);

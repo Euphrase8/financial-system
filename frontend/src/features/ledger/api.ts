@@ -103,6 +103,9 @@ export interface EntryBody {
   note: string;
   reference: string;
   to_reference?: string;
+  /** The messages that told about it. */
+  message_ids?: string[];
+  source?: 'sms' | 'import' | 'receipt';
   plan_item_id?: string;
   /** 2026-12 */
   period?: string;

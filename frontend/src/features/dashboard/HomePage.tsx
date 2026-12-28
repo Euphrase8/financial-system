@@ -6,7 +6,7 @@ import { ErrorState, LoadingState } from '@/components/shared/States';
 import { IconButton } from '@/components/ui/IconButton';
 import { setAmountsHidden, useAmountsHidden } from '@/lib/privacy';
 import { homeApi, type Home } from './api';
-import { Bills, FreeToSpend, NextStepLine, Warnings } from './now';
+import { Bills, FreeToSpend, NextStepLine, WaitingMessages, Warnings } from './now';
 import { AccountLines, ThisMonth, WealthLines } from './overview';
 
 export function HomePage() {
@@ -47,6 +47,7 @@ function Figures({ home }: { home: Home }) {
       <div className="min-w-0">
         <FreeToSpend home={home} />
         <NextStepLine step={home.next_step} />
+        <WaitingMessages />
         <Warnings list={home.warnings} />
         <Bills home={home} />
       </div>

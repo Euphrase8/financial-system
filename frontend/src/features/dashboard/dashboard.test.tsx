@@ -45,7 +45,7 @@ function Frame() {
 function open(answer: () => unknown = () => ({ data: home })) {
   serve({
     'GET /me': () => ({ data: me }), 'GET /dashboard': answer, 'GET /accounts': () => ({ data: home.accounts }), 'GET /categories': () => ({ data: [category()] }),
-    'GET /plan/items': () => ({ data: [] }),
+    'GET /plan/items': () => ({ data: [] }), 'GET /capture/messages': () => ({ data: [] }),
   });
   const router = createMemoryRouter([{ element: <RequireSession />, children: [{ element: <Frame />, children: [{ path: '/', element: <HomePage /> }] }] }]);
   render(

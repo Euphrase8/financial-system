@@ -1,5 +1,5 @@
-import { ReceiptText } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { MessageSquareText, ReceiptText } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/States';
 import { ActiveFilters } from '@/components/table/Filters';
@@ -39,12 +39,15 @@ export function ActivityPage() {
         title="Activity"
         actions={
           <>
+            <Link to="/capture" aria-label="Messages" title="Messages" className="grid size-11 shrink-0 place-items-center rounded-md text-muted transition-colors hover:text-ink sm:size-9">
+              <MessageSquareText aria-hidden size={18} strokeWidth={1.75} />
+            </Link>
             <SearchBar
               label="Search entries"
               value={query.q ?? ''}
               loading={list.isPlaceholderData}
               onSearch={(q) => change({ ...query, q })}
-              className="w-40 sm:w-64"
+              className="w-32 sm:w-64"
             />
             <ActivityFilters value={query} onChange={change} timeZone={me.time_zone} />
           </>

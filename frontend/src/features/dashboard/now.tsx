@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { StatusText } from '@/components/shared/StatusText';
 import { Button } from '@/components/ui/Button';
 import { Progress } from '@/components/ui/Progress';
+import { useMessages } from '@/features/capture/queries';
 import { BuyLink } from '@/features/forecast/BuyLink';
 import { useMe } from '@/features/identity/queries';
 import { useEntries } from '@/features/ledger/entry-context';
@@ -76,6 +77,18 @@ export function NextStepLine({ step }: { step: NextStep | null }) {
         {action}
       </Button>
     </section>
+  );
+}
+
+/** Pasted messages that still need an answer. */
+export function WaitingMessages() {
+  const waiting = useMessages().data?.length ?? 0;
+  if (waiting === 0) return null;
+  return (
+    <Link to="/capture" className="group flex min-h-12 items-center gap-3 border-t border-line px-4 py-2.5 transition-colors hover:bg-sunken focus-visible:-outline-offset-2 sm:px-6">
+      <span className="flex-1 font-medium">{waiting === 1 ? '1 message to check' : `${waiting} messages to check`}</span>
+      <ChevronRight aria-hidden size={16} strokeWidth={1.75} className="text-muted transition-transform group-hover:translate-x-0.5" />
+    </Link>
   );
 }
 

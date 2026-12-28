@@ -88,6 +88,7 @@ type EntryRequest struct {
 	Source       string    `json:"source"`
 	PlanItemID   string    `json:"plan_item_id"`
 	Period       string    `json:"period"`
+	MessageIDs   []string  `json:"message_ids"`
 	Distribution []Share   `json:"distribution"`
 }
 
@@ -97,7 +98,7 @@ func (r EntryRequest) entry() Entry {
 		AccountID: r.AccountID, ToAccountID: r.ToAccountID, CategoryID: r.CategoryID,
 		OccurredAt: r.OccurredAt, Payee: r.Payee, Note: r.Note,
 		Reference: r.Reference, ToReference: r.ToReference, Source: r.Source,
-		PlanItemID: r.PlanItemID, Period: r.Period, Distribution: r.Distribution,
+		PlanItemID: r.PlanItemID, Period: r.Period, MessageIDs: r.MessageIDs, Distribution: r.Distribution,
 	}
 }
 
@@ -144,6 +145,9 @@ func (e *Entry) validate(now time.Time) error {
 		fields.Add("fee", "Income has no fee. Record the amount that arrived.")
 	} else if e.Fee > 0 && !e.Kind.mayHaveFee() {
 		fields.Add("fee", "This entry has no fee")
+	}
+	if len(e.MessageIDs) > 2 || slices.ContainsFunc(e.MessageIDs, func(id string) bool { return !request.IsID(id) }) {
+		fields.Add("message_ids", "Choose one message, or the two of a transfer")
 	}
 	e.validatePlan(fields)
 	e.validateDistribution(fields)

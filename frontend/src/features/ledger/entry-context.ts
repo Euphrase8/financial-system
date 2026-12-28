@@ -5,7 +5,8 @@ import type { Draft } from './entry';
 export interface EntryActions {
   /** Opens the Add form, with some answers already known. */
   add: (start?: Partial<Draft>) => void;
-  correct: (entry: Transaction) => void;
+  /** `change` is what is already known to be different. */
+  correct: (entry: Transaction, change?: Partial<Draft>) => void;
   show: (entry: Transaction) => void;
 }
 

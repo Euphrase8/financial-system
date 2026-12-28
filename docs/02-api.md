@@ -32,7 +32,7 @@ Base path `/api/v1`. JSON in and out. Session in an HttpOnly cookie. Writes need
 | | `GET /forecast/checks`, `POST /forecast/checks`, `DELETE /forecast/checks/:id` | questions kept until they are safe |
 | dashboard | `GET /dashboard` | everything on Home in one answer |
 | statements | `GET /statements/:type`, `GET /statements/:type/export?format=pdf` | preview and file |
-| capture | `POST /capture/sms`, `GET /capture/messages`, `POST /capture/messages/:id/ignore` | read messages, review list |
+| capture | `POST /capture/sms`, `GET /capture/messages`, `POST /capture/messages/:id/ignore`, `/link` | keep messages, review list with a proposal each, leave out, same as an entry that exists |
 | | `POST /capture/import` | read a CSV or Excel statement; returns rows, saves nothing |
 | | `POST /attachments`, `GET DELETE /attachments/:id` | receipts and documents |
 
@@ -46,11 +46,11 @@ POST /transactions
   "reference": "ABC123", "to_reference": "", "source": "manual",
   "plan_item_id": null, "period": null,
   "distribution": [{"goal_id": "…", "amount": 20000000}],
-  "attachment_id": null, "message_id": null
+  "message_ids": []
 }
 ```
 The list takes `q`, `account_id`, `category_id`, `investment_id`, `debt_id`, `type`, `from`, `to`, `corrections=true`, `page` and `limit`, and adds `days` with the change of each whole day. With `account_id` each row has the `balance` after it. `GET /accounts?at=` gives the balances of a moment.
-`plan_item_id` and `period` come together and settle that month; a second payment is 409. `attachment_id` and `message_id` are refused until the module that owns them exists.
+`plan_item_id` and `period` come together and settle that month; a second payment is 409. `message_ids` names the pasted message, or the two of a transfer; a message that is already recorded is 409.
 A correction without `distribution` keeps what was set aside. A payment or a debt with `"before": true` has no account: it happened before the system.
 Accounts, categories and checks use their `client_id` as `id`. An account also takes `opening_balance` and `opening_on`.
 

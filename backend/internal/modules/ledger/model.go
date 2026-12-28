@@ -50,9 +50,10 @@ type Entry struct {
 	Reference    string
 	ToReference  string
 	Source       string
-	PlanItemID   string  // the planned bill or income that this entry settles
-	Period       string  // for this month, such as 2026-12
-	Distribution []Share // income that is set aside at once; nil means that nothing was said
+	PlanItemID   string   // the planned bill or income that this entry settles
+	Period       string   // for this month, such as 2026-12
+	MessageIDs   []string // the messages that told about this entry
+	Distribution []Share  // income that is set aside at once; nil means that nothing was said
 }
 
 // Share is the part of an income that goes to one goal or one investment.

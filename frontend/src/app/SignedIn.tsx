@@ -14,7 +14,7 @@ import { productName } from './product';
 const areas: NavArea[] = [
   { label: 'Home', icon: House, to: '/' },
   { label: 'Accounts', icon: Wallet, to: '/accounts', inBar: false },
-  { label: 'Activity', icon: ReceiptText, to: '/activity' },
+  { label: 'Activity', icon: ReceiptText, to: '/activity', pages: [{ label: 'Messages', to: '/capture' }] },
   { label: 'Plan', icon: CalendarCheck, to: '/plan' },
   { label: 'Wealth', icon: Landmark, to: '/wealth' },
   { label: 'Statements', icon: FileText, to: '/statements', inBar: false },

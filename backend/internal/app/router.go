@@ -10,6 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
+	"financial-system/backend/internal/modules/capture"
 	"financial-system/backend/internal/modules/dashboard"
 	"financial-system/backend/internal/modules/forecast"
 	"financial-system/backend/internal/modules/identity"
@@ -52,8 +53,10 @@ func NewAt(cfg config.Config, db *gorm.DB, now func() time.Time) (http.Handler, 
 	future := forecast.NewService(db, money, plans, belongings)
 	people.OnExport("forecast", future.Export)
 	home := dashboard.NewService(db, money, plans, belongings, future)
+	messages := capture.NewService(db, money)
+	people.OnExport("capture", messages.Export)
 	papers := statements.NewService(db, money, belongings)
-	for _, service := range []interface{ UseClock(func() time.Time) }{money, plans, belongings, future, papers} {
+	for _, service := range []interface{ UseClock(func() time.Time) }{money, plans, belongings, future, messages, papers} {
 		service.UseClock(now)
 	}
 
@@ -65,6 +68,7 @@ func NewAt(cfg config.Config, db *gorm.DB, now func() time.Time) (http.Handler, 
 	wealth.NewHandler(belongings).Register(private)
 	forecast.NewHandler(future).Register(private)
 	dashboard.NewHandler(home).Register(private)
+	capture.Register(private, messages)
 	statements.NewHandler(papers).Register(private)
 	return router, nil
 }

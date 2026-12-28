@@ -8,6 +8,7 @@ import { authApi } from '@/features/auth/api';
 import { RequireSession } from '@/features/identity/RequireSession';
 import { SettingsPage } from '@/features/identity/SettingsPage';
 import { InstallGate } from '@/features/install/InstallGate';
+import { CapturePage } from '@/features/capture/CapturePage';
 import { HomePage } from '@/features/dashboard/HomePage';
 import { StatementsPage } from '@/features/statements/StatementsPage';
 import { BuyPage } from '@/features/forecast/BuyPage';
@@ -68,6 +69,7 @@ const router = createBrowserRouter([
               { path: '/wealth/goals/:id', element: <GoalPage /> },
               { path: '/wealth/investments/:id', element: <InvestmentPage /> },
               { path: '/wealth/debts/:id', element: <DebtPage /> },
+              { path: '/capture', element: <CapturePage /> },
               { path: '/statements', element: <StatementsPage /> },
               { path: '/settings', element: <SettingsPage /> },
             ],
