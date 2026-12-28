@@ -19,7 +19,7 @@
 - Attempts are counted in the memory of the one API process. More than one process needs a shared store.
 - An opening balance is dated at the start of its day. The Add form warns when an entry is from before it.
 - `/` opens Accounts until Home exists in Module 06.
-- Sign-in and install screens show coin stacks over banknote line work (`CoinScene`, `Guilloche`). All fields share one look in `field-look.ts`.
+- Sign-in and install screens show the 500 shilling coin, both sides, over banknote line work (`CoinScene`, `Guilloche`). The coin faces are our own drawings of the Bank of Tanzania design; ask the Bank about using currency images before customers see them. All fields share one look in `field-look.ts`.
 - The theme follows the device until the person chooses. Sign-in, install and setup have a theme button; inside the app it is in Settings.
 - Sign-up signs the person in at once. Email verification comes in Module 11.
 - Sign-up says when an email is already used, because there is no email to say it privately yet.
