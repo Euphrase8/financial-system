@@ -67,6 +67,7 @@ var providerNames = []struct {
 	pattern *regexp.Regexp
 }{
 	{"mpesa", regexp.MustCompile(`(?i)\bm-?pesa\b`)}, {"airtel", regexp.MustCompile(`(?i)\bairtel\b`)}, {"selcom", regexp.MustCompile(`(?i)\bselcom\b`)},
+	{"selcom_bank", regexp.MustCompile(`(?i)\bselcom\s+(?:microfinance|mfb|bank)\b|\bsmfb\b`)},
 	{"crdb", regexp.MustCompile(`(?i)\b(crdb|simbanking)\b`)}, {"nmb", regexp.MustCompile(`(?i)\bnmb\b`)}, {"dtb", regexp.MustCompile(`(?i)\b(dtb|diamond trust)\b`)},
 }
 
@@ -217,11 +218,23 @@ func readParty(text, direction string) string {
 	return ""
 }
 
+var bankAfter = regexp.MustCompile(`(?i)^\s+(?:microfinance|mfb|bank)\b`)
+
+// placesOf finds a provider in a text. The wallet Selcom is not meant by "Selcom Microfinance Bank".
+func placesOf(key string, pattern *regexp.Regexp, text string) (places [][]int) {
+	for _, at := range pattern.FindAllStringIndex(text, -1) {
+		if key != "selcom" || !bankAfter.MatchString(text[at[1]:]) {
+			places = append(places, at)
+		}
+	}
+	return places
+}
+
 // readProvider names the sender only when one provider alone is meant.
 func readProvider(text string) string {
 	found := ""
 	for _, one := range providerNames {
-		for _, at := range one.pattern.FindAllStringIndex(text, -1) {
+		for _, at := range placesOf(one.key, one.pattern, text) {
 			if beforeProvider.MatchString(text[max(0, at[0]-12):at[0]]) {
 				continue
 			}

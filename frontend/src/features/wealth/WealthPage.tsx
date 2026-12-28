@@ -1,6 +1,7 @@
 import { HandCoins, PiggyBank, Plus, Split, Sprout } from 'lucide-react';
 import { ShareBar } from '@/components/charts/ShareBar';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { useParts } from '@/components/shared/PageParts';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/States';
 import { Button } from '@/components/ui/Button';
 import { Menu, MenuItem } from '@/components/ui/Menu';
@@ -19,7 +20,15 @@ import { netWorth } from './wealth';
 
 const forms = { goal: GoalForm, investment: InvestmentForm, debt: DebtForm };
 
+const parts = [
+  { value: 'all' as const, label: 'Worth' },
+  { value: 'akiba' as const, label: 'Akiba' },
+  { value: 'investments' as const, label: 'Investments' },
+  { value: 'debts' as const, label: 'Debts' },
+];
+
 export function WealthPage() {
+  const { bar, only } = useParts(parts, 'all');
   const accounts = useAccounts();
   const goals = useGoals();
   const investments = useInvestments();
@@ -62,22 +71,43 @@ export function WealthPage() {
       {failed && <ErrorState message={failed.error?.message ?? ''} onRetry={() => all.forEach((query) => void query.refetch())} />}
       {!failed && all.some(({ data }) => !data) && <LoadingState label="Loading wealth" rows={8} />}
       {accounts.data && goals.data && investments.data && debts.data && (
-        <div className="animate-fade-in">
-          <NetWorth {...netWorth(accounts.data, investments.data, real)} />
+        <>
+          {!none && bar}
+          <div className={none ? '' : only('all')}>
+            <NetWorth {...netWorth(accounts.data, investments.data, real)} />
+          </div>
           {none && <EmptyState art="recognition" title="Start with an akiba goal, an investment or a debt" action={<Menu trigger={<Button icon={Plus}>Add the first</Button>}>{newItems}</Menu>} />}
-          <Section title="Akiba" total={goals.data.reduce((sum, { held }) => sum + held, 0)} items={goals.data} row={(goal) => <GoalRow key={goal.id} goal={goal} />} />
-          <Section
-            title="Investments"
-            total={investments.data.reduce((sum, { value, archived_at }) => sum + (archived_at ? 0 : value), 0)}
-            items={investments.data}
-            row={(investment) => <InvestmentRow key={investment.id} investment={investment} />}
-          />
-          <Section title="Debts" items={real} row={(debt) => <DebtRow key={debt.id} debt={debt} />} />
-        </div>
+          <div className={cn('max-lg:pt-6', none ? 'hidden' : only('akiba'))}>
+            {goals.data.length === 0 && <Nothing />}
+            <Section title="Akiba" total={goals.data.reduce((sum, { held }) => sum + held, 0)} items={goals.data} row={(goal) => <GoalRow key={goal.id} goal={goal} />} />
+          </div>
+          <div className={cn('max-lg:pt-6', none ? 'hidden' : only('investments'))}>
+            {investments.data.length === 0 && <Nothing />}
+            <Section
+              title="Investments"
+              total={investments.data.reduce((sum, { value, archived_at }) => sum + (archived_at ? 0 : value), 0)}
+              items={investments.data}
+              row={(investment) => <InvestmentRow key={investment.id} investment={investment} />}
+            />
+          </div>
+          <div className={cn('max-lg:pt-6', none ? 'hidden' : only('debts'))}>
+            {real.length === 0 && <Nothing />}
+            <Section title="Debts" items={real} row={(debt) => <DebtRow key={debt.id} debt={debt} />} />
+          </div>
+        </>
       )}
       {making.shown && Form && <Form key={making.shown.clientId} clientId={making.shown.clientId} open={making.open} onOpenChange={making.onOpenChange} />}
       {rule.shown && <RulePanel key={rule.shown.clientId} open={rule.open} onOpenChange={rule.onOpenChange} />}
     </>
+  );
+}
+
+/** A part that has nothing yet. Computers leave it out. */
+function Nothing() {
+  return (
+    <div className="lg:hidden">
+      <EmptyState art="recognition" title="Nothing here yet" />
+    </div>
   );
 }
 

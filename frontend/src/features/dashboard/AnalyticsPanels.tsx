@@ -5,6 +5,7 @@ import { ColumnChart } from '@/components/charts/ColumnChart';
 import { Panel } from '@/components/charts/Dashboard';
 import { Delta } from '@/components/charts/Delta';
 import { TrendChart } from '@/components/charts/TrendChart';
+import { cn } from '@/lib/cn';
 import { moneyAxis, moneyText } from '@/lib/money';
 import { dayLabel, entriesIn, percent, spanLabel, spendingRows } from './analytics';
 import type { Analytics, Period } from './api';
@@ -18,6 +19,7 @@ interface PanelProps {
   data?: Analytics;
   error?: string;
   onRetry: () => void;
+  className?: string;
 }
 
 export function BalancePanel({ data, ...state }: PanelProps) {
@@ -40,7 +42,7 @@ export function SpendingPanel({ data, ...state }: PanelProps) {
   );
 }
 
-export function FlowPanel({ data, period, span, ...state }: PanelProps & { period: Period; span: 8 | 12 }) {
+export function FlowPanel({ data, period, span, className, ...state }: PanelProps & { period: Period; span: 8 | 12 }) {
   const spans = data?.spans ?? [];
   const series = [
     { name: 'In', color: 'var(--chart-2)', values: units(spans.map(({ income }) => income)) },
@@ -51,6 +53,8 @@ export function FlowPanel({ data, period, span, ...state }: PanelProps & { perio
     <Panel
       title="In and out"
       span={span}
+      // Without the accounts beside it, it fills the row.
+      className={cn('max-lg:col-span-full!', className)}
       height={chartHeight + 76}
       loading={!data}
       legend={series}

@@ -25,19 +25,23 @@ export function RecordHeader({ title, archived, onChange, archive, children }: R
     });
   return (
     <>
-      <PageHeader title={title} trail={[{ label: 'Wealth', to: '/wealth' }]} actions={
-        <Menu trigger={<IconButton icon={Ellipsis} label="More actions" loading={write.isPending} />}>
-          <MenuItem icon={Pencil} onSelect={onChange}>
-            Change
-          </MenuItem>
-          <MenuItem icon={archived ? ArchiveRestore : Archive} onSelect={toggle}>
-            {archived ? 'Restore' : 'Archive'}
-          </MenuItem>
-        </Menu>
-      } />
+      <PageHeader
+        title={title}
+        trail={[{ label: 'Wealth', to: '/wealth' }]}
+        actions={
+          <Menu trigger={<IconButton icon={Ellipsis} label="More actions" loading={write.isPending} />}>
+            <MenuItem icon={Pencil} onSelect={onChange}>
+              Change
+            </MenuItem>
+            <MenuItem icon={archived ? ArchiveRestore : Archive} onSelect={toggle}>
+              {archived ? 'Restore' : 'Archive'}
+            </MenuItem>
+          </Menu>
+        }
+      />
       <section aria-label="Summary" className="border-b border-line px-4 pt-2 pb-6 sm:px-6">
-      {archived && <p className="text-[13px] text-muted">Archived</p>}
-      {children}
+        {archived && <p className="text-[13px] text-muted">Archived</p>}
+        {children}
       </section>
     </>
   );

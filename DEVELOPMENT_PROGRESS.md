@@ -4,6 +4,8 @@
 **Next task:** the owner's boxes below. Then put it online with `deploy/RUNBOOK.md`.
 
 ## Completed
+- Phones: a floating glass bar, and long pages split into parts with one open at a time (`useParts`). Computers show the whole page
+- Selcom Microfinance Bank is its own provider beside Selcom Pesa, also when messages are read. Home, Accounts has Add account
 - Page header stays at the top on every page. Home has charts for 4 weeks, 3 months or 12 months from `GET /dashboard/analytics`
 - Messages name both own accounts: by the last 4 digits (`accounts.number_end`), provider, name or balance. Only a sure one is ready to save; otherwise the row asks
 - Project structure, design tokens and interface components from the `euphrase` templates
@@ -22,7 +24,6 @@
 - Module 02: accounts, categories, entries, transfers with fees, corrections, balance checks, first-run setup, Activity, account statements
 
 ## Pending
-- After the header, charts and message change: look at Messages and the detail pages in a browser, run `npm run test:e2e` and the race detector again
 - Owner: real balances and one real week (gate 02); real salary, monthly purchases and daily limit (gate 03)
 - Owner: a real purchase against the forecast, a real statement month, real messages and receipts, a real phone in flight mode
 - Module 11: server, domain, mail company, payment company and prices, lawyer, outside security test, five to ten test users

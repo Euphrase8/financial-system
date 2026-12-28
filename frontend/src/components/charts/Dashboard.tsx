@@ -11,9 +11,9 @@ import type { ChartSeries } from './Plot';
  * panel edges line up down the page. It follows its own width, not the window's,
  * because the sidebar takes a changing share of the screen.
  */
-export function Dashboard({ children, refreshing = false }: { children: ReactNode; refreshing?: boolean }) {
+export function Dashboard({ children, refreshing = false, className }: { children: ReactNode; refreshing?: boolean; className?: string }) {
   return (
-    <div className="@container border-b border-line">
+    <div className={cn('@container border-b border-line', className)}>
       <div
         aria-busy={refreshing}
         className={cn(
@@ -54,13 +54,14 @@ interface PanelProps {
   loading?: boolean;
   error?: string;
   onRetry?: () => void;
+  className?: string;
   children: ReactNode;
 }
 
-export function Panel({ title, span, table, legend, height = 240, loading, error, onRetry, children }: PanelProps) {
+export function Panel({ title, span, table, legend, height = 240, loading, error, onRetry, className, children }: PanelProps) {
   const [asTable, setAsTable] = useState(false);
   return (
-    <section aria-label={title} className={cn('min-w-0 bg-canvas p-4 sm:px-6 sm:py-5', SPANS[span])}>
+    <section aria-label={title} className={cn('min-w-0 bg-canvas p-4 sm:px-6 sm:py-5', SPANS[span], className)}>
       <div className="mb-3 flex min-h-8 items-center gap-4">
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h2>
         {legend && legend.length > 1 && (

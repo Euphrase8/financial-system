@@ -1,5 +1,8 @@
-import type { ReactNode } from 'react';
+import { Plus } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/Button';
+import { AccountForm } from '@/features/ledger/AccountForm';
 import { accountIcon } from '@/features/ledger/kinds';
 import { GoalRow, InvestmentRow } from '@/features/wealth/rows';
 import { cn } from '@/lib/cn';
@@ -21,6 +24,7 @@ function Block({ title, to, link, children }: { title: string; to: string; link:
 }
 
 export function AccountLines({ home: { accounts } }: { home: Home }) {
+  const [adding, setAdding] = useState(false);
   if (accounts.length === 0) return null;
   return (
     <Block title="Accounts" to="/accounts" link="See all">
@@ -38,6 +42,12 @@ export function AccountLines({ home: { accounts } }: { home: Home }) {
           );
         })}
       </ul>
+      <div className="border-t border-line px-4 pt-4 sm:px-6">
+        <Button icon={Plus} iconMotion="turn" onClick={() => setAdding(true)} className="max-sm:h-12 max-sm:w-full">
+          Add account
+        </Button>
+      </div>
+      <AccountForm open={adding} onOpenChange={setAdding} />
     </Block>
   );
 }

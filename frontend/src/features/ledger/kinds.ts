@@ -16,7 +16,8 @@ export interface Provider {
 export const providers: Provider[] = [
   { id: 'mpesa', name: 'M-Pesa', kind: 'mobile' },
   { id: 'airtel', name: 'Airtel Money', kind: 'mobile' },
-  { id: 'selcom', name: 'Selcom', kind: 'mobile' },
+  { id: 'selcom', name: 'Selcom Pesa', kind: 'mobile' },
+  { id: 'selcom_bank', name: 'Selcom Microfinance Bank', kind: 'bank' },
   { id: 'crdb', name: 'CRDB', kind: 'bank' },
   { id: 'nmb', name: 'NMB', kind: 'bank' },
   { id: 'dtb', name: 'DTB', kind: 'bank' },

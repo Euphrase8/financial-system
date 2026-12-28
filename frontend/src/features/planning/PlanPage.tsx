@@ -2,6 +2,7 @@ import { Banknote, CalendarPlus, ChevronLeft, ChevronRight, HandCoins, Plus, Rec
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { useParts } from '@/components/shared/PageParts';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/States';
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
@@ -41,6 +42,7 @@ export function PlanPage({ aside, tools }: PlanPageProps) {
     setForm({ ...next, clientId: newId() });
     setFormOpen(true);
   };
+  const { bar, only } = useParts([{ value: 'month', label: 'Month' }, { value: 'daily', label: 'Daily use' }], 'month');
   const go = (next: Month) => setParams(next === now ? {} : { month: next }, { replace: true });
   const edit = (item: PlanItem) => open({ kind: item.kind, item });
 
@@ -59,8 +61,9 @@ export function PlanPage({ aside, tools }: PlanPageProps) {
           </>
         }
       />
+      {bar}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:divide-x lg:divide-line">
-        <div>
+        <div className={only('month')}>
           <div className="flex items-center gap-1 px-2 pt-4 sm:px-4">
             <IconButton icon={ChevronLeft} label="Earlier month" onClick={() => go(moveMonth(month, -1))} />
             <h2 aria-live="polite" className="min-w-36 text-center font-medium">{monthName(month)}</h2>
@@ -83,7 +86,7 @@ export function PlanPage({ aside, tools }: PlanPageProps) {
           {data && data.length > 0 && <MonthPlan items={data} currency={me.currency} onEdit={edit} />}
           <ArchivedItems />
         </div>
-        <div>
+        <div className={only('daily')}>
           <DailyUse />
           {aside}
         </div>

@@ -57,7 +57,7 @@ func findSides(text string, r Reading, accounts []ledger.AccountResponse) (sourc
 		put(role.at, side{role.id, true})
 	}
 	for _, one := range namesOf(accounts) {
-		for _, at := range one.pattern.FindAllStringIndex(text, -1) {
+		for _, at := range placesOf(one.key, one.pattern, text) {
 			before := sideThen.FindStringSubmatch(text[max(0, at[0]-nearNumber):at[0]])
 			if before == nil {
 				put(sideOwn, side{one.id, true})
@@ -137,7 +137,10 @@ func numbersIn(text, reference string, accounts []ledger.AccountResponse) (found
 // numberToken is digits, maybe with a mask before them. Amounts, dates and codes do not fit.
 var numberToken = regexp.MustCompile(`(?:^|[^0-9A-Za-z.,/:\-])([0-9xX*]*[0-9]{4})(?:[^0-9A-Za-z,/:\-]|[,\-:](?:[^0-9]|$)|$)`)
 
+var anySelcom = regexp.MustCompile(`(?i)\bselcom(?:\s+(?:microfinance(?:\s+bank)?|mfb|bank|pesa))?\b|\bsmfb\b`)
+
 type named struct {
+	key     string
 	id      string
 	pattern *regexp.Regexp
 }
@@ -151,11 +154,15 @@ func namesOf(accounts []ledger.AccountResponse) (list []named) {
 	}
 	for _, one := range accounts {
 		if one.Provider == "other" && len(one.Name) >= 4 {
-			list = append(list, named{one.ID, regexp.MustCompile(`(?i)\b` + regexp.QuoteMeta(one.Name) + `\b`)})
+			list = append(list, named{"other", one.ID, regexp.MustCompile(`(?i)\b` + regexp.QuoteMeta(one.Name) + `\b`)})
+		}
+		if (one.Provider == "selcom" || one.Provider == "selcom_bank") && count["selcom"]+count["selcom_bank"] == 1 {
+			list = append(list, named{one.Provider + " alone", one.ID, anySelcom}) // with one Selcom account, both names mean it
+			continue
 		}
 		for _, provider := range providerNames {
 			if provider.key == one.Provider && count[one.Provider] == 1 {
-				list = append(list, named{one.ID, provider.pattern})
+				list = append(list, named{provider.key, one.ID, provider.pattern})
 			}
 		}
 	}

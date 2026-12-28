@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { useParts } from '@/components/shared/PageParts';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/States';
 import { DateRangePicker } from '@/components/ui/DatePicker';
 import { FormField } from '@/components/ui/FormField';
@@ -9,6 +10,7 @@ import { useMe } from '@/features/identity/queries';
 import { accountIcon } from '@/features/ledger/kinds';
 import { useAccounts } from '@/features/ledger/queries';
 import { useDebts, useGoals, useInvestments } from '@/features/wealth/queries';
+import { cn } from '@/lib/cn';
 import { today } from '@/lib/dates';
 import { statementsApi, type StatementQuery, type StatementType } from './api';
 import { ReportView } from './ReportView';
@@ -58,6 +60,7 @@ export function StatementsPage() {
     placeholderData: keepPreviousData,
   });
 
+  const { bar, only } = useParts([{ value: 'statement', label: 'Statement' }, { value: 'options', label: 'Options' }], 'statement');
   const change = (next: Record<string, string | undefined>) => {
     const all: Record<string, string | undefined> = { ...Object.fromEntries(params), ...next };
     setParams(Object.fromEntries(Object.entries(all).filter((entry): entry is [string, string] => Boolean(entry[1]))), { replace: true });
@@ -68,7 +71,8 @@ export function StatementsPage() {
   return (
     <>
       <PageHeader title="Statements" actions={ready && <ShareMenu query={query} />} />
-      <div className="grid grid-cols-2 gap-4 border-b border-line px-4 py-5 sm:px-6 lg:grid-cols-4 max-sm:[&>*:first-child]:col-span-2">
+      {bar}
+      <div className={cn('grid gap-5 px-4 py-6 sm:px-6 lg:grid-cols-4 lg:gap-4 lg:border-b lg:border-line lg:py-5', only('options'))}>
         <FormField label="Statement">
           {(control) => <Select {...control} options={statementTypes} value={type} onChange={(next) => change({ type: next, id: undefined })} />}
         </FormField>
@@ -86,10 +90,12 @@ export function StatementsPage() {
           </FormField>
         )}
       </div>
-      {report.isPending && ready && <LoadingState label="Loading statement" rows={8} />}
-      {report.isError && !shown && <ErrorState message={report.error.message} onRetry={() => void report.refetch()} />}
-      {shown && <ReportView report={shown} />}
-      {!ready && (accounts.isPending ? <LoadingState label="Loading accounts" rows={8} /> : <EmptyState art="activity" title="No accounts yet" />)}
+      <div className={only('statement')}>
+        {report.isPending && ready && <LoadingState label="Loading statement" rows={8} />}
+        {report.isError && !shown && <ErrorState message={report.error.message} onRetry={() => void report.refetch()} />}
+        {shown && <ReportView report={shown} />}
+        {!ready && (accounts.isPending ? <LoadingState label="Loading accounts" rows={8} /> : <EmptyState art="activity" title="No accounts yet" />)}
+      </div>
     </>
   );
 }

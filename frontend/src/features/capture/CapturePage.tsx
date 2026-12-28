@@ -1,7 +1,8 @@
 import { MessageSquareText } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
-import { ErrorState, LoadingState } from '@/components/shared/States';
+import { useParts } from '@/components/shared/PageParts';
+import { EmptyState, ErrorState, LoadingState } from '@/components/shared/States';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { FormField } from '@/components/ui/FormField';
 import { Textarea } from '@/components/ui/Textarea';
@@ -14,6 +15,7 @@ import { useCategories, useLedgerWrite } from '@/features/ledger/queries';
 import { useRules } from '@/features/wealth/queries';
 import { distribute } from '@/features/wealth/wealth';
 import { ApiError } from '@/lib/api';
+import { cn } from '@/lib/cn';
 import { newId } from '@/lib/id';
 import { toMinor } from '@/lib/money';
 import { takeShared } from '@/lib/shared';
@@ -41,6 +43,14 @@ export function CapturePage() {
   useEffect(() => {
     void takeShared().then((shared) => shared && setText(shared));
   }, []);
+  const waiting = messages.data?.length ?? 0;
+  const { bar, only, open } = useParts(
+    [
+      { value: 'paste', label: 'Paste' },
+      { value: 'check', label: waiting > 0 ? `To check (${waiting})` : 'To check' },
+    ],
+    waiting > 0 && !text ? 'check' : 'paste',
+  );
 
   const sharesOf = (message: Message): DraftShare[] => {
     if (message.reading.direction !== 'in' || isRoute(message)) return [];
@@ -64,6 +74,7 @@ export function CapturePage() {
     setText('');
     const { title, description } = pasteSummary(result);
     toast.success(title, { description });
+    if (result.added > 0) open('check');
   };
 
   return (
@@ -84,9 +95,10 @@ export function CapturePage() {
           )
         }
       />
-      <section aria-label="Paste messages" className="border-b border-line px-4 py-5 sm:px-6">
+      {bar}
+      <section aria-label="Paste messages" className={cn('px-4 py-5 sm:px-6 lg:border-b lg:border-line', only('paste'))}>
         <FormField label="Messages from your bank or phone" hint="Leave out codes and PINs. They are never kept.">
-          {(control) => <Textarea {...control} value={text} onChange={(event) => setText(event.target.value)} autoComplete="off" spellCheck={false} className="min-h-28" />}
+          {(control) => <Textarea {...control} value={text} onChange={(event) => setText(event.target.value)} autoComplete="off" spellCheck={false} className="min-h-48 lg:min-h-28" />}
         </FormField>
         <ActionButton
           icon={MessageSquareText}
@@ -100,15 +112,22 @@ export function CapturePage() {
           Read messages
         </ActionButton>
       </section>
-      {messages.isPending && <LoadingState label="Loading messages" rows={4} />}
-      {messages.isError && list.length === 0 && <ErrorState message={messages.error.message} onRetry={() => void messages.refetch()} />}
-      {list.length > 0 && (
-        <ul aria-label="Messages to check" className="divide-y divide-line border-b border-line">
-          {list.map((message) => (
-            <MessageRow key={message.id} message={message} setAside={sharesOf(message).reduce((sum, { amount }) => sum + toMinor(amount), 0)} />
-          ))}
-        </ul>
-      )}
+      <div className={only('check')}>
+        {messages.isPending && <LoadingState label="Loading messages" rows={4} />}
+        {messages.isError && list.length === 0 && <ErrorState message={messages.error.message} onRetry={() => void messages.refetch()} />}
+        {list.length > 0 && (
+          <ul aria-label="Messages to check" className="divide-y divide-line border-b border-line">
+            {list.map((message) => (
+              <MessageRow key={message.id} message={message} setAside={sharesOf(message).reduce((sum, { amount }) => sum + toMinor(amount), 0)} />
+            ))}
+          </ul>
+        )}
+        {messages.data?.length === 0 && (
+          <div className="lg:hidden">
+            <EmptyState art="activity" title="Nothing to check" />
+          </div>
+        )}
+      </div>
     </>
   );
 }

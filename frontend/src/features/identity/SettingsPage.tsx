@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { messageFor } from '@/features/auth/api';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { useParts } from '@/components/shared/PageParts';
 import { StatusText } from '@/components/shared/StatusText';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { Button } from '@/components/ui/Button';
@@ -14,6 +15,7 @@ import { PasswordInput } from '@/components/ui/PasswordInput';
 import { RadioGroup } from '@/components/ui/Radio';
 import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api';
+import { cn } from '@/lib/cn';
 import { download } from '@/lib/csv';
 import { forgetDevice, waitingStore } from '@/lib/device';
 import { unlock } from '@/lib/lock';
@@ -27,16 +29,23 @@ import { useMe } from './queries';
 import { TwoStep } from './TwoStep';
 import { useSignOut } from './useSignOut';
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, className, children }: { title: string; className: string; children: ReactNode }) {
   return (
-    <section className="grid gap-4 border-b border-line py-8 last:border-b-0 md:grid-cols-[200px_minmax(0,420px)] md:gap-12">
+    <section className={cn('grid gap-4 border-b border-line py-8 last:border-b-0 md:grid-cols-[200px_minmax(0,420px)] md:gap-12', className)}>
       <h2 className="text-sm font-semibold">{title}</h2>
       <div className="min-w-0">{children}</div>
     </section>
   );
 }
 
+const parts = [
+  { value: 'money' as const, label: 'Money' },
+  { value: 'security' as const, label: 'Security' },
+  { value: 'account' as const, label: 'Account' },
+];
+
 export function SettingsPage() {
+  const { bar, only } = useParts(parts, 'money');
   const me = useMe();
   const theme = useTheme();
   const signOut = useSignOut();
@@ -57,11 +66,12 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" />
+      {bar}
       <div className="px-4 pb-6 sm:px-6">
-        <Section title="You and your money">
+        <Section title="You and your money" className={only('money')}>
           <MoneySettings me={me} />
         </Section>
-        <Section title="Theme">
+        <Section title="Theme" className={only('account')}>
           <RadioGroup
             label="Theme"
             hideLabel
@@ -75,19 +85,19 @@ export function SettingsPage() {
             ]}
           />
         </Section>
-        <Section title="Password">
+        <Section title="Password" className={only('security')}>
           <PasswordForm email={me.email} />
         </Section>
-        <Section title="Two-step sign-in">
+        <Section title="Two-step sign-in" className={only('security')}>
           <TwoStep />
         </Section>
-        <Section title="Fingerprint and face">
+        <Section title="Fingerprint and face" className={only('security')}>
           <Passkeys />
         </Section>
-        <Section title="Signed-in devices">
+        <Section title="Signed-in devices" className={only('security')}>
           <Devices />
         </Section>
-        <Section title="Your account">
+        <Section title="Your account" className={only('account')}>
           <p className="truncate text-muted">{me.email}</p>
           <div className="mb-4 flex min-h-9 flex-wrap items-center gap-x-4">
             <StatusText status={me.email_verified ? 'confirmed' : 'not_confirmed'} tone={me.email_verified ? 'success' : 'warning'} />

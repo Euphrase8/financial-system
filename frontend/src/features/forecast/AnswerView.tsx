@@ -35,7 +35,7 @@ export function AnswerView({ answer, question, onRecorded }: AnswerViewProps) {
   }, []);
   const figure = (value: number) => <span className={cn(value < 0 && 'text-danger')}>{moneyText(value)}</span>;
   return (
-    <div ref={top} className="border-b border-line">
+    <div ref={top} className="scroll-mt-32 border-b border-line">
       <section aria-label="Answer" aria-live="polite" className="animate-rise px-4 pt-8 pb-6 sm:px-6">
         {short && <p className="mb-4 font-medium text-warning">{short}</p>}
         <p className={cn('text-2xl font-semibold tracking-tight', tones[verdict])}>{verdicts[verdict].title}</p>

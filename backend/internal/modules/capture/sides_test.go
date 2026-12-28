@@ -6,6 +6,27 @@ import (
 	"financial-system/backend/internal/modules/ledger"
 )
 
+func TestTheTwoSelcomAccounts(t *testing.T) {
+	wallet, bank := ledger.AccountResponse{ID: "wallet", Kind: "mobile", Provider: "selcom"}, ledger.AccountResponse{ID: "bank", Kind: "bank", Provider: "selcom_bank"}
+	for _, c := range []struct {
+		text string
+		have []ledger.AccountResponse
+		want string
+	}{
+		{"Selcom Microfinance Bank: TZS 500 debited", []ledger.AccountResponse{wallet, bank}, "bank"},
+		{"Selcom: TZS 500 debited", []ledger.AccountResponse{wallet, bank}, "wallet"},
+		{"Selcom: TZS 500 debited", []ledger.AccountResponse{bank}, "bank"},
+		{"SELCOM MICROFINANCE BANK: TZS 500 debited", []ledger.AccountResponse{wallet}, "wallet"},
+	} {
+		if source, _ := findSides(c.text, read(c.text, zone, clock), c.have); source.id != c.want {
+			t.Errorf("%s with %d accounts: %+v", c.text, len(c.have), source)
+		}
+	}
+	if got := readProvider("Selcom Microfinance Bank: TZS 500 debited"); got != "selcom_bank" {
+		t.Errorf("provider: %q", got)
+	}
+}
+
 // Invented wording, like the reader's tests: it proves the rules, not the layout of a provider.
 func TestFindsBothAccounts(t *testing.T) {
 	one := func(id, kind, provider, end string, balance int64) ledger.AccountResponse {

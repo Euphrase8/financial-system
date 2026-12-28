@@ -11,7 +11,7 @@ import (
 
 var (
 	accountKinds     = []string{"mobile", "bank", "cash"}
-	accountProviders = []string{"mpesa", "airtel", "selcom", "crdb", "nmb", "dtb", "cash", "other"}
+	accountProviders = []string{"mpesa", "airtel", "selcom", "selcom_bank", "crdb", "nmb", "dtb", "cash", "other"}
 	entrySources     = []string{"", "manual", "sms", "import", "receipt"}
 )
 
