@@ -5,7 +5,7 @@ import { FormField, Input } from '@/components/ui/FormField';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 
 /** Brand pages have room for larger fields than the work screens. */
-const large = 'h-13 rounded-xl pl-11 sm:h-12 sm:pl-11 sm:text-[15px]';
+const large = 'h-14 pl-12 sm:h-13 sm:pl-12 sm:text-[15px]';
 
 type FieldProps = Omit<ComponentProps<'input'>, 'id'> & { label: string; error?: string; hint?: string };
 

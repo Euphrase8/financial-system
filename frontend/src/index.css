@@ -11,6 +11,8 @@
   --muted: #5f5f69;
   --line: #e6e6e9;
   --control: #8a8a94;
+  --field: #f6f6f8;
+  --field-line: #d9d9e0;
   --accent: #1d4ed8;
   --accent-hover: #1e40af;
   --accent-ink: #ffffff;
@@ -52,6 +54,8 @@
   --muted: #a5a5af;
   --line: #2e2e33;
   --control: #75757f;
+  --field: #202024;
+  --field-line: #3a3a42;
   --accent: #7ea6ff;
   --accent-hover: #a3c0ff;
   --accent-ink: #0b1220;
@@ -103,7 +107,7 @@
   --primary: var(--accent);
   --primary-hover: var(--accent-hover);
   --primary-ink: var(--accent-ink);
-  --corner: 10px;
+  --corner: 12px;
   --tint: 10%;
 }
 [data-theme='dark'] {
@@ -157,6 +161,8 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-control: var(--control);
+  --color-field: var(--field);
+  --color-field-line: var(--field-line);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-ink: var(--accent-ink);
@@ -189,9 +195,10 @@
   --radius-md: 6px;
   --radius-lg: 8px;
   /* A lit top edge and a short shadow, so filled buttons read as pressable. */
-  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(0 0 0 / 0.16);
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(0 0 0 / 0.14), 0 4px 10px -4px color-mix(in srgb, var(--primary) 45%, transparent);
+  --shadow-quiet: 0 1px 2px rgb(0 0 0 / 0.06);
   --shadow-button-lg: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 10px 20px -10px color-mix(in srgb, var(--primary) 70%, transparent);
-  --shadow-field: 0 0 0 1px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+  --shadow-field: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
   --shadow-float: 0 4px 16px rgb(0 0 0 / 0.08);
   --shadow-hero: 0 24px 80px rgb(10 15 30 / 0.1);
 

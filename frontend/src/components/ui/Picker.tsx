@@ -57,7 +57,7 @@ export function Picker({
             disabled={disabled}
             className={cn(
               fieldLook,
-              'flex h-12 w-full min-w-0 items-center gap-2 pr-10 pl-3.5 text-left data-[state=open]:border-accent data-[state=open]:shadow-field sm:h-10 sm:pl-3',
+              'flex h-13 w-full min-w-0 items-center gap-2.5 pr-10 pl-4 text-left data-[state=open]:border-accent data-[state=open]:bg-surface data-[state=open]:shadow-field sm:h-11 sm:pl-3.5',
               clearable && 'pr-16',
             )}
             {...aria}
@@ -102,7 +102,7 @@ export function Picker({
             target.focus();
           }}
           className={cn(
-            'z-[60] origin-(--radix-popover-content-transform-origin) overflow-hidden rounded-xl border border-line bg-surface text-sm text-ink shadow-float outline-none data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in',
+            'z-[60] origin-(--radix-popover-content-transform-origin) overflow-hidden rounded-2xl border border-line bg-surface text-sm text-ink shadow-float outline-none data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in',
             popupClassName,
           )}
         >

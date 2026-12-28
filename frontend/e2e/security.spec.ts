@@ -3,6 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const headers = { 'X-Requested-With': 'app' };
+/** Each system has its own name for it. */
+const turnOn = /^Turn on (Windows Hello|fingerprint or face|Touch ID)$/;
+const use = /^Use (Windows Hello|fingerprint or face|Touch ID)$/;
 const mailFolder = '../backend/tmp/mail';
 
 /** What an authenticator app would show. */
@@ -48,6 +51,17 @@ test('a passkey, two-step sign-in and the links in emails open the account', asy
     options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
   });
 
+  // After a password, the device offers its fingerprint or face. It opens the account from then on.
+  await context.clearCookies();
+  await page.goto('/auth/sign-in');
+  await signIn(page, email, password);
+  await page.getByRole('button', { name: turnOn }).click();
+  await expect(page).toHaveURL('/');
+  await context.clearCookies();
+  await page.goto('/auth/sign-in');
+  await page.getByRole('button', { name: use }).click();
+  await expect(page).toHaveURL('/');
+
   // The link in the first email.
   await page.goto('/settings');
   await expect(page.getByText('Not confirmed')).toBeVisible();
@@ -55,13 +69,15 @@ test('a passkey, two-step sign-in and the links in emails open the account', asy
   await page.getByRole('button', { name: 'Confirm' }).click();
   await expect(page.getByText('Email confirmed')).toBeVisible();
 
-  // A passkey, and the lock that uses it.
+  // Removed and turned on again in Settings, then the lock that uses it.
   await page.goto('/settings');
   await expect(page.getByText('Confirmed', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Add a passkey' }).click();
+  await page.getByRole('button', { name: /^Remove / }).click();
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await page.getByRole('button', { name: turnOn }).click();
   await page.getByLabel('Your password').fill(password);
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByText('Passkey added')).toBeVisible();
+  await expect(page.getByText('Turned on for this device')).toBeVisible();
   await page.getByRole('switch', { name: 'Lock on this device' }).check();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Locked' })).toBeVisible();
@@ -105,7 +121,7 @@ test('a passkey, two-step sign-in and the links in emails open the account', asy
   // Out again, then in with the passkey alone.
   await page.goto('/settings');
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await page.getByRole('button', { name: 'Use fingerprint or face' }).click();
+  await page.getByRole('button', { name: use }).click();
   await expect(page).toHaveURL('/');
 
   // A forgotten password. The recovery code stands in for the phone.
@@ -123,5 +139,7 @@ test('a passkey, two-step sign-in and the links in emails open the account', asy
   await page.getByRole('button', { name: 'Use a recovery code' }).click();
   await page.getByLabel('Recovery code').fill(recovery);
   await page.getByRole('button', { name: 'Continue' }).click();
+  // The reset removed the passkey, so the device is offered again.
+  await page.getByRole('button', { name: 'Not now' }).click();
   await expect(page).toHaveURL('/');
 });

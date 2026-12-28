@@ -66,15 +66,15 @@ export function SearchBar({ label, value, onSearch, loading = false, folding = f
 
   const ease = 'duration-350 ease-out-expo motion-reduce:transition-none';
   return (
-    <div role="search" className={cn('@container relative block h-11 w-full sm:h-9 sm:w-64', className)}>
+    <div role="search" className={cn('@container relative block h-12 w-full sm:h-10 sm:w-64', className)}>
       <div
         inert={folded}
         className={cn(
-          'absolute inset-0 overflow-hidden rounded-control border border-control bg-surface transition-[clip-path,opacity,border-color,box-shadow] hover:border-ink',
-          'focus-within:border-accent focus-within:shadow-field',
+          'absolute inset-0 overflow-hidden rounded-control border border-field-line bg-field transition-[clip-path,opacity,border-color,background-color,box-shadow] hover:border-control contrast-more:border-ink',
+          'focus-within:border-accent focus-within:bg-surface focus-within:shadow-field',
           ease,
           folded
-            ? cn('opacity-0', side === 'right' ? '[clip-path:inset(0_0_0_calc(100%-36px))]' : '[clip-path:inset(0_calc(100%-36px)_0_0)]')
+            ? cn('opacity-0', side === 'right' ? '[clip-path:inset(0_0_0_calc(100%-40px))]' : '[clip-path:inset(0_calc(100%-40px)_0_0)]')
             : '[clip-path:inset(-4px)]',
         )}
       >
@@ -107,7 +107,7 @@ export function SearchBar({ label, value, onSearch, loading = false, folding = f
         inert={!folded}
         onClick={unfold}
         className={cn(
-          'group/control absolute inset-y-0 left-0 grid w-11 place-items-center rounded-control text-muted transition-[translate,color,background-color] hover:bg-sunken hover:text-ink sm:w-9',
+          'group/control absolute inset-y-0 left-0 grid w-11 place-items-center rounded-control text-muted transition-[translate,color,background-color] hover:bg-sunken hover:text-ink sm:w-10',
           ease,
           folded && side === 'right' && 'translate-x-[calc(100cqw-100%)]',
         )}

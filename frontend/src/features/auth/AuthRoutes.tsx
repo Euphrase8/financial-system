@@ -28,7 +28,7 @@ export function AuthRoutes({ api, brand, layout, onSignedIn, tools, footer }: Au
     >
       <Routes>
         <Route path="sign-in" element={<SignInPage api={api} productName={brand.name} onSignedIn={onSignedIn} />} />
-        {api.register && <Route path="register" element={<RegisterPage submit={api.register} onRegistered={onSignedIn} />} />}
+        {api.register && <Route path="register" element={<RegisterPage submit={api.register} quick={api.quickSignIn} onRegistered={onSignedIn} />} />}
         {api.requestReset && <Route path="forgot-password" element={<ForgotPasswordPage submit={api.requestReset} />} />}
         {api.resetPassword && <Route path="reset-password" element={<ResetPasswordPage submit={api.resetPassword} />} />}
         {api.verifyEmail && <Route path="verify-email" element={<VerifyEmailPage submit={api.verifyEmail} />} />}

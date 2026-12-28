@@ -15,12 +15,12 @@ export function Checkbox({ checked, className, ...props }: CheckboxProps) {
   }, [mixed]);
 
   return (
-    <span className={cn('relative inline-grid size-4 shrink-0 align-middle', className)}>
+    <span className={cn('relative inline-grid size-5 shrink-0 align-middle', className)}>
       <input
         ref={ref}
         type="checkbox"
         checked={checked === true}
-        className="peer size-4 cursor-pointer appearance-none rounded-sm border border-control bg-surface transition-colors duration-150 after:absolute after:-inset-3 checked:border-accent checked:bg-accent indeterminate:border-accent indeterminate:bg-accent hover:border-accent disabled:cursor-default disabled:opacity-50"
+        className="peer size-5 cursor-pointer appearance-none rounded-md border border-control bg-surface transition-colors duration-150 after:absolute after:-inset-3 checked:border-accent checked:bg-accent indeterminate:border-accent indeterminate:bg-accent hover:border-accent disabled:cursor-default disabled:opacity-50"
         {...props}
       />
       <svg

@@ -4,6 +4,8 @@
 **Next task:** the owner's boxes below. Then put it online with `deploy/RUNBOOK.md`.
 
 ## Completed
+- Softly filled input fields and new buttons across the app
+- After a password sign-in or sign-up, the device offers Face ID, Touch ID, Windows Hello or the Android fingerprint. Settings, Security has it too
 - Phones: a floating glass bar, and long pages split into parts with one open at a time (`useParts`). Computers show the whole page
 - Selcom Microfinance Bank is its own provider beside Selcom Pesa, also when messages are read. Home, Accounts has Add account
 - Page header stays at the top on every page. Home has charts for 4 weeks, 3 months or 12 months from `GET /dashboard/analytics`
@@ -25,7 +27,7 @@
 
 ## Pending
 - Owner: real balances and one real week (gate 02); real salary, monthly purchases and daily limit (gate 03)
-- Owner: a real purchase against the forecast, a real statement month, real messages and receipts, a real phone in flight mode
+- Owner: a real purchase against the forecast, a real statement month, real messages and receipts, a real phone in flight mode, and Face ID or fingerprint there (needs the app at an https address)
 - Module 11: server, domain, mail company, payment company and prices, lawyer, outside security test, five to ten test users
 
 ## Decisions
@@ -61,6 +63,9 @@
 
 | Check | Command | Result | Date |
 | --- | --- | --- | --- |
+| Glass bar, phone parts, fields, Face ID offer: 161 web tests, build | see `AGENTS.md` | passed | 2026-12-28 |
+| Same: browser tests, with a simulated fingerprint device | `npm run test:e2e` | 6 passed | 2026-12-28 |
+| Same: race detector, all server packages | `go test -race` | passed; `TestLongTextIsQuick` went over its time under load and passed alone | 2026-12-28 |
 | Module 11: 200 people at once | `TestTwoHundredPeople` | 95 of 100 answers in 28 ms, 255 answers a second | 2026-12-28 |
 | Module 11: every route with another person's record, and without a session | `TestEveryRecordIsPrivate` | 404 and 401 | 2026-12-28 |
 | Module 11: passkey, lock, two steps, email links | `e2e/security.spec.ts` | passed in Edge | 2026-12-28 |

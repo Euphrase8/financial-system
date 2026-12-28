@@ -15,7 +15,7 @@ interface SwitchProps {
 /** For settings that apply at once. Inside a form with a Save button, use a Checkbox. */
 export function Switch({ checked, onChange, loading = false, disabled, ...props }: SwitchProps) {
   return (
-    <span className="relative inline-flex h-5 w-9 shrink-0">
+    <span className="relative inline-flex h-7 w-12 shrink-0">
       <input
         type="checkbox"
         role="switch"
@@ -29,7 +29,7 @@ export function Switch({ checked, onChange, loading = false, disabled, ...props 
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute top-0.5 left-0.5 grid size-4 place-items-center rounded-full bg-surface text-muted transition-[translate,width] duration-250 ease-out-expo peer-checked:translate-x-4 peer-active:w-5 peer-checked:peer-active:translate-x-3"
+        className="pointer-events-none absolute top-0.5 left-0.5 grid size-6 place-items-center rounded-full bg-white text-zinc-500 shadow-quiet transition-[translate,width] duration-250 ease-out-expo peer-checked:translate-x-5 peer-active:w-7 peer-checked:peer-active:translate-x-4"
       >
         {loading && <LoaderCircle size={12} strokeWidth={2.5} className="animate-spin" />}
       </span>

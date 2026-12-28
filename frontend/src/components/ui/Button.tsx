@@ -14,14 +14,14 @@ const button = cva(
     variants: {
       variant: {
         primary: 'bg-primary text-primary-ink shadow-button hover:bg-primary-hover',
-        secondary: 'border border-line bg-surface text-ink shadow-xs hover:border-control hover:bg-sunken',
+        secondary: 'border border-field-line bg-surface text-ink shadow-quiet hover:border-control hover:bg-sunken',
         /** Approve, pay, confirm. */
-        positive: 'bg-success text-status-ink hover:bg-success/90',
+        positive: 'bg-success text-status-ink shadow-quiet hover:bg-success/90',
         ghost: 'text-ink hover:bg-sunken',
-        danger: 'border border-line bg-surface text-danger hover:bg-sunken',
-        destructive: 'bg-danger text-status-ink hover:bg-danger/90',
+        danger: 'bg-danger/8 text-danger hover:bg-danger/14',
+        destructive: 'bg-danger text-status-ink shadow-quiet hover:bg-danger/90',
       },
-      size: { sm: 'h-8 px-3', md: 'h-11 px-4 sm:h-9 sm:px-3.5', lg: 'h-13 rounded-xl px-5 text-base sm:h-12 sm:text-[15px]' },
+      size: { sm: 'h-9 rounded-[10px] px-3 sm:h-8', md: 'h-11 px-4 sm:h-10', lg: 'h-13 px-5 text-base sm:h-12 sm:text-[15px]' },
     },
     defaultVariants: { variant: 'secondary', size: 'md' },
   },

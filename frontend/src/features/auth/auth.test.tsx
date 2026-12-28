@@ -159,6 +159,20 @@ describe('auth pages', () => {
     expect(verifyEmail).toHaveBeenCalledExactlyOnceWith({ token: 't1' });
   });
 
+  it('offers the fingerprint or face after a password, once', async () => {
+    const quickSignIn = { name: 'Face ID or Touch ID', ready: vi.fn(() => Promise.resolve(true)), turnOn: vi.fn<(password: string) => Promise<void>>().mockRejectedValueOnce(new Error('It was stopped')).mockResolvedValue(), later: vi.fn() };
+    const { onSignedIn } = setup({ quickSignIn });
+    await signIn();
+    const turnOn = await screen.findByRole('button', { name: 'Turn on Face ID or Touch ID' }, { timeout: 3000 });
+    expect(onSignedIn).not.toHaveBeenCalled();
+    await userEvent.click(turnOn);
+    expect(await screen.findByRole('alert')).toHaveTextContent('It was stopped');
+    await waitFor(() => expect(turnOn).toHaveAttribute('data-state', 'idle'), { timeout: 4000 });
+    await userEvent.click(turnOn);
+    await waitFor(() => expect(onSignedIn).toHaveBeenCalled(), { timeout: 3000 });
+    expect(quickSignIn.turnOn).toHaveBeenLastCalledWith('secret');
+  });
+
   it('signs in with a passkey and shows why it failed', async () => {
     const signInWithPasskey = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error('It was stopped, or took too long. Try again.')).mockResolvedValue();
     const { onSignedIn } = setup({ signInWithPasskey });

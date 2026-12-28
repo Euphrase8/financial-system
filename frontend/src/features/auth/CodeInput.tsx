@@ -39,9 +39,9 @@ export function CodeInput({ value, onChange, error, accepted = false, disabled }
               <span
                 key={index}
                 className={cn(
-                  'grid h-14 place-items-center rounded-xl border border-control bg-surface text-xl font-semibold tabular-nums transition-[border-color,box-shadow]',
+                  'grid h-14 place-items-center rounded-control border border-field-line bg-field text-xl font-semibold tabular-nums transition-[border-color,box-shadow]',
                   index === Math.min(value.length, CODE_LENGTH - 1) &&
-                    'group-focus-within:border-accent group-focus-within:shadow-field',
+                    'group-focus-within:border-accent group-focus-within:bg-surface group-focus-within:shadow-field',
                   error && 'border-danger',
                   accepted && 'border-success text-success',
                 )}

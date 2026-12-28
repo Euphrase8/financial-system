@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, Fingerprint, Mail, UserRound } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -10,9 +10,8 @@ import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api';
 import { messageFor, newPassword, type AuthApi } from './api';
 import { FormError, Heading, PasswordField, SubmitButton, TextField } from './fields';
+import { SignedIn } from './QuickSignIn';
 import { VerifyStep } from './VerifyStep';
-
-const SUCCESS_MS = 900;
 
 const email = z.string().trim().pipe(z.email('Enter a valid email'));
 
@@ -27,24 +26,6 @@ function BackToSignIn() {
   );
 }
 
-/** Announces a result, then continues once the animation has been seen. */
-function Success({ title, onDone }: { title: string; onDone: () => void }) {
-  const done = useRef(onDone);
-  useEffect(() => {
-    done.current = onDone;
-  });
-  useEffect(() => {
-    const timer = setTimeout(() => done.current(), SUCCESS_MS);
-    return () => clearTimeout(timer);
-  }, []);
-  return (
-    <div role="status" className="grid animate-step justify-items-center gap-6 text-center">
-      <SuccessCheck />
-      <p className="text-2xl font-semibold tracking-tight">{title}</p>
-    </div>
-  );
-}
-
 interface SignInPageProps {
   api: AuthApi;
   productName: string;
@@ -55,22 +36,22 @@ const signInSchema = z.object({ email, password: z.string().min(1, 'Enter your p
 
 export function SignInPage({ api, productName, onSignedIn }: SignInPageProps) {
   const [challenge, setChallenge] = useState<{ challenge: string; destination?: string }>();
-  const [done, setDone] = useState(false);
-  const { register, handleSubmit, setError, setFocus, formState } = useForm({
+  const [done, setDone] = useState<'password' | 'device'>();
+  const { register, handleSubmit, setError, setFocus, getValues, formState } = useForm({
     resolver: zodResolver(signInSchema),
     mode: 'onTouched',
     defaultValues: { email: '', password: '' },
   });
   const { errors, isSubmitting } = formState;
 
-  if (done) return <Success title="You're signed in" onDone={onSignedIn} />;
+  if (done) return <SignedIn title="You're signed in" password={done === 'password' ? getValues('password') : ''} quick={api.quickSignIn} onDone={onSignedIn} />;
   if (challenge) {
     return (
       <VerifyStep
         api={api}
         challenge={challenge.challenge}
         destination={challenge.destination}
-        onVerified={() => setDone(true)}
+        onVerified={() => setDone('password')}
         onBack={() => setChallenge(undefined)}
       />
     );
@@ -80,7 +61,7 @@ export function SignInPage({ api, productName, onSignedIn }: SignInPageProps) {
     try {
       const result = await api.signIn(values);
       if (result.status === 'code_required') setChallenge(result);
-      else setDone(true);
+      else setDone('password');
     } catch (error) {
       setError('root', { message: messageFor(error) });
       setFocus('password');
@@ -119,13 +100,13 @@ export function SignInPage({ api, productName, onSignedIn }: SignInPageProps) {
           icon={Fingerprint}
           className="mt-3 w-full"
           action={api.signInWithPasskey}
-          onDone={() => setDone(true)}
+          onDone={() => setDone('device')}
           onError={(cause) => setError('root', { message: cause instanceof ApiError || !(cause instanceof Error) ? messageFor(cause) : cause.message })}
           holdMs={300}
           loadingText="Checking"
           successText="Checked"
         >
-          Use fingerprint or face
+          Use {api.quickSignIn?.name ?? 'fingerprint or face'}
         </ActionButton>
       )}
       {api.register && (
@@ -149,19 +130,20 @@ const registerSchema = z.object({
 interface RegisterPageProps {
   submit: NonNullable<AuthApi['register']>;
   /** The server signs the new person in at once. */
+  quick?: AuthApi['quickSignIn'];
   onRegistered: () => void;
 }
 
-export function RegisterPage({ submit: send, onRegistered }: RegisterPageProps) {
+export function RegisterPage({ submit: send, quick, onRegistered }: RegisterPageProps) {
   const [done, setDone] = useState(false);
-  const { register, handleSubmit, setError, formState } = useForm({
+  const { register, handleSubmit, setError, getValues, formState } = useForm({
     resolver: zodResolver(registerSchema),
     mode: 'onTouched',
     defaultValues: { name: '', email: '', password: '' },
   });
   const { errors, isSubmitting } = formState;
 
-  if (done) return <Success title="Your account is ready" onDone={onRegistered} />;
+  if (done) return <SignedIn title="Your account is ready" password={getValues('password')} quick={quick} onDone={onRegistered} />;
 
   const submit = handleSubmit(async (values) => {
     try {

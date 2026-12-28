@@ -52,7 +52,7 @@ export function MoneyInput({
       {currency && (
         <span
           id={currencyId}
-          className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-base text-muted sm:left-3 sm:text-[13px]"
+          className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm font-medium text-muted sm:left-3.5 sm:text-[13px]"
         >
           {currency}
         </span>
@@ -74,7 +74,7 @@ export function MoneyInput({
           if (cents !== undefined && cents.length < decimals) onChange(`${left}.${cents.padEnd(decimals, '0')}`);
           onBlur?.(event);
         }}
-        className={cn('text-right tabular-nums', currency && 'pl-14', className)}
+        className={cn('font-medium tabular-nums', currency ? 'pl-15 sm:pl-14' : 'text-right', className)}
       />
     </div>
   );

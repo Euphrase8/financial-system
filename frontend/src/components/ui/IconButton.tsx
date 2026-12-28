@@ -30,7 +30,7 @@ export function IconButton({
       aria-disabled={loading || undefined}
       onClick={loading ? undefined : onClick}
       className={cn(
-        'group/control inline-flex size-11 items-center justify-center rounded-md text-muted transition-[color,background-color,scale] duration-150 ease-out hover:bg-sunken hover:text-ink active:scale-[0.92] disabled:pointer-events-none disabled:opacity-40 data-[state=open]:bg-sunken data-[state=open]:text-ink motion-reduce:active:scale-100 sm:size-8',
+        'group/control inline-flex size-11 items-center justify-center rounded-[10px] text-muted transition-[color,background-color,scale] duration-150 ease-out hover:bg-sunken hover:text-ink active:scale-[0.92] disabled:pointer-events-none disabled:opacity-40 data-[state=open]:bg-sunken data-[state=open]:text-ink motion-reduce:active:scale-100 sm:size-9',
         className,
       )}
       {...props}

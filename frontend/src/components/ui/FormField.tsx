@@ -23,7 +23,7 @@ export function FormField({ label, error, hint, required, children }: FormFieldP
   const message = error ?? hint;
   return (
     <div className="grid gap-2">
-      <label htmlFor={id} className="text-[13px] font-medium">
+      <label htmlFor={id} className="text-sm font-medium sm:text-[13px]">
         {label}
         {required && (
           <span aria-hidden className="text-danger">
@@ -50,7 +50,7 @@ export function Input({ className, ...props }: ComponentProps<'input'>) {
     <input
       className={cn(
         fieldLook,
-        'h-12 w-full min-w-0 px-3.5 sm:h-10 sm:px-3',
+        'h-13 w-full min-w-0 px-4 sm:h-11 sm:px-3.5',
         className,
       )}
       {...props}

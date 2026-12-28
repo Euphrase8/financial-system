@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, X } from 'lucide-react';
+import { Fingerprint, X } from 'lucide-react';
 import { useState } from 'react';
 import { ErrorState } from '@/components/shared/States';
 import { StatusText } from '@/components/shared/StatusText';
@@ -11,7 +11,7 @@ import { SwitchRow } from '@/components/ui/Switch';
 import { toast } from '@/components/ui/toast';
 import { format } from '@/app/product';
 import { setLock, useLockOn } from '@/lib/lock';
-import { addPasskey, canUsePasskeys } from '@/lib/passkey';
+import { addPasskey, canUsePasskeys, quickName, quickSignIn } from '@/lib/passkey';
 import { identityApi } from './api';
 import { PasswordDialog } from './PasswordDialog';
 import { devicesQuery, passkeysQuery } from './queries';
@@ -70,7 +70,7 @@ export function Devices() {
   if (!data) return <Skeleton className="h-14" />;
   return (
     <RemovableList
-      rows={data.map((device) => ({ ...device, detail: `Used ${format.ago(device.last_seen_at)}` }))}
+      rows={data.map((device) => ({ ...device, name: device.name || 'Earlier sign-in', detail: `Used ${format.ago(device.last_seen_at)}` }))}
       verb="Sign out"
       consequence="That device must sign in again. Entries it has not sent stay there until then."
       onRemove={async (id) => {
@@ -87,7 +87,7 @@ export function Passkeys() {
   const [adding, setAdding] = useState(false);
   const locks = useLockOn();
   const refresh = () => client.invalidateQueries({ queryKey: passkeysQuery.queryKey });
-  if (!canUsePasskeys()) return <p className="text-muted">This browser cannot use passkeys.</p>;
+  if (!canUsePasskeys()) return <p className="text-muted">{window.isSecureContext ? 'This browser cannot use your fingerprint or face. Try Safari, Chrome or Edge.' : 'Fingerprint and face work only at the secure address of the app, which starts with https.'}</p>;
   if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
   if (!data) return <Skeleton className="h-14" />;
   return (
@@ -99,26 +99,29 @@ export function Passkeys() {
         consequence="It will not open this account any more. You can also remove it from the settings of the device."
         onRemove={async (id) => {
           await identityApi.removePasskey(id);
-          if (data.length === 1) setLock(false);
+          if (data.length === 1) {
+            setLock(false);
+            quickSignIn.forget();
+          }
           await refresh();
         }}
       />
       {data.length > 0 && (
         <SwitchRow label="Lock on this device" hint="Ask when the app opens, and after five minutes away" checked={locks} onChange={setLock} />
       )}
-      <Button icon={Plus} className="mt-4" onClick={() => setAdding(true)}>
-        Add a passkey
+      <Button icon={Fingerprint} className="mt-4" onClick={() => setAdding(true)}>
+        {data.length > 0 ? 'Add this device' : `Turn on ${quickName()}`}
       </Button>
       <PasswordDialog
         open={adding}
         onOpenChange={setAdding}
-        title="Add a passkey"
+        title={`Turn on ${quickName()}`}
         confirmText="Continue"
         onConfirm={async (password) => {
           await addPasskey(password);
           setAdding(false);
           await refresh();
-          toast.success('Passkey added');
+          toast.success('Turned on for this device');
         }}
       >
         Your device then asks for your fingerprint, face or code.

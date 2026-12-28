@@ -30,7 +30,7 @@ export function Textarea({ className, maxLength, onChange, ref, ...props }: Text
         }}
         className={cn(
           fieldLook,
-          'block field-sizing-content max-h-80 min-h-24 w-full min-w-0 resize-none rounded-[min(var(--corner),12px)] px-3.5 py-3 leading-6 sm:px-3 sm:py-2 sm:leading-6',
+          'block field-sizing-content max-h-80 min-h-24 w-full min-w-0 resize-none rounded-[min(var(--corner),12px)] px-4 py-3 leading-6 sm:px-3.5 sm:py-2.5 sm:leading-6',
           near && 'pb-7 sm:pb-7',
           className,
         )}

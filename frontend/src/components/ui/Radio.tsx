@@ -50,7 +50,7 @@ export function RadioGroup<T extends string>({
             className={cn(
               'group/radio flex cursor-pointer gap-2.5 has-disabled:cursor-default has-disabled:opacity-50',
               cards
-                ? 'rounded-lg border border-line p-3.5 transition-[border-color,box-shadow,background-color] duration-150 hover:border-control has-checked:border-accent has-checked:bg-accent/4 has-checked:shadow-[0_0_0_1px_var(--accent)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent'
+                ? 'rounded-control border border-field-line bg-field p-4 transition-[border-color,box-shadow,background-color] duration-150 hover:border-control has-checked:border-accent has-checked:bg-accent/6 has-checked:shadow-[0_0_0_1px_var(--accent)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent'
                 : 'min-h-11 items-center sm:min-h-8',
             )}
           >
@@ -62,8 +62,8 @@ export function RadioGroup<T extends string>({
               disabled={option.disabled}
               onChange={() => onChange(option.value)}
               className={cn(
-                'relative size-4 shrink-0 appearance-none rounded-full border border-control bg-surface transition-colors duration-150 group-hover/radio:border-accent before:absolute before:inset-0 before:m-auto before:size-1.5 before:scale-0 before:rounded-full before:bg-accent-ink before:transition-transform before:duration-200 before:ease-out-expo checked:border-accent checked:bg-accent checked:before:scale-100',
-                cards && 'mt-0.5 outline-none',
+                'relative size-5 shrink-0 appearance-none rounded-full border border-control bg-surface transition-colors duration-150 group-hover/radio:border-accent before:absolute before:inset-0 before:m-auto before:size-2 before:scale-0 before:rounded-full before:bg-accent-ink before:transition-transform before:duration-200 before:ease-out-expo checked:border-accent checked:bg-accent checked:before:scale-100',
+                cards && 'outline-none',
               )}
             />
             <span className="min-w-0">

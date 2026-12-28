@@ -101,7 +101,7 @@ export const waitingStore = {
 };
 
 /** Choices about the look of this device. They say nothing about the person. */
-const harmless = new Set(['theme', 'sidebar:collapsed', 'hide-amounts']);
+const harmless = new Set(['quick-sign-in', 'theme', 'sidebar:collapsed', 'hide-amounts']);
 
 /** After sign-out nothing personal stays: no answers, no waiting entries, no last used accounts. */
 export async function forgetDevice(user: string): Promise<void> {
