@@ -68,7 +68,9 @@ func TestEveryRecordIsPrivate(t *testing.T) {
 	asha.Must(t, 200, "GET", "/me/devices", nil).Into(t, &devices)
 	var passkey string
 	server.DB.Raw(`INSERT INTO passkeys (user_id, credential_id, credential, name) SELECT id, sha256(email::bytea), '{}', 'Phone' FROM users WHERE email = ? RETURNING id`, asha.Email).Scan(&passkey)
-	if len(checks) == 0 || len(messages) == 0 || file.Status != 201 || passkey == "" {
+	var pin string
+	server.DB.Raw(`INSERT INTO device_pins (user_id, token_hash, pin_check, name) SELECT id, sha256(email::bytea), sha256(email::bytea), 'Phone' FROM users WHERE email = ? RETURNING id`, asha.Email).Scan(&pin)
+	if len(checks) == 0 || pin == "" || len(messages) == 0 || file.Status != 201 || passkey == "" {
 		t.Fatalf("not everything was made: %d %d %s", len(checks), len(messages), file.Body)
 	}
 
@@ -81,7 +83,7 @@ func TestEveryRecordIsPrivate(t *testing.T) {
 		"/investments": id(asha.Must(t, 201, "POST", "/investments", body{"client_id": newID(), "title": "Land", "kind": "land"})),
 		"/debts":       id(asha.Must(t, 201, "POST", "/debts", body{"client_id": newID(), "person": "Neema", "direction": "lent", "amount": 1000, "account_id": hers, "occurred_at": moment})),
 		"/forecast":    checks[0].ID, "/capture": messages[0].ID, "/attachments": id(file),
-		"/me/devices": devices[0].ID, "/me/passkeys": passkey,
+		"/me/devices": devices[0].ID, "/me/passkeys": passkey, "/me/pins": pin,
 	}
 	bodies := map[string]body{
 		"PATCH /accounts/:id":               {"name": "Mine"},
@@ -112,6 +114,7 @@ func TestEveryRecordIsPrivate(t *testing.T) {
 		"DELETE /attachments/:id":           nil,
 		"DELETE /me/devices/:id":            nil,
 		"DELETE /me/passkeys/:id":           nil,
+		"DELETE /me/pins/:id":               nil,
 	}
 	before := asha.Must(t, 200, "GET", "/transactions?corrections=true", nil).Body
 

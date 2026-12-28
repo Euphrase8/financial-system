@@ -41,9 +41,11 @@ func credentials(tx *gorm.DB, column, value string) (id, hash string, err error)
 	return row.ID, row.PasswordHash, nil
 }
 
-func insertSession(tx *gorm.DB, userID, device string, tokenHash []byte, expires time.Time) (string, error) {
+func insertSession(tx *gorm.DB, userID string, visit Visit, tokenHash []byte, expires time.Time) (string, error) {
 	var id string
-	err := tx.Raw(`INSERT INTO sessions (user_id, device, token_hash, expires_at) VALUES (?, ?, ?, ?) RETURNING id`, userID, device, tokenHash, expires).Scan(&id).Error
+	err := tx.Raw(`INSERT INTO sessions (user_id, device, token_hash, expires_at, device_pin_id)
+		VALUES (?, ?, ?, ?, (SELECT id FROM device_pins WHERE token_hash = ? AND user_id = ?)) RETURNING id`,
+		userID, visit.Device, tokenHash, expires, hashToken(visit.PinToken), userID).Scan(&id).Error
 	if err != nil {
 		return "", fmt.Errorf("insert session: %w", err)
 	}

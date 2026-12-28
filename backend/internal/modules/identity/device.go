@@ -7,6 +7,7 @@ type Visit struct {
 	Address  string
 	Device   string
 	OldToken string // the session this device had before
+	PinToken string // the secret of a device with a PIN
 }
 
 type mark struct{ in, name string }

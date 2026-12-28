@@ -17,6 +17,8 @@ Base path `/api/v1`. JSON in and out. Session in an HttpOnly cookie. Writes need
 | | `POST /auth/forgot-password`, `/auth/reset-password`, `/auth/verify-email`, `POST /me/email/verify` | links by email; each works once |
 | | `POST /auth/passkey/start`, `/auth/passkey/finish` | sign in or unlock with a passkey |
 | | `GET /me/passkeys`, `POST /me/passkeys/start`, `/finish`, `DELETE /me/passkeys/:id` | passkeys; adding asks for the password |
+| | `POST /auth/pin`, `POST /auth/pin/forget` | sign in or unlock with the PIN of this device, which also needs its cookie; forget that PIN. 409 `pin_removed`: use the password |
+| | `GET /me/pins`, `POST /me/pin`, `DELETE /me/pins/:id` | devices with a PIN; setting one asks for the password |
 | | `POST DELETE /me/two-step`, `POST /me/two-step/confirm` | authenticator app; the confirmation gives ten recovery codes |
 | | `GET /me/devices`, `DELETE /me/devices/:id` | where the person is signed in |
 | | `GET /me`, `PATCH /me` | profile, daily limit, emergency minimum, setup finished |

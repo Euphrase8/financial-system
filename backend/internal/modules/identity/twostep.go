@@ -97,6 +97,9 @@ func (s *Service) ConfirmTwoStep(ctx context.Context, caller middleware.Principa
 			return err
 		}
 		// Other devices signed in with the password alone.
+		if err := endOtherPins(tx, caller); err != nil {
+			return err
+		}
 		if err := tx.Exec("DELETE FROM sessions WHERE user_id = ? AND id <> ?", caller.UserID, caller.SessionID).Error; err != nil {
 			return fmt.Errorf("sign out other devices: %w", err)
 		}

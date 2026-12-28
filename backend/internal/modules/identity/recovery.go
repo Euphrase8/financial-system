@@ -125,7 +125,7 @@ type ResetRequest struct {
 	Password string `json:"password"`
 }
 
-// Reset also signs out every device and removes the passkeys, which somebody else may have added.
+// Reset also signs out every device and removes the passkeys and PINs, which somebody else may have added.
 // Two-step sign-in stays on.
 func (s *Service) Reset(ctx context.Context, address string, req ResetRequest) error {
 	fields := request.Fields{}
@@ -161,6 +161,9 @@ func (s *Service) Reset(ctx context.Context, address string, req ResetRequest) e
 		if err := tx.Exec("DELETE FROM passkeys WHERE user_id = ?", userID).Error; err != nil {
 			return fmt.Errorf("remove passkeys: %w", err)
 		}
+		if err := tx.Exec("DELETE FROM device_pins WHERE user_id = ?", userID).Error; err != nil {
+			return fmt.Errorf("remove pins: %w", err)
+		}
 		return audit.Record(ctx, tx, userID, "password_reset", "user", userID)
 	})
 }
@@ -186,6 +189,10 @@ func (s *Service) Devices(ctx context.Context, caller middleware.Principal) ([]D
 
 func (s *Service) SignOutDevice(ctx context.Context, userID, id string) error {
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		// Its PIN would sign it in again.
+		if err := tx.Exec("DELETE FROM device_pins WHERE id = (SELECT device_pin_id FROM sessions WHERE id = ? AND user_id = ?)", id, userID).Error; err != nil {
+			return fmt.Errorf("remove pin of device: %w", err)
+		}
 		result := tx.Exec("DELETE FROM sessions WHERE id = ? AND user_id = ?", id, userID)
 		if result.Error != nil {
 			return fmt.Errorf("sign out device: %w", result.Error)

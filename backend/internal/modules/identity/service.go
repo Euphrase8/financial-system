@@ -208,7 +208,7 @@ func (s *Service) matches(userID, hash, password string) bool {
 
 func (s *Service) startSession(ctx context.Context, tx *gorm.DB, visit Visit, userID, action string) (string, error) {
 	token := newToken()
-	id, err := insertSession(tx, userID, visit.Device, hashToken(token), time.Now().Add(sessionLife))
+	id, err := insertSession(tx, userID, visit, hashToken(token), time.Now().Add(sessionLife))
 	if err != nil {
 		return "", err
 	}
@@ -323,6 +323,9 @@ func (s *Service) ChangePassword(ctx context.Context, caller middleware.Principa
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := tx.Exec("UPDATE users SET password_hash = ? WHERE id = ?", string(hash), caller.UserID).Error; err != nil {
 			return fmt.Errorf("change password: %w", err)
+		}
+		if err := endOtherPins(tx, caller); err != nil {
+			return err
 		}
 		if err := tx.Exec("DELETE FROM sessions WHERE user_id = ? AND id <> ?", caller.UserID, caller.SessionID).Error; err != nil {
 			return fmt.Errorf("sign out other devices: %w", err)

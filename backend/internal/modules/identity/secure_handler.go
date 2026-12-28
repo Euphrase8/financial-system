@@ -11,7 +11,7 @@ import (
 )
 
 func visitOf(c *gin.Context) Visit {
-	return Visit{Address: c.ClientIP(), Device: deviceName(c.Request.UserAgent()), OldToken: tokenFrom(c.Request)}
+	return Visit{Address: c.ClientIP(), Device: deviceName(c.Request.UserAgent()), OldToken: tokenFrom(c.Request), PinToken: pinTokenFrom(c.Request)}
 }
 
 // options tells the sign-in pages which of them this server can serve.
