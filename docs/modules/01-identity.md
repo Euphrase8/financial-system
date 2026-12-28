@@ -1,3 +1,5 @@
+<img src="../logo.svg" width="48" alt="">
+
 # 01 Identity
 
 **Result:** you can create an account, sign in, and set the money settings everything else uses.

@@ -47,6 +47,34 @@ func (p *paper) at(x, y, width float64, align, text string) {
 	p.CellFormat(width, lineHeight, text, "", 0, align, false, 0, "")
 }
 
+const logoSize = 10.5
+
+// logo draws the mark of the app as lines, so it stays sharp in print. The drawing is that of docs/logo.svg.
+func (p *paper) logo(x, y float64) {
+	const unit = logoSize / 304
+	line := func(points ...float64) {
+		for i := 0; i < len(points); i += 2 {
+			across, down := x+(points[i]-108)*unit, y+(points[i+1]-104)*unit
+			if i == 0 {
+				p.MoveTo(across, down)
+			} else {
+				p.LineTo(across, down)
+			}
+		}
+		p.DrawPath("D")
+	}
+	p.SetLineWidth(40 * unit)
+	p.SetLineCapStyle("round")
+	p.SetLineJoinStyle("round")
+	p.SetDrawColor(166, 168, 173)
+	line(136, 376, 376, 376)
+	p.SetDrawColor(19, 113, 58)
+	line(136, 296, 216, 224, 272, 272, 376, 144)
+	line(304, 136, 384, 136, 384, 216)
+	p.SetLineCapStyle("butt")
+	p.SetLineJoinStyle("miter")
+}
+
 // lines breaks text to a width, between words where it can.
 func (p *paper) lines(text string, width float64) []string {
 	var lines []string
@@ -148,10 +176,12 @@ func writePDF(w io.Writer, r *Report, drawn func(text string)) error {
 	p.AddPage()
 	p.SetTextColor(24, 24, 27)
 	p.SetFont("go", "B", 17)
-	p.at(margin, y+2, inner, "L", r.Title)
+	const beside = logoSize + 3.5
+	p.logo(margin, y+1.2)
+	p.at(margin+beside, y+2, inner-beside, "L", r.Title)
 	p.SetFont("go", "", 9)
 	p.SetTextColor(90, 90, 98)
-	p.at(margin, y+9, inner, "L", strings.Trim(r.Owner+", "+period(r)+", amounts in "+r.Currency, ", "))
+	p.at(margin+beside, y+9, inner-beside, "L", strings.Trim(r.Owner+", "+period(r)+", amounts in "+r.Currency, ", "))
 	y += 18
 	p.summary(r, y, inner, cents)
 	y += 14

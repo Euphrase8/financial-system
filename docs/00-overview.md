@@ -1,3 +1,5 @@
+<img src="logo.svg" width="48" alt="">
+
 # Overview
 
 ## Build order

@@ -1,3 +1,5 @@
+<img src="logo.svg" width="48" alt="">
+
 # API
 
 Base path `/api/v1`. JSON in and out. Session in an HttpOnly cookie. Writes need the header `X-Requested-With: app`.

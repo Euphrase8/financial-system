@@ -1,3 +1,5 @@
+<img src="../logo.svg" width="48" alt="">
+
 # 10 Offline
 
 **Result:** you can record an expense with no connection.

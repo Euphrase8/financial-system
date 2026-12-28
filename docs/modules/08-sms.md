@@ -1,3 +1,5 @@
+<img src="../logo.svg" width="48" alt="">
+
 # 08 SMS
 
 **Result:** paste one or many messages from M-Pesa, Airtel Money, Selcom, CRDB, NMB or DTB, check them, and save.

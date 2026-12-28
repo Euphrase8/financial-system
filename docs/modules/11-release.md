@@ -1,3 +1,5 @@
+<img src="../logo.svg" width="48" alt="">
+
 # 11 Ready to sell
 
 First use it yourself for one full month with nothing left Unexplained. Fix only; add nothing.

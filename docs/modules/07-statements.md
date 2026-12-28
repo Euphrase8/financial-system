@@ -1,3 +1,5 @@
+<img src="../logo.svg" width="48" alt="">
+
 # 07 Statements
 
 **Result:** any period, on screen or as PDF, Excel or CSV, with perfect totals.

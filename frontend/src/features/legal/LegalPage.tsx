@@ -1,6 +1,8 @@
 import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { productName } from '@/app/product';
+import { BrandMark } from '@/components/shared/BrandMark';
 import { RadioGroup } from '@/components/ui/Radio';
 import { texts, type Language, type Paper } from './texts';
 
@@ -10,6 +12,10 @@ export function LegalPage({ paper }: { paper: Paper }) {
   const text = texts[paper][language];
   return (
     <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mb-6 flex items-center gap-3 font-semibold tracking-tight">
+        <BrandMark className="size-9" />
+        {productName}
+      </div>
       <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-accent hover:text-accent-hover">
         <ArrowLeft aria-hidden size={16} strokeWidth={1.75} />
         Back

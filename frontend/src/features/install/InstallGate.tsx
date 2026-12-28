@@ -2,6 +2,7 @@ import { Download, EllipsisVertical, Share, SquarePlus, type LucideIcon } from '
 import { useState, type ReactNode } from 'react';
 import { CoinScene } from '@/components/motion/CoinScene';
 import { Guilloche } from '@/components/motion/Guilloche';
+import { BrandMark } from '@/components/shared/BrandMark';
 import { ThemeMenu } from '@/components/shared/ThemeMenu';
 import { SuccessCheck } from '@/components/motion/SuccessCheck';
 import { Button } from '@/components/ui/Button';
@@ -89,8 +90,8 @@ export function InstallGate({ children }: { children: ReactNode }) {
     <div className="relative isolate flex min-h-dvh flex-col bg-brand text-brand-ink">
       <header className="relative isolate flex flex-1 flex-col overflow-hidden px-6 pt-[max(2rem,env(safe-area-inset-top))]">
         <Guilloche className="absolute -right-32 -bottom-24 -z-10 size-[560px]" />
-        <div className="-mx-3 flex items-center justify-between">
-          <img src="/icon.svg" alt="" className="size-14 animate-enter" />
+        <div className="-mr-3 flex items-center justify-between">
+          <BrandMark draw onDark className="size-14" />
           <ThemeMenu onDark />
         </div>
         <h1 className="mt-4 max-w-sm animate-enter text-4xl leading-[1.1] font-semibold tracking-tight text-balance [animation-delay:80ms]">

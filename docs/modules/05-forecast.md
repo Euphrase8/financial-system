@@ -1,3 +1,5 @@
+<img src="../logo.svg" width="48" alt="">
+
 # 05 Forecast: Can I buy this?
 
 **Result:** type an item, a price and a date, and see what is left on that date and whether it is safe.

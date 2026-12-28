@@ -1,5 +1,6 @@
+// Raise the number of CACHE when a file in public/ changes: devices keep the first copy they get.
 // Opens the app without a connection. Money data from /api is never stored here.
-const CACHE = 'app-v1';
+const CACHE = 'app-v2';
 // Text that another app shared waits here until the page takes it. See src/lib/shared.ts.
 const SHARED = 'shared';
 

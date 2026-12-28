@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" width="48" alt="">
+
 # Project profile
 
 | Topic | Decision | Status |

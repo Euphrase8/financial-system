@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { BrandMark } from '@/components/shared/BrandMark';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
@@ -59,6 +60,7 @@ export function SystemPage({ kind, inside = false, title, body, homeTo = '/', on
     >
       <SystemScene kind={kind} className="mx-auto w-full max-w-72 md:order-last md:max-w-md" />
       <div className="max-md:text-center">
+        {!inside && <BrandMark className="mb-6 size-10" />}
         <h1 className="animate-enter text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
           {title ?? text[kind].title}
         </h1>

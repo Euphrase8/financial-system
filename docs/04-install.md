@@ -1,3 +1,5 @@
+<img src="logo.svg" width="48" alt="">
+
 # Installing on phones
 
 Finished in `frontend/src/features/install`. Every phone sees the install screen before sign-in until the app is on its home screen.

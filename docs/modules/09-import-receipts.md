@@ -1,3 +1,5 @@
+<img src="../logo.svg" width="48" alt="">
+
 # 09 Import and receipts
 
 **Result:** a bank statement fills missing entries, and receipts are kept as proof.

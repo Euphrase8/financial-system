@@ -1,6 +1,16 @@
+<img src="logo.svg" width="48" alt="">
+
 # Design, buttons and motion
 
 Follow `standards/design-system.md` and `motion-design` in the euphrase skill. The parts below already exist in `frontend/src/components`; use them before writing new ones.
+
+## Logo
+A green line that rises to an arrow over a gray ground line. It has no background.
+- In the app: `BrandMark`. It takes the accent and text colors of the theme; `onDark` is for the dark brand panel. It is drawn once (`draw`) on the install, sign-in and setup pages, and is still everywhere else.
+- Files: change the drawing in `frontend/scripts/icons.mjs` and run `npm run icons` in `frontend/`. Then raise `CACHE` in `public/sw.js`, or installed apps keep the old icon.
+- Statements draw it as lines in `statements/pdf.go`. Emails carry `mail/mark.png` inside.
+- The iPhone icon alone stands on white, because an iPhone paints a see-through icon black.
+- Never stretch it or put it in a frame.
 
 ## Frame
 | Width | Navigation |

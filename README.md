@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" width="48" alt="">
+
 # Financial System
 
 Track every account, plan spending, and see what is left on any date before you buy.

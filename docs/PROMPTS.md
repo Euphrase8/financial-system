@@ -1,3 +1,5 @@
+<img src="logo.svg" width="48" alt="">
+
 # Prompts for the Code tab
 
 ## 1. First prompt

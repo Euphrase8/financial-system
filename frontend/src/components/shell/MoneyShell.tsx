@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
+import { BrandMark } from '@/components/shared/BrandMark';
 import { cn } from '@/lib/cn';
 import { AreaList } from './AreaList';
 import { useCurrent, type NavArea } from './navigation';
@@ -31,7 +32,7 @@ export function MoneyShell({ areas, name, onAdd, children }: MoneyShellProps) {
 
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line lg:flex print:hidden">
         <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-line px-5">
-          <img src="/icon.svg" alt="" className="size-6 rounded-md" />
+          <BrandMark className="size-7" />
           <span className="truncate font-semibold tracking-tight">{name}</span>
         </div>
         {onAdd && (

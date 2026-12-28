@@ -2,6 +2,7 @@ import { Delete } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { SuccessMoment } from '@/components/motion/SuccessMoment';
+import { BrandMark } from '@/components/shared/BrandMark';
 import { cn } from '@/lib/cn';
 import { haptic } from '@/lib/haptic';
 
@@ -74,7 +75,7 @@ export function PinScreen({ title, children, onPin, message, extra, over = false
         onClick={(event) => !(event.target as HTMLElement).closest('button') && onTap?.()}
         className="flex flex-1 flex-col items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-5 text-center lg:flex-none"
       >
-        <img src="/icon.svg" alt="" className="size-14 rounded-2xl [@media(max-height:720px)]:size-10" />
+        <BrandMark className="size-14 [@media(max-height:720px)]:size-10" />
         <h1 ref={heading} tabIndex={-1} className="mt-5 text-2xl font-semibold tracking-tight text-accent outline-none [@media(max-height:720px)]:mt-3">
           {title}
         </h1>

@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { BrandScene } from '@/components/motion/BrandScene';
 import { CoinScene } from '@/components/motion/CoinScene';
 import { Guilloche } from '@/components/motion/Guilloche';
+import { BrandMark } from '@/components/shared/BrandMark';
 import { cn } from '@/lib/cn';
 import { AccessIllustration } from './AccessIllustration';
 
@@ -10,9 +11,7 @@ export type AuthLayout = 'split' | 'card' | 'spotlight' | 'month';
 
 export interface AuthBrand {
   name: string;
-  /** Address of the app icon, shown beside the name. */
-  mark?: string;
-  /** Logo for light backgrounds. The name is set in type when missing. */
+  /** Logo for light backgrounds. The mark and the name in type when missing. */
   logo?: ReactNode;
   /** Logo for dark panels and photographs. */
   logoOnDark?: ReactNode;
@@ -42,7 +41,7 @@ function Logo({ brand, onDark = false }: { brand: AuthBrand; onDark?: boolean })
   return (
     (onDark ? brand.logoOnDark : brand.logo) ?? (
       <span className="flex items-center gap-3 text-base font-semibold tracking-tight">
-        {brand.mark && <img src={brand.mark} alt="" className="size-9 rounded-lg" />}
+        <BrandMark draw onDark={onDark} className="size-9" />
         {brand.name}
       </span>
     )
@@ -160,7 +159,7 @@ export function AuthShell({ layout, brand, step, recovery = false, tools, footer
         {tools && <div className="absolute top-[max(1.25rem,env(safe-area-inset-top))] right-4 z-20 lg:top-8 lg:right-8">{tools}</div>}
         <aside className="relative isolate flex flex-1 flex-col overflow-hidden px-6 pt-[max(1.5rem,env(safe-area-inset-top))] lg:sticky lg:top-0 lg:order-2 lg:h-dvh lg:px-12 lg:pt-12">
           <Guilloche className="absolute -right-32 -bottom-24 -z-10 size-[560px] lg:-right-1/4 lg:-bottom-1/4 lg:size-[125%]" />
-          <div className="-ml-2 lg:hidden">
+          <div className="lg:hidden">
             <Logo brand={brand} onDark />
           </div>
           <p className="mt-6 max-w-sm animate-enter text-3xl leading-[1.1] font-semibold tracking-tight text-balance lg:hidden [@media(max-height:720px)]:hidden">

@@ -1,6 +1,7 @@
 import { Bell, ScanLine } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { BrandMark } from '@/components/shared/BrandMark';
 import { ThemeMenu } from '@/components/shared/ThemeMenu';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { useMessages } from '@/features/capture/queries';
@@ -28,7 +29,7 @@ export function PhoneTop({ home }: { home?: Home }) {
   return (
     <header className="sticky top-[env(safe-area-inset-top)] z-20 flex h-14 items-center bg-canvas px-3">
       <h1 className="sr-only">Home</h1>
-      <img src="/icon.svg" alt="" className="size-10 shrink-0 rounded-lg" />
+      <BrandMark className="size-10" />
       <p className="min-w-0 flex-1 pl-2 leading-[18px]">
         <span className="block truncate text-[13px] text-muted">{hello}</span>
         <span className="block truncate text-[15px] font-semibold">{me.name.split(' ')[0]}</span>

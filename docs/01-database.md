@@ -1,3 +1,5 @@
+<img src="logo.svg" width="48" alt="">
+
 # Database
 
 The schema is written and tested in `backend/migrations`. Change it only with a new migration.

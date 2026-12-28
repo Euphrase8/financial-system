@@ -8,7 +8,6 @@ export const format = createFormatters({ locale: 'en-GB', currency: 'TZS', timeZ
 
 export const brand: AuthBrand = {
   name: productName,
-  mark: '/icon.svg',
   headline: 'Know what is left before you spend it.',
   line: 'Every account, every shilling and every plan in one place.',
 };

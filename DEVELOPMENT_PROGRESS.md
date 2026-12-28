@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" width="48" alt="">
+
 # Development progress
 
 **Phase:** Modules 01 to 10 are built and tested, and the parts of Module 11 that need no server, company or lawyer. The owner said to build all modules before the real week, so the owner boxes in the gates are still open.
@@ -70,6 +72,7 @@
 
 | Check | Command | Result | Date |
 | --- | --- | --- | --- |
+| Logo without a background in the app, icons, PDF statements, emails and docs: 178 web tests, 6 browser tests, types, lint, build, server tests with race | see `AGENTS.md` | passed; `TestLongTextIsQuick` and one planning test were too slow under load and passed when run again | 2026-12-28 |
 | Round avatar, larger action icons, colored amount for today: 178 web tests, 6 browser tests, types, lint, build; seen at 390x844 light and dark and 360x640 | see `AGENTS.md` | passed | 2026-12-28 |
 | Sliding pages, action icons, export sheet, one page template: 178 web tests, types, lint, build | see `AGENTS.md` | passed | 2026-12-28 |
 | Same: browser tests | `npm run test:e2e` | 6 passed | 2026-12-28 |

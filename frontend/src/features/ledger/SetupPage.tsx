@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Wizard } from '@/components/forms/Wizard';
 import { ErrorState, LoadingState } from '@/components/shared/States';
+import { BrandMark } from '@/components/shared/BrandMark';
 import { ThemeMenu } from '@/components/shared/ThemeMenu';
 import { FormField, Input } from '@/components/ui/FormField';
 import { MoneyInput } from '@/components/ui/MoneyInput';
@@ -21,7 +22,7 @@ export function SetupPage() {
     <main className="min-h-dvh bg-canvas pt-[env(safe-area-inset-top)]">
       <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-16">
         <div className="flex items-center justify-between">
-          <img src="/icon.svg" alt="" className="size-10 rounded-lg" />
+          <BrandMark draw className="size-11" />
           <ThemeMenu />
         </div>
         <h1 className="mt-6 mb-8 text-2xl font-semibold tracking-tight">Where is your money, {me.name.split(' ')[0]}?</h1>

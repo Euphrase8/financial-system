@@ -1,3 +1,5 @@
+<img src="../logo.svg" width="48" alt="">
+
 # 04 Wealth
 
 **Result:** akiba, investments and debts are tracked, and each income is distributed by your rule.

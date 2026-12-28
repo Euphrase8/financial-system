@@ -1,3 +1,5 @@
+<img src="../docs/logo.svg" width="48" alt="">
+
 # Runbook
 
 No credentials here. Say where each is stored.

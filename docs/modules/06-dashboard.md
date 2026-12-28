@@ -1,3 +1,5 @@
+<img src="../logo.svg" width="48" alt="">
+
 # 06 Dashboard
 
 **Result:** Home answers "how am I doing?" in five seconds.

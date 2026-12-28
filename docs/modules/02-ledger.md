@@ -1,3 +1,5 @@
+<img src="../logo.svg" width="48" alt="">
+
 # 02 Ledger
 
 **Result:** every account and every movement is recorded, and the cumulative balance is always right. This is the most important module.

@@ -1,4 +1,4 @@
-// Package mail sends short text messages, such as links to reset a password.
+// Package mail sends short messages, such as links to reset a password.
 package mail
 
 import (
@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"mime"
-	"mime/quotedprintable"
 	"net"
 	"net/mail"
 	"net/smtp"
@@ -99,12 +98,8 @@ func compose(from string, message Message) ([]byte, error) {
 	}
 	var text strings.Builder
 	fmt.Fprintf(&text, "From: %s\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMessage-ID: <%s@mail>\r\n", from, to.String(), mime.QEncoding.Encode("utf-8", message.Subject), time.Now().Format(time.RFC1123Z), rand.Text())
-	text.WriteString("MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n")
-	body := quotedprintable.NewWriter(&text)
-	if _, err := body.Write([]byte(message.Text)); err != nil {
-		return nil, fmt.Errorf("write mail: %w", err)
-	}
-	if err := body.Close(); err != nil {
+	text.WriteString("MIME-Version: 1.0\r\n")
+	if err := writeBody(&text, message.Text); err != nil {
 		return nil, fmt.Errorf("write mail: %w", err)
 	}
 	return []byte(text.String()), nil

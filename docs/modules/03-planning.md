@@ -1,3 +1,5 @@
+<img src="../logo.svg" width="48" alt="">
+
 # 03 Planning
 
 **Result:** the system knows your salary, other income, common monthly purchases and daily limit.
