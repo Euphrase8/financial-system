@@ -332,7 +332,7 @@ func LoadSettings(ctx context.Context, tx *gorm.DB) (Settings, error) {
 		return Settings{}, err
 	}
 	return Settings{
-		Currency: user.Currency, TimeZone: user.TimeZone,
+		Name: user.Name, Currency: user.Currency, TimeZone: user.TimeZone,
 		DailyLimit: user.DailyLimit, EmergencyMinimum: user.EmergencyMinimum,
 	}, nil
 }

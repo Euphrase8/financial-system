@@ -15,6 +15,7 @@ import (
 	"financial-system/backend/internal/modules/identity"
 	"financial-system/backend/internal/modules/ledger"
 	"financial-system/backend/internal/modules/planning"
+	"financial-system/backend/internal/modules/statements"
 	"financial-system/backend/internal/modules/wealth"
 	"financial-system/backend/internal/platform/config"
 	"financial-system/backend/internal/platform/middleware"
@@ -51,7 +52,8 @@ func NewAt(cfg config.Config, db *gorm.DB, now func() time.Time) (http.Handler, 
 	future := forecast.NewService(db, money, plans, belongings)
 	people.OnExport("forecast", future.Export)
 	home := dashboard.NewService(db, money, plans, belongings, future)
-	for _, service := range []interface{ UseClock(func() time.Time) }{money, plans, belongings, future} {
+	papers := statements.NewService(db, money, belongings)
+	for _, service := range []interface{ UseClock(func() time.Time) }{money, plans, belongings, future, papers} {
 		service.UseClock(now)
 	}
 
@@ -63,6 +65,7 @@ func NewAt(cfg config.Config, db *gorm.DB, now func() time.Time) (http.Handler, 
 	wealth.NewHandler(belongings).Register(private)
 	forecast.NewHandler(future).Register(private)
 	dashboard.NewHandler(home).Register(private)
+	statements.NewHandler(papers).Register(private)
 	return router, nil
 }
 

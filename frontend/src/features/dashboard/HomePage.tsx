@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Eye, EyeOff, Settings } from 'lucide-react';
+import { Eye, EyeOff, FileText, Settings, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ErrorState, LoadingState } from '@/components/shared/States';
@@ -20,9 +20,8 @@ export function HomePage() {
         actions={
           <>
             <IconButton icon={hidden ? EyeOff : Eye} label={hidden ? 'Show amounts' : 'Hide amounts'} aria-pressed={hidden} onClick={() => setAmountsHidden(!hidden)} />
-            <Link to="/settings" aria-label="Settings" className="grid size-11 place-items-center rounded-md text-muted transition-colors hover:text-ink lg:hidden">
-              <Settings aria-hidden size={18} strokeWidth={1.75} />
-            </Link>
+            <HeaderLink to="/statements" label="Statements" icon={FileText} />
+            <HeaderLink to="/settings" label="Settings" icon={Settings} />
           </>
         }
       />
@@ -30,6 +29,15 @@ export function HomePage() {
       {!data && error && <ErrorState message={error.message} onRetry={() => void refetch()} />}
       {data && <Figures home={data} />}
     </>
+  );
+}
+
+/** Pages that the bottom bar has no room for. */
+function HeaderLink({ to, label, icon: Icon }: { to: string; label: string; icon: LucideIcon }) {
+  return (
+    <Link to={to} aria-label={label} className="grid size-11 place-items-center rounded-md text-muted transition-colors hover:text-ink lg:hidden">
+      <Icon aria-hidden size={18} strokeWidth={1.75} />
+    </Link>
   );
 }
 

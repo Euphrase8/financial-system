@@ -73,7 +73,7 @@ function toApiError(status: number, payload: unknown): ApiError {
  * Session cookies are sent automatically. The custom header makes simple
  * cross-site form posts fail, and the API checks it on writes.
  */
-export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function send(path: string, options: RequestOptions): Promise<Response> {
   const { method = 'GET', body, query, signal, timeoutMs = 20_000 } = options;
   const timeout = AbortSignal.timeout(timeoutMs);
 
@@ -83,7 +83,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
       method,
       credentials: 'same-origin',
       headers: {
-        Accept: 'application/json',
+        Accept: 'application/json, */*',
         'X-Requested-With': 'app',
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
@@ -95,11 +95,25 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     throw new ApiError(0, 'network', 'No connection to the server. Check the network and retry.');
   }
 
-  if (response.status === 204) return undefined as T;
-  const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     if (response.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED));
-    throw toApiError(response.status, payload);
+    throw toApiError(response.status, await response.json().catch(() => null));
   }
-  return payload as T;
+  return response;
+}
+
+export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await send(path, options);
+  if (response.status === 204) return undefined as T;
+  return (await response.json().catch(() => null)) as T;
+}
+
+/** A file that the server made, under the name the server gave it. */
+export async function apiFile(path: string, options: RequestOptions = {}): Promise<File> {
+  const response = await send(path, { timeoutMs: 60_000, ...options });
+  const content = await response.blob();
+  const disposition = response.headers.get('Content-Disposition') ?? '';
+  const plain = /filename="?([^";]+)"?/.exec(disposition)?.[1];
+  const encoded = /filename\*=utf-8''([^;]+)/i.exec(disposition)?.[1];
+  return new File([content], encoded ? decodeURIComponent(encoded) : (plain ?? 'file'), { type: content.type });
 }

@@ -18,6 +18,7 @@ type User struct {
 
 // Settings are the money settings other modules need.
 type Settings struct {
+	Name             string
 	Currency         string
 	TimeZone         string
 	DailyLimit       int64

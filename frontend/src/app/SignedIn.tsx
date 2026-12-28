@@ -1,4 +1,4 @@
-import { CalendarCheck, House, Landmark, ReceiptText, Settings, Wallet } from 'lucide-react';
+import { CalendarCheck, FileText, House, Landmark, ReceiptText, Settings, Wallet } from 'lucide-react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { MoneyShell } from '@/components/shell/MoneyShell';
 import type { NavArea } from '@/components/shell/navigation';
@@ -17,6 +17,7 @@ const areas: NavArea[] = [
   { label: 'Activity', icon: ReceiptText, to: '/activity' },
   { label: 'Plan', icon: CalendarCheck, to: '/plan' },
   { label: 'Wealth', icon: Landmark, to: '/wealth' },
+  { label: 'Statements', icon: FileText, to: '/statements', inBar: false },
   { label: 'Settings', icon: Settings, to: '/settings', inBar: false },
 ];
 

@@ -47,12 +47,16 @@ export function toCsv(rows: (string | number)[][]): string {
   return rows.map((row) => row.map(cellText).join(',')).join('\r\n');
 }
 
-export function download(name: string, text: string, type = 'text/csv;charset=utf-8') {
-  // The mark makes Excel read accents and other scripts correctly.
-  const url = URL.createObjectURL(new Blob(['\uFEFF', text], { type }));
+export function save(content: Blob, name: string) {
+  const url = URL.createObjectURL(content);
   const link = document.createElement('a');
   link.href = url;
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function download(name: string, text: string, type = 'text/csv;charset=utf-8') {
+  // The mark makes Excel read accents and other scripts correctly.
+  save(new Blob(['\uFEFF', text], { type }), name);
 }
