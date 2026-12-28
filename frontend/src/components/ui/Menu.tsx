@@ -1,5 +1,5 @@
 import * as Radix from '@radix-ui/react-dropdown-menu';
-import type { LucideIcon } from 'lucide-react';
+import { Check, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { iconMotion, type IconMotion } from './icon-motion';
@@ -55,6 +55,35 @@ export function MenuItem({ icon: Icon, motion, inset = false, danger = false, di
       )}
       {children}
     </Radix.Item>
+  );
+}
+
+interface MenuChoicesProps<Value extends string> {
+  label: string;
+  value: Value;
+  onChange: (value: Value) => void;
+  options: { value: Value; label: string; icon: LucideIcon }[];
+}
+
+/** One of a few, with a tick at the current one. */
+export function MenuChoices<Value extends string>({ label, value, onChange, options }: MenuChoicesProps<Value>) {
+  return (
+    <Radix.RadioGroup aria-label={label} value={value}>
+      {options.map(({ value: option, label: text, icon: Icon }) => (
+        <Radix.RadioItem
+          key={option}
+          value={option}
+          onSelect={() => onChange(option)}
+          className="flex h-11 cursor-default items-center gap-2.5 rounded-md px-2.5 text-[13px] outline-none select-none data-highlighted:bg-sunken data-[state=checked]:font-medium sm:h-9"
+        >
+          <Icon aria-hidden size={16} strokeWidth={1.75} className="text-muted" />
+          <span className="flex-1">{text}</span>
+          <Radix.ItemIndicator>
+            <Check aria-hidden size={16} strokeWidth={2} className="text-accent" />
+          </Radix.ItemIndicator>
+        </Radix.RadioItem>
+      ))}
+    </Radix.RadioGroup>
   );
 }
 

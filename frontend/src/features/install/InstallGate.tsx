@@ -1,6 +1,7 @@
 import { Download, EllipsisVertical, Share, SquarePlus, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { MonthBars } from '@/components/motion/MonthScene';
+import { MonthBars } from '@/components/motion/MonthBars';
+import { ThemeMenu } from '@/components/shared/ThemeMenu';
 import { SuccessCheck } from '@/components/motion/SuccessCheck';
 import { Button } from '@/components/ui/Button';
 import { toast } from '@/components/ui/toast';
@@ -86,7 +87,10 @@ export function InstallGate({ children }: { children: ReactNode }) {
   return (
     <div className="relative isolate flex min-h-dvh flex-col bg-brand text-brand-ink">
       <header className="flex flex-1 flex-col px-6 pt-[max(2rem,env(safe-area-inset-top))]">
-        <img src="/icon.svg" alt="" className="-ml-3 size-14 animate-enter" />
+        <div className="-mx-3 flex items-center justify-between">
+          <img src="/icon.svg" alt="" className="size-14 animate-enter" />
+          <ThemeMenu onDark />
+        </div>
         <h1 className="mt-4 max-w-sm animate-enter text-4xl leading-[1.1] font-semibold tracking-tight text-balance [animation-delay:80ms]">
           {brand.headline}
         </h1>
@@ -124,9 +128,9 @@ export function InstallGate({ children }: { children: ReactNode }) {
             </>
           )}
           {!isInstalled && (
-            <button type="button" onClick={skip} className="min-h-11 justify-self-center text-sm text-muted hover:text-ink">
+            <Button size="lg" onClick={skip} className="w-full">
               Use the browser this time
-            </button>
+            </Button>
           )}
         </div>
       </main>

@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { BrandScene } from '@/components/motion/BrandScene';
-import { MonthScene } from '@/components/motion/MonthScene';
+import { MonthBars } from '@/components/motion/MonthBars';
 import { cn } from '@/lib/cn';
 import { AccessIllustration } from './AccessIllustration';
 
@@ -153,24 +153,27 @@ export function AuthShell({ layout, brand, step, recovery = false, tools, footer
   }
 
   if (layout === 'month') {
+    // The dark panel is flat and fills what the form leaves. Only the form is a rounded sheet lying on it.
     return (
-      <div className="flex min-h-dvh flex-col bg-canvas lg:flex-row">
-        <aside className="relative isolate h-[24svh] max-h-60 min-h-44 shrink-0 overflow-hidden rounded-b-3xl bg-brand text-brand-ink lg:order-2 lg:sticky lg:top-4 lg:m-4 lg:ml-0 lg:h-[calc(100dvh-2rem)] lg:max-h-none lg:flex-1 lg:rounded-3xl">
-          <MonthScene className="-z-10" />
-          {/* The icon is as dark as the panel, so only its lines show. They start where the form does. */}
-          <div className="pr-6 pl-4 pt-[max(1.5rem,env(safe-area-inset-top))] lg:hidden">
+      <div className="relative flex min-h-dvh flex-col bg-brand text-brand-ink lg:flex-row">
+        {tools && <div className="absolute top-[max(1.25rem,env(safe-area-inset-top))] right-4 z-20 lg:top-8 lg:right-8">{tools}</div>}
+        <aside className="flex flex-1 flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] lg:sticky lg:top-0 lg:order-2 lg:h-dvh lg:px-12 lg:pt-12">
+          <div className="-ml-2 lg:hidden">
             <Logo brand={brand} onDark />
           </div>
-          <div className="hidden p-12 lg:block">
+          <p className="mt-6 max-w-sm animate-enter text-3xl leading-[1.1] font-semibold tracking-tight text-balance lg:hidden [@media(max-height:720px)]:hidden">
+            {brand.headline}
+          </p>
+          <div className="hidden lg:block">
             <Message brand={brand} />
           </div>
+          <div className="relative mt-6 min-h-20 flex-1 lg:mt-16">
+            <MonthBars className="absolute inset-0" />
+          </div>
         </aside>
-        <main className="flex flex-1 flex-col px-6 pt-10 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-12 lg:w-[44%] lg:max-w-[640px] lg:flex-none lg:py-12">
-          <div className="mx-auto flex w-full max-w-[400px] items-center justify-between gap-4">
-            <div className="max-lg:hidden">
-              <Logo brand={brand} />
-            </div>
-            {tools}
+        <main className="relative z-10 -mt-6 flex flex-col rounded-t-3xl bg-surface px-6 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-hero sm:px-12 lg:mt-0 lg:w-[44%] lg:max-w-[640px] lg:rounded-none lg:rounded-r-3xl lg:py-12">
+          <div className="mx-auto w-full max-w-[400px] max-lg:hidden">
+            <Logo brand={brand} />
           </div>
           <div className="flex flex-1 justify-center lg:items-center lg:py-12">{form}</div>
           {foot}

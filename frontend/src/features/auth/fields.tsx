@@ -84,7 +84,7 @@ export function SubmitButton({ loading, loadingText, children }: SubmitButtonPro
       iconMotion="forward"
       loading={loading}
       loadingText={loadingText}
-      className="h-13 w-full rounded-xl sm:h-12"
+      className="mt-2 w-full shadow-button-lg"
     >
       {children}
     </Button>

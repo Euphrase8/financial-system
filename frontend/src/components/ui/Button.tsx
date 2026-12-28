@@ -9,19 +9,19 @@ import { iconMotion, type IconMotion } from './icon-motion';
 export type ButtonState = 'idle' | 'loading' | 'success' | 'error';
 
 const button = cva(
-  'group/control relative inline-flex shrink-0 items-center justify-center gap-2 rounded-control text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,scale] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 motion-reduce:active:scale-100',
+  'group/control relative inline-flex shrink-0 items-center justify-center gap-2 rounded-control text-sm font-semibold whitespace-nowrap transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 motion-reduce:active:scale-100',
   {
     variants: {
       variant: {
-        primary: 'bg-primary text-primary-ink hover:bg-primary-hover',
-        secondary: 'border border-line bg-surface text-ink hover:bg-sunken',
+        primary: 'bg-primary text-primary-ink shadow-button hover:bg-primary-hover',
+        secondary: 'border border-line bg-surface text-ink shadow-xs hover:border-control hover:bg-sunken',
         /** Approve, pay, confirm. */
         positive: 'bg-success text-status-ink hover:bg-success/90',
         ghost: 'text-ink hover:bg-sunken',
         danger: 'border border-line bg-surface text-danger hover:bg-sunken',
         destructive: 'bg-danger text-status-ink hover:bg-danger/90',
       },
-      size: { sm: 'h-8 px-3', md: 'h-11 px-4 sm:h-9 sm:px-3.5', lg: 'h-12 px-5 text-[15px]' },
+      size: { sm: 'h-8 px-3', md: 'h-11 px-4 sm:h-9 sm:px-3.5', lg: 'h-13 rounded-xl px-5 text-base sm:h-12 sm:text-[15px]' },
     },
     defaultVariants: { variant: 'secondary', size: 'md' },
   },

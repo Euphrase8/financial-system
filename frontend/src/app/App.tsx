@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useState } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider, useNavigate } from 'react-router-dom';
+import { ThemeMenu } from '@/components/shared/ThemeMenu';
 import { ConnectionBar, SystemPage } from '@/components/system/SystemPage';
 import { Toaster } from '@/components/ui/toast';
 import { authApi } from '@/features/auth/api';
@@ -29,7 +30,7 @@ function AuthPage() {
   };
   return (
     <Suspense>
-      <AuthRoutes api={authApi} brand={brand} layout="month" onSignedIn={enter} />
+      <AuthRoutes api={authApi} brand={brand} layout="month" tools={<ThemeMenu onDark />} onSignedIn={enter} />
     </Suspense>
   );
 }

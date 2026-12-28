@@ -7,7 +7,7 @@ const days = [
 const today = 10;
 const chosen = 27;
 
-/** The bars alone, filling the height they are given. */
+/** Original artwork of the product's question: what is left on a chosen day. Fills the height it is given. */
 export function MonthBars({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn('flex items-end gap-[3px] sm:gap-1.5 lg:gap-2', className)}>
@@ -21,16 +21,6 @@ export function MonthBars({ className }: { className?: string }) {
           )}
         />
       ))}
-    </div>
-  );
-}
-
-/** Original artwork of the product's question: what is left on a chosen day. Colors come from tokens. */
-export function MonthScene({ className }: { className?: string }) {
-  return (
-    <div aria-hidden className={cn('pointer-events-none absolute inset-0 overflow-hidden bg-brand', className)}>
-      <div className="absolute inset-x-0 bottom-0 h-3/4 bg-[radial-gradient(75%_100%_at_70%_100%,var(--brand-glow),transparent)] opacity-20" />
-      <MonthBars className="absolute inset-x-6 bottom-0 h-3/5 lg:inset-x-12 lg:h-1/2" />
     </div>
   );
 }
