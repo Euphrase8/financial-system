@@ -3,6 +3,7 @@ import { Download, LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ExportIcon } from '@/components/motion/ExportIcon';
 import { messageFor } from '@/features/auth/api';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { useParts } from '@/components/shared/PageParts';
@@ -108,7 +109,7 @@ export function SettingsPage() {
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            <ActionButton icon={Download} iconMotion="down" action={exportAll} onError={fail} loadingText="Exporting" successText="Exported">
+            <ActionButton icon={Download} iconMotion="down" busyIcon={<ExportIcon />} action={exportAll} onError={fail} loadingText="Exporting" successText="Exported">
               Export my data
             </ActionButton>
             <ActionButton icon={LogOut} iconMotion="forward" action={leave} onError={fail} holdMs={0} loadingText="Signing out">

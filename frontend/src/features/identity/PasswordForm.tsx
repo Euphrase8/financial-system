@@ -47,7 +47,7 @@ export function PasswordForm({ email }: { email: string }) {
           {errors.root.message}
         </p>
       )}
-      <Button type="submit" loading={isSubmitting} loadingText="Changing" className="justify-self-start">
+      <Button type="submit" loading={isSubmitting} loadingText="Changing" className="justify-self-start max-sm:h-12 max-sm:w-full">
         Change password
       </Button>
     </form>

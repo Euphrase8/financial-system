@@ -1,5 +1,5 @@
 import { CalendarCheck, FileText, House, Landmark, ReceiptText, Settings, Wallet } from 'lucide-react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, ScrollRestoration } from 'react-router-dom';
 import { MoneyShell } from '@/components/shell/MoneyShell';
 import type { NavArea } from '@/components/shell/navigation';
 import { Files } from '@/features/capture/Files';
@@ -42,6 +42,7 @@ function Frame() {
   const hidden = useAmountsHidden();
   return (
     <MoneyShell areas={areas} name={productName} onAdd={() => add()}>
+      <ScrollRestoration />
       <BalanceNote key={`note ${hidden}`} />
       {/* Amounts are plain text, so the page is written again when they hide. */}
       <Outlet key={String(hidden)} />

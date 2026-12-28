@@ -2,9 +2,11 @@ import { Banknote, CalendarPlus, ChevronLeft, ChevronRight, HandCoins, Plus, Rec
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { useOpenedBeside } from '@/components/shared/use-opened';
 import { useParts } from '@/components/shared/PageParts';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/States';
 import { Button } from '@/components/ui/Button';
+import { HeaderAction } from '@/components/ui/HeaderAction';
 import { IconButton } from '@/components/ui/IconButton';
 import { Menu, MenuItem } from '@/components/ui/Menu';
 import { useMe } from '@/features/identity/queries';
@@ -30,6 +32,7 @@ interface PlanPageProps {
 }
 
 export function PlanPage({ aside, tools }: PlanPageProps) {
+  const opened = useOpenedBeside();
   const me = useMe();
   const [params, setParams] = useSearchParams();
   const now = today(me.time_zone).slice(0, 7);
@@ -50,10 +53,11 @@ export function PlanPage({ aside, tools }: PlanPageProps) {
     <>
       <PageHeader
         title="Plan"
+        back={opened ? undefined : null}
         actions={
           <>
             {tools}
-            <Menu trigger={<Button icon={Plus} iconMotion="turn">New</Button>}>
+            <Menu trigger={<HeaderAction icon={Plus} iconMotion="turn">New</HeaderAction>}>
               <MenuItem icon={ReceiptText} onSelect={() => open({ kind: 'bill' })}>Purchase or bill</MenuItem>
               <MenuItem icon={Banknote} onSelect={() => open({ kind: 'salary' })}>Salary</MenuItem>
               <MenuItem icon={HandCoins} onSelect={() => open({ kind: 'income' })}>Other income</MenuItem>

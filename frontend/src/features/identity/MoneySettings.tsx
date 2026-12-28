@@ -47,7 +47,7 @@ export function MoneySettings({ me }: { me: Me }) {
           {errors.form}
         </p>
       )}
-      <Button type="submit" variant="primary" state={state} loadingText="Saving" successText="Saved" className="justify-self-start">
+      <Button type="submit" variant="primary" state={state} loadingText="Saving" successText="Saved" className="justify-self-start max-sm:h-12 max-sm:w-full">
         Save
       </Button>
     </form>

@@ -34,7 +34,7 @@ export function HomePage() {
   }
   return (
     <>
-      {desk ? <PageHeader title="Home" actions={eye} /> : <PhoneTop home={data} />}
+      {desk ? <PageHeader title="Home" back={null} actions={eye} /> : <PhoneTop home={data} />}
       {!data && !error && <LoadingState label="Loading home" rows={8} />}
       {!data && error && <ErrorState message={error.message} onRetry={() => void refetch()} />}
       {data && (desk ? <Figures home={data} /> : <PhoneHome home={data} />)}

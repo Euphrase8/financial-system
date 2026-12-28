@@ -53,7 +53,7 @@ function Row({ to, icon: Icon, title, detail, figure, aside, progress }: RowProp
   return (
     <li>
       <Link to={to} className="group flex min-h-[72px] items-center gap-3 px-4 py-3 transition-colors hover:bg-sunken focus-visible:-outline-offset-2 sm:gap-4 sm:px-6">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sunken text-muted">
+        <span className="grid w-7 shrink-0 place-items-center text-muted">
           <Icon aria-hidden size={20} strokeWidth={1.75} />
         </span>
         <span className="min-w-0 flex-1">

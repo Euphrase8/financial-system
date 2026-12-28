@@ -34,6 +34,7 @@ import { forgetKept } from '@/lib/device';
 import { unlock } from '@/lib/lock';
 import { SignedIn } from './SignedIn';
 import { brand } from './product';
+import { withSlides } from './slide';
 
 const AuthRoutes = lazy(() =>
   import('@/features/auth/AuthRoutes').then((module) => ({ default: module.AuthRoutes })),
@@ -59,7 +60,7 @@ function AuthPage() {
 }
 
 /** Each module adds its own routes here when it is finished. */
-const router = createBrowserRouter([
+const router = withSlides(createBrowserRouter([
   {
     errorElement: <SystemPage kind="error" onRetry={() => window.location.reload()} />,
     children: [
@@ -95,7 +96,7 @@ const router = createBrowserRouter([
       { path: '*', element: <SystemPage kind="not-found" /> },
     ],
   },
-]);
+]));
 
 function shouldRetry(failures: number, error: Error): boolean {
   const permanent = error instanceof ApiError && error.status >= 400 && error.status < 500;

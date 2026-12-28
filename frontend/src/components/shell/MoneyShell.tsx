@@ -68,7 +68,7 @@ function Dock({ areas, shown, onAdd }: { areas: NavArea[]; shown: NavArea[]; onA
   const at = slots.findIndex((slot) => slot === current);
   return (
     <nav aria-label="Main" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-5 pb-(--dock-gap) lg:hidden print:hidden">
-      <ul className="glass pointer-events-auto relative grid h-15 w-full max-w-sm auto-cols-fr grid-flow-col items-center rounded-full p-1.5">
+      <ul className="glass pointer-events-auto [view-transition-name:dock] relative grid h-15 w-full max-w-sm auto-cols-fr grid-flow-col items-center rounded-full p-1.5">
         <li
           aria-hidden
           className={cn('pointer-events-none absolute inset-y-1.5 left-1.5 transition-[translate,opacity] duration-400 ease-out-expo motion-reduce:transition-none', at < 0 && 'opacity-0')}

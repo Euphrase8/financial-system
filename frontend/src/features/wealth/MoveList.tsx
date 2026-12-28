@@ -18,7 +18,7 @@ export function MoveList({ moves }: { moves: Move[] }) {
         const Icon = amount > 0 ? ArrowDownToLine : ArrowUpFromLine;
         const row = (
           <>
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sunken text-muted">
+            <span className="grid w-7 shrink-0 place-items-center text-muted">
               <Icon aria-hidden size={18} strokeWidth={1.75} />
             </span>
             <span className="min-w-0 flex-1">

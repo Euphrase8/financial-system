@@ -67,7 +67,7 @@ export function BuyPage() {
           <form noValidate onSubmit={ask} className="grid gap-6 px-4 py-6 sm:px-6">
             <TextField label="Item" error={errors.title} value={title} onChange={setTitle} />
             <AmountField label="Price" error={errors.amount} value={price} onChange={setPrice} />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-6 sm:grid-cols-2 sm:gap-4 lg:grid-cols-1 lg:gap-6">
               <DayField label="Buy on" error={errors.buy_on} min={now} value={buyOn} onChange={(day) => day && setBuyOn(day)} />
               <DayField label="What will I have on" error={errors.target_on} min={buyOn} value={target} onChange={setTarget} />
             </div>

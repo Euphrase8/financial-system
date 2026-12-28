@@ -1,9 +1,11 @@
 import { HandCoins, PiggyBank, Plus, Split, Sprout } from 'lucide-react';
 import { ShareBar } from '@/components/charts/ShareBar';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { useOpenedBeside } from '@/components/shared/use-opened';
 import { useParts } from '@/components/shared/PageParts';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/States';
 import { Button } from '@/components/ui/Button';
+import { HeaderAction } from '@/components/ui/HeaderAction';
 import { Menu, MenuItem } from '@/components/ui/Menu';
 import { useMe } from '@/features/identity/queries';
 import { useAccounts } from '@/features/ledger/queries';
@@ -28,6 +30,7 @@ const parts = [
 ];
 
 export function WealthPage() {
+  const opened = useOpenedBeside();
   const { bar, only } = useParts(parts, 'all');
   const accounts = useAccounts();
   const goals = useGoals();
@@ -59,12 +62,13 @@ export function WealthPage() {
     <>
       <PageHeader
         title="Wealth"
+        back={opened ? undefined : null}
         actions={
           <>
-            <Button icon={Split} onClick={() => rule.show(null)}>
+            <HeaderAction icon={Split} onClick={() => rule.show(null)}>
               Split income
-            </Button>
-            <Menu trigger={<Button icon={Plus} iconMotion="turn">New</Button>}>{newItems}</Menu>
+            </HeaderAction>
+            <Menu trigger={<HeaderAction icon={Plus} iconMotion="turn">New</HeaderAction>}>{newItems}</Menu>
           </>
         }
       />
@@ -119,7 +123,7 @@ function NetWorth({ money, invested, owedToYou, youOwe, total }: ReturnType<type
     { label: 'Owed to you', value: owedToYou, color: 'var(--chart-3)' },
   ].filter(({ value }) => value > 0);
   return (
-    <section aria-label="Net worth" className={cn('grid gap-6 px-4 py-8 sm:px-6', parts.length > 1 && 'lg:grid-cols-2 lg:items-center lg:gap-12')}>
+    <section aria-label="Net worth" className={cn('grid gap-5 px-4 py-6 sm:px-6', parts.length > 1 && 'lg:grid-cols-2 lg:items-center lg:gap-12')}>
       <div>
         <p className="text-[13px] text-muted">Net worth</p>
         <p className={cn('mt-2 text-[36px] leading-none font-semibold tracking-tight tabular-nums', total < 0 && 'text-danger')}>

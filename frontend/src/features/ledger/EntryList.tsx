@@ -69,8 +69,8 @@ function EntryRow({ entry, statement }: { entry: Transaction; statement: boolean
         onClick={() => show(entry)}
         className="flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-sunken focus-visible:-outline-offset-2 sm:gap-4 sm:px-6"
       >
-        <span className={cn('grid size-9 shrink-0 place-items-center rounded-full bg-sunken text-muted', isGain(entry) && 'text-success')}>
-          <Icon aria-hidden size={18} strokeWidth={1.75} />
+        <span className={cn('grid w-7 shrink-0 place-items-center text-muted', isGain(entry) && 'text-success')}>
+          <Icon aria-hidden size={21} strokeWidth={1.75} />
         </span>
         <span className="min-w-0 flex-1">
           <span className={cn('block truncate font-medium', entry.voided_at && 'text-muted line-through')}>{entryTitle(entry)}</span>

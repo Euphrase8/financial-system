@@ -57,6 +57,8 @@
 - A password reset removes the passkeys, PINs and all sessions, and leaves two-step sign-in on. Losing the phone and the recovery codes needs help from the operator.
 - Where a fingerprint or face is set, it is asked for as soon as the app is seen, but not right after signing out. Safari may want a tap first; a tap anywhere asks again.
 - Below 64rem Home is its own page (`PhoneHome`): one card that leads, then sections split by thin lines. The full charts are at `/?view=charts`.
+- Below 64rem pages slide with view transitions (`app/slide.ts`): deeper from the right, back to the right, between the four pages of the bar at once. Browsers without them change at once. `navigate(to, beside)` opens a page of the bar beside the one before it.
+- Every phone page has the same parts: `PageHeader` with a way back and `HeaderAction` icons, `useParts` names over a line, rows split by lines, icons without a background. `line-icons.tsx` holds the icons of the actions.
 - The app lock guards the screen of one device. It does not encrypt what the device keeps.
 
 ## Known issues
@@ -68,6 +70,9 @@
 
 | Check | Command | Result | Date |
 | --- | --- | --- | --- |
+| Sliding pages, action icons, export sheet, one page template: 178 web tests, types, lint, build | see `AGENTS.md` | passed | 2026-12-28 |
+| Same: browser tests | `npm run test:e2e` | 6 passed | 2026-12-28 |
+| Same: every phone page, a page while it slides, an export | browser, 390x844 light and dark, 1366x768 | passed | 2026-12-28 |
 | Phone Home, sheets, fingerprint or face first: 174 web tests, types, lint, build | see `AGENTS.md` | passed | 2026-12-28 |
 | Same: browser tests, the app opens with the fingerprint by itself | `npm run test:e2e` | 6 passed | 2026-12-28 |
 | Same: all server packages with the race detector | `go test -race` | passed; `TestLongTextIsQuick` went over its time under load and passed alone | 2026-12-28 |

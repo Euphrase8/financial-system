@@ -1,6 +1,7 @@
 import { Eye, EyeOff, PiggyBank, Wallet, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { beside } from '@/components/shared/use-opened';
 import { Guilloche } from '@/components/motion/Guilloche';
 import { useMe } from '@/features/identity/queries';
 import { accountIcon } from '@/features/ledger/kinds';
@@ -101,7 +102,7 @@ export function AccountTiles({ home: { accounts } }: { home: Home }) {
 
 function Tile({ to, icon: Icon, name, amount }: { to: string; icon: LucideIcon; name: ReactNode; amount: number }) {
   return (
-    <Link to={to} className="block min-w-0 bg-canvas px-4 py-3 transition-colors duration-150 focus-visible:-outline-offset-2 active:bg-sunken">
+    <Link to={to} {...beside} className="block min-w-0 bg-canvas px-4 py-3 transition-colors duration-150 focus-visible:-outline-offset-2 active:bg-sunken">
       <span className="flex items-center gap-2 text-[13px] text-muted">
         <Icon aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-accent" />
         <span className="truncate">{name}</span>

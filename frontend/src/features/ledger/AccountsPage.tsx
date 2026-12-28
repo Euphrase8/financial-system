@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/States';
 import { ShareBar } from '@/components/charts/ShareBar';
-import { Button } from '@/components/ui/Button';
+import { HeaderAction } from '@/components/ui/HeaderAction';
 import { useMe } from '@/features/identity/queries';
 import { cn } from '@/lib/cn';
 import { moneyText } from '@/lib/money';
@@ -37,16 +37,16 @@ export function AccountsPage() {
       <PageHeader
         title="Accounts"
         actions={
-          <Button icon={Plus} iconMotion="turn" onClick={() => setAdding(true)}>
+          <HeaderAction icon={Plus} iconMotion="turn" onClick={() => setAdding(true)}>
             New account
-          </Button>
+          </HeaderAction>
         }
       />
       {!data && !error && <LoadingState label="Loading accounts" rows={6} />}
       {!data && error && <ErrorState message={error.message} onRetry={() => void refetch()} />}
       {data && open.length === 0 && <EmptyState art="directory" title="No accounts yet" />}
       {open.length > 0 && (
-        <section aria-label="Total" className={cn('grid gap-6 px-4 py-8 sm:px-6', canSplit && 'lg:grid-cols-2 lg:items-center lg:gap-12')}>
+        <section aria-label="Total" className={cn('grid gap-5 px-4 py-6 sm:px-6', canSplit && 'lg:grid-cols-2 lg:items-center lg:gap-12')}>
           <div>
             <p className="text-[13px] text-muted">Money in all accounts</p>
             <p className={cn('mt-2 text-[36px] leading-none font-semibold tracking-tight tabular-nums', total < 0 && 'text-danger')}>
@@ -81,8 +81,8 @@ function AccountRows({ accounts }: { accounts: Account[] }) {
               to={`/accounts/${account.id}`}
               className="group flex min-h-[72px] items-center gap-3 px-4 py-3 transition-colors hover:bg-sunken focus-visible:-outline-offset-2 sm:gap-4 sm:px-6"
             >
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sunken text-muted">
-                <Icon aria-hidden size={20} strokeWidth={1.75} />
+              <span className="grid w-7 shrink-0 place-items-center text-muted">
+                <Icon aria-hidden size={22} strokeWidth={1.75} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{account.name}</span>
