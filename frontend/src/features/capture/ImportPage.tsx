@@ -149,7 +149,7 @@ function Import({ account, accounts, categories }: ImportProps) {
             </p>
           )}
           <ImportRows {...{ rows, accounts, categories, choices }} accountId={account.id} disabled={save.isPending} onChoose={(line, choice) => setChoices((now) => ({ ...now, [line]: choice }))} />
-          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-0 border-t border-line bg-surface px-4 py-3 sm:px-6">
+          <div className="sticky bottom-[calc(var(--dock)+0.5rem)] border-line bg-surface px-4 py-3 max-lg:mx-3 max-lg:my-3 max-lg:rounded-2xl max-lg:border max-lg:shadow-float sm:px-6 lg:bottom-0 lg:border-t">
             <ActionButton
               variant="primary"
               className="ml-auto max-sm:h-12 max-sm:w-full sm:flex"

@@ -14,10 +14,9 @@ interface MoneyShellProps {
   children: ReactNode;
 }
 
-/** Bottom bar with a thumb-sized Add button on phones and tablets, sidebar on computers. */
+/** Floating bar with a thumb-sized Add button on phones and tablets, sidebar on computers. */
 export function MoneyShell({ areas, name, onAdd, children }: MoneyShellProps) {
   const inBar = areas.filter((area) => area.inBar !== false);
-  const half = Math.ceil(inBar.length / 2);
   return (
     <div className="min-h-dvh bg-canvas lg:flex print:block">
       <a
@@ -50,56 +49,69 @@ export function MoneyShell({ areas, name, onAdd, children }: MoneyShellProps) {
       <main
         id="content"
         tabIndex={-1}
-        className="min-w-0 flex-1 pt-[env(safe-area-inset-top)] pb-[calc(5.5rem+env(safe-area-inset-bottom))] outline-none lg:pb-0 print:p-0"
+        className="min-w-0 flex-1 pt-[env(safe-area-inset-top)] pb-[calc(var(--dock)+1.25rem)] outline-none lg:pb-0 print:p-0"
       >
         <div className="mx-auto w-full max-w-[1280px]">{children}</div>
       </main>
 
-      <nav
-        aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
-      >
-        <div className="mx-auto flex h-16 max-w-lg items-stretch">
-          <Tabs areas={areas} shown={inBar.slice(0, half)} />
-          {onAdd && (
-            <div className="flex w-20 items-center justify-center">
-              <button
-                type="button"
-                aria-label="Add"
-                onClick={onAdd}
-                className="grid size-14 -translate-y-3 place-items-center rounded-full bg-primary text-primary-ink shadow-float transition-[background-color,scale] duration-150 ease-out hover:bg-primary-hover active:scale-[0.94] motion-reduce:active:scale-100"
-              >
-                <Plus aria-hidden size={26} strokeWidth={2} />
-              </button>
-            </div>
-          )}
-          <Tabs areas={areas} shown={inBar.slice(half)} />
-        </div>
-      </nav>
+      <Dock areas={areas} shown={inBar} onAdd={onAdd} />
     </div>
   );
 }
 
-function Tabs({ areas, shown }: { areas: NavArea[]; shown: NavArea[] }) {
+/** A glass bar that floats over the page. Icons only, so every link carries its name for screen readers. */
+function Dock({ areas, shown, onAdd }: { areas: NavArea[]; shown: NavArea[]; onAdd?: () => void }) {
   const { area: current } = useCurrent(areas);
-  const tabs = shown.map((area) => {
-    const { label, to, icon: Icon } = area;
-    return (
-      <li key={to} className="flex flex-1">
-        <Link
-          to={to}
-          aria-current={area === current ? 'page' : undefined}
-          className={cn(
-            'flex flex-1 flex-col items-center justify-center gap-1 text-[11px] text-muted transition-colors focus-visible:-outline-offset-2',
-            area === current && 'font-medium text-accent',
-          )}
-        >
-          <Icon aria-hidden size={20} strokeWidth={1.75} />
-          {label}
-        </Link>
-      </li>
-    );
-  });
+  const half = Math.ceil(shown.length / 2);
   // Equal halves keep the Add button in the middle whatever the number of areas.
-  return <ul className="flex flex-1">{tabs}</ul>;
+  const slots: (NavArea | 'add')[] = onAdd ? [...shown.slice(0, half), 'add', ...shown.slice(half)] : shown;
+  const at = slots.findIndex((slot) => slot === current);
+  return (
+    <nav aria-label="Main" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-5 pb-(--dock-gap) lg:hidden print:hidden">
+      <ul className="glass pointer-events-auto relative grid h-15 w-full max-w-sm auto-cols-fr grid-flow-col items-center rounded-full p-1.5">
+        <li
+          aria-hidden
+          className={cn('pointer-events-none absolute inset-y-1.5 left-1.5 transition-[translate,opacity] duration-400 ease-out-expo motion-reduce:transition-none', at < 0 && 'opacity-0')}
+          style={{ width: `calc((100% - 0.75rem) / ${slots.length})`, translate: `${Math.max(at, 0) * 100}%` }}
+        >
+          <span className="block size-full rounded-full bg-(--glass-pill)" />
+        </li>
+        {slots.map((slot) => {
+          if (slot === 'add') {
+            return (
+              <li key="add" className="relative grid h-full place-items-center">
+                <button
+                  type="button"
+                  aria-label="Add"
+                  onClick={onAdd}
+                  className="grid size-12 place-items-center rounded-full bg-primary text-primary-ink shadow-button transition-[background-color,scale] duration-150 ease-out hover:bg-primary-hover active:scale-90 motion-reduce:active:scale-100"
+                >
+                  <Plus aria-hidden size={24} strokeWidth={2.25} />
+                </button>
+              </li>
+            );
+          }
+          const { label, to, icon: Icon } = slot;
+          const active = slot === current;
+          return (
+            <li key={to} className="relative h-full">
+              <Link
+                to={to}
+                aria-label={label}
+                aria-current={active ? 'page' : undefined}
+                className="group grid size-full place-items-center rounded-full text-ink focus-visible:-outline-offset-2"
+              >
+                <Icon
+                  aria-hidden
+                  size={24}
+                  strokeWidth={active ? 2.4 : 1.75}
+                  className="transition-[scale,stroke-width] duration-200 ease-out group-active:scale-85 motion-reduce:group-active:scale-100"
+                />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
 }
