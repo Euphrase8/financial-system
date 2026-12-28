@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import type { AuthApi } from './api';
 import { AuthShell, type AuthBrand, type AuthLayout } from './AuthShell';
+import { VerifyEmailPage } from './VerifyEmailPage';
 import { ForgotPasswordPage, RegisterPage, ResetPasswordPage, SignInPage } from './pages';
 
 interface AuthRoutesProps {
@@ -30,6 +31,7 @@ export function AuthRoutes({ api, brand, layout, onSignedIn, tools, footer }: Au
         {api.register && <Route path="register" element={<RegisterPage submit={api.register} onRegistered={onSignedIn} />} />}
         {api.requestReset && <Route path="forgot-password" element={<ForgotPasswordPage submit={api.requestReset} />} />}
         {api.resetPassword && <Route path="reset-password" element={<ResetPasswordPage submit={api.resetPassword} />} />}
+        {api.verifyEmail && <Route path="verify-email" element={<VerifyEmailPage submit={api.verifyEmail} />} />}
         <Route path="*" element={<Navigate to="../sign-in" replace />} />
       </Routes>
     </AuthShell>

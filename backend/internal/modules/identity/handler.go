@@ -8,6 +8,7 @@ import (
 	"financial-system/backend/internal/platform/middleware"
 	"financial-system/backend/internal/platform/request"
 	"financial-system/backend/internal/platform/response"
+	"financial-system/backend/internal/platform/route"
 )
 
 const (
@@ -28,12 +29,29 @@ func NewHandler(service *Service, production bool) *Handler {
 func (h *Handler) Register(public, private *gin.RouterGroup) {
 	public.POST("/auth/register", h.register)
 	public.POST("/auth/sign-in", h.signIn)
+	public.GET("/auth/options", h.options)
+	public.POST("/auth/verify", h.verify)
+	public.POST("/auth/verify-email", h.verifyEmail)
+	public.POST("/auth/forgot-password", h.forgotPassword)
+	public.POST("/auth/reset-password", h.resetPassword)
+	public.POST("/auth/passkey/start", h.startPasskeySignIn)
+	public.POST("/auth/passkey/finish", h.finishPasskeySignIn)
 	private.POST("/auth/sign-out", h.signOut)
 	private.GET("/me", h.me)
 	private.PATCH("/me", h.update)
 	private.DELETE("/me", h.delete)
 	private.POST("/me/password", h.changePassword)
 	private.GET("/me/export", h.export)
+	private.POST("/me/email/verify", h.askVerification)
+	private.GET("/me/devices", h.devices)
+	private.DELETE("/me/devices/:id", route.Remove(h.service.SignOutDevice))
+	private.GET("/me/passkeys", h.passkeys)
+	private.POST("/me/passkeys/start", h.startPasskey)
+	private.POST("/me/passkeys/finish", h.finishPasskey)
+	private.DELETE("/me/passkeys/:id", route.Remove(h.service.RemovePasskey))
+	private.POST("/me/two-step", h.startTwoStep)
+	private.POST("/me/two-step/confirm", h.confirmTwoStep)
+	private.DELETE("/me/two-step", h.stopTwoStep)
 }
 
 func tokenFrom(r *http.Request) string {
@@ -71,7 +89,7 @@ func (h *Handler) register(c *gin.Context) {
 		response.Fail(c, err)
 		return
 	}
-	token, err := h.service.Register(c.Request.Context(), c.ClientIP(), req)
+	token, err := h.service.Register(c.Request.Context(), visitOf(c), req)
 	h.signedIn(c, http.StatusCreated, token, err)
 }
 
@@ -81,8 +99,12 @@ func (h *Handler) signIn(c *gin.Context) {
 		response.Fail(c, err)
 		return
 	}
-	token, err := h.service.SignIn(c.Request.Context(), c.ClientIP(), tokenFrom(c.Request), req)
-	h.signedIn(c, http.StatusOK, token, err)
+	result, err := h.service.SignIn(c.Request.Context(), visitOf(c), req)
+	if err == nil && result.Challenge != "" {
+		response.Data(c, http.StatusOK, gin.H{"status": "code_required", "challenge": result.Challenge})
+		return
+	}
+	h.signedIn(c, http.StatusOK, result.Token, err)
 }
 
 func (h *Handler) signOut(c *gin.Context) {

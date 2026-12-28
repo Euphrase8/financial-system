@@ -1,13 +1,14 @@
-import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useState } from 'react';
 import { createBrowserRouter, RouterProvider, useNavigate } from 'react-router-dom';
 import { ThemeMenu } from '@/components/shared/ThemeMenu';
 import { ConnectionBar, SystemPage } from '@/components/system/SystemPage';
 import { UpdateBar } from '@/components/system/UpdateBar';
 import { Toaster } from '@/components/ui/toast';
-import { authApi } from '@/features/auth/api';
+import { authApi, authOptions } from '@/features/auth/api';
 import { RequireSession } from '@/features/identity/RequireSession';
 import { SettingsPage } from '@/features/identity/SettingsPage';
+import { LegalLinks, LegalPage } from '@/features/legal/LegalPage';
 import { InstallGate } from '@/features/install/InstallGate';
 import { CapturePage } from '@/features/capture/CapturePage';
 import { Files } from '@/features/capture/Files';
@@ -30,6 +31,7 @@ import { InvestmentPage } from '@/features/wealth/InvestmentPage';
 import { WealthPage } from '@/features/wealth/WealthPage';
 import { ApiError } from '@/lib/api';
 import { forgetKept } from '@/lib/device';
+import { unlock } from '@/lib/lock';
 import { SignedIn } from './SignedIn';
 import { brand } from './product';
 
@@ -44,11 +46,14 @@ function AuthPage() {
     // Nothing of the person before may remain on a shared device.
     client.clear();
     void forgetKept();
+    unlock();
     void navigate('/', { replace: true });
   };
+  const recovery = useQuery({ queryKey: ['auth-options'], queryFn: authOptions, staleTime: Infinity }).data?.recovery ?? false;
+  const methods = recovery ? authApi : { ...authApi, requestReset: undefined };
   return (
     <Suspense>
-      <AuthRoutes api={authApi} brand={brand} layout="month" tools={<ThemeMenu onDark />} onSignedIn={enter} />
+      <AuthRoutes api={methods} footer={<LegalLinks />} brand={brand} layout="month" tools={<ThemeMenu onDark />} onSignedIn={enter} />
     </Suspense>
   );
 }
@@ -85,6 +90,8 @@ const router = createBrowserRouter([
         ],
       },
       { path: '/auth/*', element: <AuthPage /> },
+      { path: '/privacy', element: <LegalPage paper="privacy" /> },
+      { path: '/terms', element: <LegalPage paper="terms" /> },
       { path: '*', element: <SystemPage kind="not-found" /> },
     ],
   },

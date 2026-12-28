@@ -4,6 +4,9 @@ import { identityApi } from './api';
 
 export const meQuery = queryOptions({ queryKey: ['me'], queryFn: ({ signal }) => orKept('me', () => identityApi.me(signal)) });
 
+export const devicesQuery = queryOptions({ queryKey: ['devices'], queryFn: ({ signal }) => identityApi.devices(signal) });
+export const passkeysQuery = queryOptions({ queryKey: ['passkeys'], queryFn: ({ signal }) => identityApi.passkeys(signal) });
+
 /** Only below `RequireSession`, which has already loaded the person. */
 export const useMe = () => useSuspenseQuery(meQuery).data;
 

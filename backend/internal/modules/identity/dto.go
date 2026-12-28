@@ -71,6 +71,7 @@ func (r PasswordRequest) validate() error {
 	return fields.Err()
 }
 
+// DeleteRequest asks for the password again.
 type DeleteRequest struct {
 	Password string `json:"password"`
 }
@@ -85,6 +86,8 @@ type UserResponse struct {
 	EmergencyMinimum int64      `json:"emergency_minimum"`
 	SetupCompletedAt *time.Time `json:"setup_completed_at"`
 	CreatedAt        time.Time  `json:"created_at"`
+	EmailVerified    bool       `json:"email_verified"`
+	TwoStep          bool       `json:"two_step"`
 }
 
 func toResponse(user User) UserResponse { return UserResponse(user) }

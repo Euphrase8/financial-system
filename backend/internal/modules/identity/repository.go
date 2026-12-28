@@ -14,7 +14,7 @@ import (
 
 var errDuplicateEmail = errors.New("identity: email is taken")
 
-const userColumns = "id, name, email, currency, time_zone, daily_limit, emergency_minimum, setup_completed_at, created_at"
+const userColumns = "id, name, email, currency, time_zone, daily_limit, emergency_minimum, setup_completed_at, created_at, email_verified_at IS NOT NULL AS email_verified, two_step_on_at IS NOT NULL AS two_step"
 
 func insertUser(tx *gorm.DB, name, email, hash string) (string, error) {
 	var id string
@@ -41,9 +41,9 @@ func credentials(tx *gorm.DB, column, value string) (id, hash string, err error)
 	return row.ID, row.PasswordHash, nil
 }
 
-func insertSession(tx *gorm.DB, userID string, tokenHash []byte, expires time.Time) (string, error) {
+func insertSession(tx *gorm.DB, userID, device string, tokenHash []byte, expires time.Time) (string, error) {
 	var id string
-	err := tx.Raw(`INSERT INTO sessions (user_id, token_hash, expires_at) VALUES (?, ?, ?) RETURNING id`, userID, tokenHash, expires).Scan(&id).Error
+	err := tx.Raw(`INSERT INTO sessions (user_id, device, token_hash, expires_at) VALUES (?, ?, ?, ?) RETURNING id`, userID, device, tokenHash, expires).Scan(&id).Error
 	if err != nil {
 		return "", fmt.Errorf("insert session: %w", err)
 	}

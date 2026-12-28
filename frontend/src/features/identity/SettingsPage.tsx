@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { messageFor } from '@/features/auth/api';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { StatusText } from '@/components/shared/StatusText';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Dialog';
@@ -15,12 +16,15 @@ import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api';
 import { download } from '@/lib/csv';
 import { forgetDevice, waitingStore } from '@/lib/device';
+import { unlock } from '@/lib/lock';
 import { forgetShared } from '@/lib/shared';
 import { setTheme, useTheme } from '@/lib/theme';
 import { identityApi } from './api';
+import { Devices, Passkeys } from './Devices';
 import { MoneySettings } from './MoneySettings';
 import { PasswordForm } from './PasswordForm';
 import { useMe } from './queries';
+import { TwoStep } from './TwoStep';
 import { useSignOut } from './useSignOut';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -74,8 +78,25 @@ export function SettingsPage() {
         <Section title="Password">
           <PasswordForm email={me.email} />
         </Section>
+        <Section title="Two-step sign-in">
+          <TwoStep />
+        </Section>
+        <Section title="Fingerprint and face">
+          <Passkeys />
+        </Section>
+        <Section title="Signed-in devices">
+          <Devices />
+        </Section>
         <Section title="Your account">
-          <p className="mb-4 truncate text-muted">{me.email}</p>
+          <p className="truncate text-muted">{me.email}</p>
+          <div className="mb-4 flex min-h-9 flex-wrap items-center gap-x-4">
+            <StatusText status={me.email_verified ? 'confirmed' : 'not_confirmed'} tone={me.email_verified ? 'success' : 'warning'} />
+            {!me.email_verified && (
+              <ActionButton variant="ghost" size="sm" action={identityApi.sendVerification} onError={fail} loadingText="Sending" successText="Sent" holdMs={3000}>
+                Send the link again
+              </ActionButton>
+            )}
+          </div>
           <div className="flex flex-wrap gap-2">
             <ActionButton icon={Download} iconMotion="down" action={exportAll} onError={fail} loadingText="Exporting" successText="Exported">
               Export my data
@@ -122,6 +143,7 @@ function DeleteAccount({ open, onOpenChange }: { open: boolean; onOpenChange: (o
     await navigate('/auth/sign-in', { replace: true });
     client.clear();
     await Promise.all([forgetShared(), forgetDevice(id)]);
+    unlock();
     toast.success('Account deleted');
   };
   return (

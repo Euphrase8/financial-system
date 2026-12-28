@@ -1,4 +1,4 @@
--- Run on an empty, migrated database: psql -v ON_ERROR_STOP=1 -f migrations/tests/ledger_rules.sql
+-- Run on a migrated database, which may hold test people: psql -v ON_ERROR_STOP=1 -f migrations/tests/ledger_rules.sql
 -- Proves the money rules in the database itself. Everything rolls back at the end.
 BEGIN;
 CREATE FUNCTION pg_temp.must_fail(statement text, expected text) RETURNS void LANGUAGE plpgsql AS $$
@@ -47,6 +47,6 @@ SELECT pg_temp.must_fail($q$DELETE FROM transactions$q$, '42501');
 SELECT pg_temp.must_fail($q$SELECT password_hash FROM users$q$, '42501');
 RESET ROLE;
 DELETE FROM users WHERE email = 'a@example.com';   -- a customer can leave and take everything with them
-DO $$ BEGIN ASSERT (SELECT count(*) FROM transaction_lines) = 0, 'deleting a user must remove the ledger'; END $$;
+DO $$ BEGIN ASSERT (SELECT count(*) FROM transaction_lines WHERE user_id = '00000000-0000-0000-0000-00000000000a') = 0, 'deleting a user must remove the ledger'; END $$;
 ROLLBACK;
 \echo 'ledger rules: passed'

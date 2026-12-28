@@ -18,7 +18,7 @@ import { distribute, netWorth } from './wealth';
 
 const me: Me = {
   id: 'u1', name: 'Asha Juma', email: 'asha@example.com', currency: 'TZS', time_zone: 'Africa/Dar_es_Salaam',
-  daily_limit: 1_500_000, emergency_minimum: 0, setup_completed_at: '2026-12-01T08:00:00Z', created_at: '2026-12-01T08:00:00Z',
+  daily_limit: 1_500_000, emergency_minimum: 0, setup_completed_at: '2026-12-01T08:00:00Z', created_at: '2026-12-01T08:00:00Z', email_verified: true, two_step: false,
 };
 const goal: Goal = {
   id: 'akiba', name: 'Emergency', target: 100_000_000, target_on: null, archived_at: null, held: 20_000_000,

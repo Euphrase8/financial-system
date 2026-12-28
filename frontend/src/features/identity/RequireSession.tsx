@@ -5,6 +5,8 @@ import { ErrorState } from '@/components/shared/States';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ApiError, onUnauthorized } from '@/lib/api';
 import { forgetKept } from '@/lib/device';
+import { useLocked } from '@/lib/lock';
+import { LockScreen } from './LockScreen';
 import { meQuery } from './queries';
 
 const SIGN_IN = '/auth/sign-in';
@@ -14,6 +16,7 @@ export function RequireSession() {
   const client = useQueryClient();
   const navigate = useNavigate();
   const { data, error, refetch } = useQuery(meQuery);
+  const locked = useLocked();
 
   useEffect(
     () =>
@@ -24,7 +27,7 @@ export function RequireSession() {
     [client, navigate],
   );
 
-  if (data) return <Outlet />;
+  if (data) return locked ? <LockScreen userId={data.id} /> : <Outlet />;
   if (error instanceof ApiError && error.status === 401) return <Navigate to={SIGN_IN} replace />;
   if (error) {
     return (

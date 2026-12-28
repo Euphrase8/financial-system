@@ -4,17 +4,18 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
-	"encoding/base64"
 	"errors"
 	"fmt"
 	"net/http"
 	"time"
 
+	"github.com/go-webauthn/webauthn/webauthn"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 
 	"financial-system/backend/internal/platform/audit"
 	"financial-system/backend/internal/platform/database"
+	"financial-system/backend/internal/platform/mail"
 	"financial-system/backend/internal/platform/middleware"
 	"financial-system/backend/internal/platform/once"
 	"financial-system/backend/internal/platform/ratelimit"
@@ -30,7 +31,18 @@ const (
 	signInPeriod = 15 * time.Minute
 	registerMax  = 5
 	exportMax    = 10
+	mailMax      = 3
 )
+
+// Product is the name in messages and authenticator apps.
+const Product = "Financial System"
+
+// Options are the parts that a server may leave out.
+type Options struct {
+	Mail       mail.Sender // nil: no confirmation of emails and no password reset
+	WebAddress string      // where the links in messages lead
+	SecretKey  []byte      // 32 bytes; empty: no two-step sign-in
+}
 
 var errCredentials = &response.Error{Status: http.StatusUnauthorized, Code: "invalid_credentials", Message: "Email or password is incorrect"}
 
@@ -45,27 +57,45 @@ type Service struct {
 	unknownHash  []byte // compared when the email does not exist, so both answers take as long
 	onRegistered []Hook
 	exporters    map[string]Exporter
+	options      Options
+	vault        *vault             // nil without SecretKey
+	passkeys     *webauthn.WebAuthn // nil without WebAddress
 
 	signIns   *ratelimit.Limiter
 	addresses *ratelimit.Limiter
 	registers *ratelimit.Limiter
 	passwords *ratelimit.Limiter
 	exports   *ratelimit.Limiter
+	codes     *ratelimit.Limiter
+	mails     *ratelimit.Limiter
 }
 
-func NewService(db *gorm.DB) (*Service, error) {
+func NewService(db *gorm.DB, options Options) (*Service, error) {
 	unknown, err := bcrypt.GenerateFromPassword([]byte(rand.Text()), hashCost)
 	if err != nil {
 		return nil, fmt.Errorf("prepare password check: %w", err)
 	}
-	return &Service{
-		db: db, unknownHash: unknown, exporters: map[string]Exporter{},
+	s := &Service{
+		db: db, unknownHash: unknown, exporters: map[string]Exporter{}, options: options,
 		signIns:   ratelimit.New(signInTries, signInPeriod),
 		addresses: ratelimit.New(addressTries, signInPeriod),
 		registers: ratelimit.New(registerMax, time.Hour),
 		passwords: ratelimit.New(signInTries, signInPeriod),
 		exports:   ratelimit.New(exportMax, time.Hour),
-	}, nil
+		codes:     ratelimit.New(signInTries, signInPeriod),
+		mails:     ratelimit.New(mailMax, time.Hour),
+	}
+	if options.WebAddress != "" {
+		if s.passkeys, err = newPasskeys(options.WebAddress); err != nil {
+			return nil, err
+		}
+	}
+	if len(options.SecretKey) > 0 {
+		if s.vault, err = newVault(options.SecretKey); err != nil {
+			return nil, err
+		}
+	}
+	return s, nil
 }
 
 // OnRegistered must be called before the server starts.
@@ -75,11 +105,11 @@ func (s *Service) OnRegistered(hook Hook) { s.onRegistered = append(s.onRegister
 func (s *Service) OnExport(name string, exporter Exporter) { s.exporters[name] = exporter }
 
 // Register creates the person and signs them in. It returns the session token.
-func (s *Service) Register(ctx context.Context, address string, req RegisterRequest) (string, error) {
+func (s *Service) Register(ctx context.Context, visit Visit, req RegisterRequest) (string, error) {
 	if err := req.validate(); err != nil {
 		return "", err
 	}
-	if !s.registers.Allow(address) {
+	if !s.registers.Allow(visit.Address) {
 		return "", response.ErrTooMany
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), hashCost)
@@ -97,8 +127,13 @@ func (s *Service) Register(ctx context.Context, address string, req RegisterRequ
 		if err != nil {
 			return err
 		}
-		if token, err = s.startSession(ctx, tx, userID, "registered"); err != nil {
+		if token, err = s.startSession(ctx, tx, visit, userID, "registered"); err != nil {
 			return err
+		}
+		if s.options.Mail != nil {
+			if err := s.sendVerification(tx, userID, req.Email); err != nil {
+				return err
+			}
 		}
 		if err := database.AsUser(tx, userID); err != nil {
 			return err
@@ -113,37 +148,52 @@ func (s *Service) Register(ctx context.Context, address string, req RegisterRequ
 	return token, err
 }
 
-// SignIn replaces the session of this device, named by oldToken, with a new one.
-func (s *Service) SignIn(ctx context.Context, address, oldToken string, req SignInRequest) (string, error) {
+// SignInResult holds a session token, or the challenge of the second step.
+type SignInResult struct{ Token, Challenge string }
+
+// SignIn checks the password. With two-step sign-in on, FinishSignIn follows.
+func (s *Service) SignIn(ctx context.Context, visit Visit, req SignInRequest) (result SignInResult, err error) {
 	email := normalEmail(req.Email)
-	key := address + "|" + email
-	if !s.addresses.Allow(address) || !s.signIns.Allow(key) {
-		return "", response.ErrTooMany
+	key := visit.Address + "|" + email
+	if !s.addresses.Allow(visit.Address) || !s.signIns.Allow(key) {
+		return result, response.ErrTooMany
 	}
 	db := s.db.WithContext(ctx)
 	userID, hash, err := credentials(db, "email", email)
 	if err != nil {
-		return "", err
+		return result, err
 	}
 	if !s.matches(userID, hash, req.Password) {
-		return "", errCredentials
+		return result, errCredentials
 	}
 	s.signIns.Reset(key)
 
-	var token string
 	err = db.Transaction(func(tx *gorm.DB) error {
-		if oldToken != "" {
-			if err := tx.Exec("DELETE FROM sessions WHERE token_hash = ?", hashToken(oldToken)).Error; err != nil {
-				return fmt.Errorf("replace session: %w", err)
-			}
+		var twoStep bool
+		if err := tx.Raw("SELECT two_step_on_at IS NOT NULL FROM users WHERE id = ?", userID).Scan(&twoStep).Error; err != nil {
+			return fmt.Errorf("load two-step: %w", err)
 		}
-		if err := tx.Exec("DELETE FROM sessions WHERE user_id = ? AND expires_at <= now()", userID).Error; err != nil {
-			return fmt.Errorf("remove old sessions: %w", err)
+		if twoStep {
+			result.Challenge, err = issue(tx, userID, purposeSignIn, signInLife)
+			return err
 		}
-		token, err = s.startSession(ctx, tx, userID, "signed_in")
+		result.Token, err = s.openSession(ctx, tx, visit, userID)
 		return err
 	})
-	return token, err
+	return result, err
+}
+
+// openSession replaces the session of this device with a new one.
+func (s *Service) openSession(ctx context.Context, tx *gorm.DB, visit Visit, userID string) (string, error) {
+	if visit.OldToken != "" {
+		if err := tx.Exec("DELETE FROM sessions WHERE token_hash = ?", hashToken(visit.OldToken)).Error; err != nil {
+			return "", fmt.Errorf("replace session: %w", err)
+		}
+	}
+	if err := tx.Exec("DELETE FROM sessions WHERE user_id = ? AND expires_at <= now()", userID).Error; err != nil {
+		return "", fmt.Errorf("remove old sessions: %w", err)
+	}
+	return s.startSession(ctx, tx, visit, userID, "signed_in")
 }
 
 // matches takes the same time whether or not the person exists.
@@ -156,11 +206,9 @@ func (s *Service) matches(userID, hash, password string) bool {
 	return err == nil && userID != "" && len(password) <= maxPassword
 }
 
-func (s *Service) startSession(ctx context.Context, tx *gorm.DB, userID, action string) (string, error) {
-	secret := make([]byte, 32)
-	_, _ = rand.Read(secret) // never fails; the runtime stops the process instead
-	token := base64.RawURLEncoding.EncodeToString(secret)
-	id, err := insertSession(tx, userID, hashToken(token), time.Now().Add(sessionLife))
+func (s *Service) startSession(ctx context.Context, tx *gorm.DB, visit Visit, userID, action string) (string, error) {
+	token := newToken()
+	id, err := insertSession(tx, userID, visit.Device, hashToken(token), time.Now().Add(sessionLife))
 	if err != nil {
 		return "", err
 	}

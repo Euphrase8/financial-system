@@ -12,6 +12,13 @@ Base path `/api/v1`. JSON in and out. Session in an HttpOnly cookie. Writes need
 | Module | Method and path | Purpose |
 | --- | --- | --- |
 | identity | `POST /auth/register`, `POST /auth/sign-in`, `POST /auth/sign-out` | sessions |
+| | `GET /auth/options` | whether this server can send email and do two-step sign-in |
+| | `POST /auth/verify` | second step: `challenge` from sign-in and `code` from the app, or a recovery code |
+| | `POST /auth/forgot-password`, `/auth/reset-password`, `/auth/verify-email`, `POST /me/email/verify` | links by email; each works once |
+| | `POST /auth/passkey/start`, `/auth/passkey/finish` | sign in or unlock with a passkey |
+| | `GET /me/passkeys`, `POST /me/passkeys/start`, `/finish`, `DELETE /me/passkeys/:id` | passkeys; adding asks for the password |
+| | `POST DELETE /me/two-step`, `POST /me/two-step/confirm` | authenticator app; the confirmation gives ten recovery codes |
+| | `GET /me/devices`, `DELETE /me/devices/:id` | where the person is signed in |
 | | `GET /me`, `PATCH /me` | profile, daily limit, emergency minimum, setup finished |
 | | `POST /me/password`, `GET /me/export`, `DELETE /me` | change password, take data, leave |
 | ledger | `GET POST /accounts`, `PATCH /accounts/:id` | accounts with balance, set aside and free |

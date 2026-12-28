@@ -9,11 +9,11 @@ import type { AuthLayout } from './AuthShell';
 
 const brand = { name: 'Northwind', headline: 'Headline', line: 'Line' };
 
-function setup(overrides: Partial<AuthApi> = {}, path = '/auth/sign-in', layout: AuthLayout = 'split') {
+function setup(overrides: { [Key in keyof AuthApi]?: AuthApi[Key] | undefined } = {}, path = '/auth/sign-in', layout: AuthLayout = 'split') {
   const api = {
     signIn: vi.fn<AuthApi['signIn']>().mockResolvedValue({ status: 'signed_in' }),
     verifyCode: vi.fn<AuthApi['verifyCode']>().mockResolvedValue(),
-    resendCode: vi.fn<AuthApi['resendCode']>().mockResolvedValue(),
+    resendCode: vi.fn<NonNullable<AuthApi['resendCode']>>().mockResolvedValue(),
     register: vi.fn<NonNullable<AuthApi['register']>>().mockResolvedValue(),
     requestReset: vi.fn<NonNullable<AuthApi['requestReset']>>().mockResolvedValue(),
     resetPassword: vi.fn<NonNullable<AuthApi['resetPassword']>>().mockResolvedValue(),
@@ -131,5 +131,42 @@ describe('auth pages', () => {
     setup({ register: undefined, requestReset: undefined }, '/auth/register');
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('takes a recovery code when the phone is gone', async () => {
+    const verifyCode = vi
+      .fn<AuthApi['verifyCode']>()
+      .mockRejectedValueOnce(new ApiError(422, 'invalid', 'Check the fields', { code: 'This code is not right' }))
+      .mockResolvedValue();
+    const { onSignedIn } = setup({ signIn: () => Promise.resolve({ status: 'code_required', challenge: 'c1' }), resendCode: undefined, verifyCode });
+    await signIn();
+    expect(await screen.findByText(/authenticator app/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Use a recovery code' }));
+    await userEvent.type(screen.getByLabelText('Recovery code'), 'abcd-efgh-2345{Enter}');
+    expect(await screen.findByText('This code is not right')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Recovery code'), 'abcd-efgh-2346{Enter}');
+    await waitFor(() => expect(onSignedIn).toHaveBeenCalledOnce(), { timeout: 3000 });
+    expect(verifyCode).toHaveBeenLastCalledWith({ challenge: 'c1', code: 'abcd-efgh-2346' });
+  });
+
+  it('confirms an email only after a press', async () => {
+    const verifyEmail = vi.fn<NonNullable<AuthApi['verifyEmail']>>().mockResolvedValue();
+    setup({ verifyEmail }, '/auth/verify-email#token=t1');
+    const button = await screen.findByRole('button', { name: 'Confirm' });
+    expect(verifyEmail).not.toHaveBeenCalled();
+    await userEvent.click(button);
+    expect(await screen.findByRole('status')).toHaveTextContent('Email confirmed');
+    expect(verifyEmail).toHaveBeenCalledExactlyOnceWith({ token: 't1' });
+  });
+
+  it('signs in with a passkey and shows why it failed', async () => {
+    const signInWithPasskey = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error('It was stopped, or took too long. Try again.')).mockResolvedValue();
+    const { onSignedIn } = setup({ signInWithPasskey });
+    const button = screen.getByRole('button', { name: 'Use fingerprint or face' });
+    await userEvent.click(button);
+    expect(await screen.findByRole('alert')).toHaveTextContent('It was stopped');
+    await waitFor(() => expect(button).toHaveAttribute('data-state', 'idle'));
+    await userEvent.click(button);
+    await waitFor(() => expect(onSignedIn).toHaveBeenCalledOnce(), { timeout: 3000 });
   });
 });

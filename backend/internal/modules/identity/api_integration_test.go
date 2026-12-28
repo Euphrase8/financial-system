@@ -234,13 +234,13 @@ func TestOneUserCannotSeeAnother(t *testing.T) {
 // A failing hook must leave no half-made account.
 func TestRegistrationIsAllOrNothing(t *testing.T) {
 	server := apptest.Start(t)
-	service, err := identity.NewService(server.DB)
+	service, err := identity.NewService(server.DB, identity.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	service.OnRegistered(func(context.Context, *gorm.DB, string) error { return errors.New("no categories") })
 	email := apptest.Email()
-	if _, err := service.Register(t.Context(), "address", identity.RegisterRequest{Name: "A", Email: email, Password: apptest.Password}); err == nil {
+	if _, err := service.Register(t.Context(), identity.Visit{Address: "address"}, identity.RegisterRequest{Name: "A", Email: email, Password: apptest.Password}); err == nil {
 		t.Fatal("want the hook's error")
 	}
 	server.Client().Must(t, http.StatusUnauthorized, "POST", "/auth/sign-in", credentials(email, apptest.Password))

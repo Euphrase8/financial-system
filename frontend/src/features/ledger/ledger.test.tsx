@@ -18,7 +18,7 @@ import { BalanceNote } from './WaitingEntries';
 
 const me: Me = {
   id: 'u1', name: 'Asha Juma', email: 'asha@example.com', currency: 'TZS', time_zone: 'Africa/Dar_es_Salaam',
-  daily_limit: 0, emergency_minimum: 0, setup_completed_at: '2026-12-01T08:00:00Z', created_at: '2026-12-01T08:00:00Z',
+  daily_limit: 0, emergency_minimum: 0, setup_completed_at: '2026-12-01T08:00:00Z', created_at: '2026-12-01T08:00:00Z', email_verified: true, two_step: false,
 };
 const accounts = [account(), account({ id: 'mpesa', name: 'M-Pesa', kind: 'mobile', balance: 1_000_000 })];
 const list = (data: Transaction[], total = data.length) => ({ data, days: [{ on: '2026-12-20', change: -1_500_000 }], total, page: 1, limit: 30 });

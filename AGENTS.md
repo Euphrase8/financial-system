@@ -34,7 +34,7 @@ Uses the `euphrase` engineering system. Rules here win where they differ.
 
 ## Data access
 - User queries run inside `database.InUserTx`: it starts a transaction, runs `SET LOCAL ROLE finance_app` and `set_config('app.user_id', id, true)`. Row-level security then hides everyone else's rows.
-- Only `identity` may query outside it, for sign-up, sign-in and sessions.
+- Only `identity` may query outside it, for sign-up, sign-in and sessions. A new table of `identity` needs a grant and a policy for `finance_identity`; the tests run with that role.
 - Writes first take `pg_advisory_xact_lock(hashtextextended(user_id, 0))`, so two devices cannot spend the same set-aside money.
 
 ## Facts and traps

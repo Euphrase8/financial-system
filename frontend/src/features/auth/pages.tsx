@@ -1,18 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, Mail, UserRound } from 'lucide-react';
+import { ArrowLeft, Fingerprint, Mail, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { SuccessCheck } from '@/components/motion/SuccessCheck';
-import { Button } from '@/components/ui/Button';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api';
 import { messageFor, newPassword, type AuthApi } from './api';
-import { CODE_LENGTH, CodeInput } from './CodeInput';
 import { FormError, Heading, PasswordField, SubmitButton, TextField } from './fields';
+import { VerifyStep } from './VerifyStep';
 
-const RESEND_SECONDS = 30;
 const SUCCESS_MS = 900;
 
 const email = z.string().trim().pipe(z.email('Enter a valid email'));
@@ -55,7 +54,7 @@ interface SignInPageProps {
 const signInSchema = z.object({ email, password: z.string().min(1, 'Enter your password') });
 
 export function SignInPage({ api, productName, onSignedIn }: SignInPageProps) {
-  const [challenge, setChallenge] = useState<{ challenge: string; destination: string }>();
+  const [challenge, setChallenge] = useState<{ challenge: string; destination?: string }>();
   const [done, setDone] = useState(false);
   const { register, handleSubmit, setError, setFocus, formState } = useForm({
     resolver: zodResolver(signInSchema),
@@ -114,6 +113,21 @@ export function SignInPage({ api, productName, onSignedIn }: SignInPageProps) {
         <FormError>{errors.root?.message}</FormError>
         <SubmitButton loading={isSubmitting} loadingText="Signing in">Sign in</SubmitButton>
       </form>
+      {api.signInWithPasskey && (
+        <ActionButton
+          size="lg"
+          icon={Fingerprint}
+          className="mt-3 w-full"
+          action={api.signInWithPasskey}
+          onDone={() => setDone(true)}
+          onError={(cause) => setError('root', { message: cause instanceof ApiError || !(cause instanceof Error) ? messageFor(cause) : cause.message })}
+          holdMs={300}
+          loadingText="Checking"
+          successText="Checked"
+        >
+          Use fingerprint or face
+        </ActionButton>
+      )}
       {api.register && (
         <p className="mt-8 text-sm text-muted">
           New here?{' '}
@@ -123,90 +137,6 @@ export function SignInPage({ api, productName, onSignedIn }: SignInPageProps) {
         </p>
       )}
     </>
-  );
-}
-
-interface VerifyStepProps {
-  api: AuthApi;
-  challenge: string;
-  destination: string;
-  onVerified: () => void;
-  onBack: () => void;
-}
-
-function VerifyStep({ api, challenge, destination, onVerified, onBack }: VerifyStepProps) {
-  const [code, setCode] = useState('');
-  const [error, setError] = useState<string>();
-  const [state, setState] = useState<'idle' | 'checking' | 'accepted'>('idle');
-  const [wait, setWait] = useState(RESEND_SECONDS);
-
-  useEffect(() => {
-    if (wait === 0) return;
-    const timer = setTimeout(() => setWait(wait - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [wait]);
-
-  useEffect(() => {
-    if (state !== 'accepted') return;
-    const timer = setTimeout(onVerified, 350);
-    return () => clearTimeout(timer);
-  }, [state, onVerified]);
-
-  const check = async (value: string) => {
-    setState('checking');
-    try {
-      await api.verifyCode({ challenge, code: value });
-      setState('accepted');
-    } catch (cause) {
-      setError(messageFor(cause));
-      setCode('');
-      setState('idle');
-    }
-  };
-
-  const change = (value: string) => {
-    if (state !== 'idle') return;
-    setError(undefined);
-    setCode(value);
-    if (value.length === CODE_LENGTH) void check(value);
-  };
-
-  const resend = async () => {
-    setWait(RESEND_SECONDS);
-    try {
-      await api.resendCode({ challenge });
-      toast.success('New code sent');
-    } catch (cause) {
-      setWait(0);
-      setError(messageFor(cause));
-    }
-  };
-
-  return (
-    <div className="animate-step">
-      <Heading title="Enter your code">
-        We sent 6 digits to <span className="font-medium text-ink">{destination}</span>
-      </Heading>
-      <CodeInput
-        value={code}
-        onChange={change}
-        error={error}
-        accepted={state === 'accepted'}
-        disabled={state !== 'idle'}
-      />
-      <p role="status" className="mt-4 h-5 text-sm text-muted">
-        {state === 'checking' && 'Checking code'}
-      </p>
-      <div className="mt-4 flex items-center justify-between">
-        <Button variant="ghost" className="-ml-3.5" onClick={onBack}>
-          <ArrowLeft aria-hidden size={16} strokeWidth={1.75} />
-          Back
-        </Button>
-        <Button variant="ghost" className="-mr-3.5 tabular-nums" disabled={wait > 0} onClick={() => void resend()}>
-          {wait > 0 ? `Resend in ${wait}s` : 'Resend code'}
-        </Button>
-      </div>
-    </div>
   );
 }
 

@@ -1,0 +1,127 @@
+import { createHmac, randomUUID } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+
+const headers = { 'X-Requested-With': 'app' };
+const mailFolder = '../backend/tmp/mail';
+
+/** What an authenticator app would show. */
+function code(secret: string, periods = 0): string {
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const bits = [...secret].map((letter) => letters.indexOf(letter).toString(2).padStart(5, '0')).join('');
+  const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + periods));
+  const sum = createHmac('sha1', key).update(counter).digest();
+  const at = (sum.at(-1) ?? 0) & 15;
+  return String((sum.readUInt32BE(at) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
+
+/** The newest link to this address. The API of the tests writes messages as files. */
+async function linkFor(email: string, page: string): Promise<string> {
+  let link: string | undefined;
+  await expect(() => {
+    const letters = readdirSync(mailFolder).map((name) => readFileSync(`${mailFolder}/${name}`, 'utf8'));
+    link = letters.filter((text) => text.startsWith(`To: ${email}\n`)).map((text) => new RegExp(`https?://\\S+/auth/${page}#token=\\S+`).exec(text)?.[0]).findLast(Boolean);
+    expect(link).toBeTruthy();
+  }).toPass({ timeout: 5000 });
+  return link ?? '';
+}
+
+async function signIn(page: Page, email: string, password: string) {
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+}
+
+test('a passkey, two-step sign-in and the links in emails open the account', async ({ page, context }) => {
+  test.setTimeout(90_000);
+  const email = `e2e-${randomUUID()}@example.com`;
+  const password = randomUUID();
+  const made = await page.request.post('/api/v1/auth/register', { data: { name: 'Security Test', email, password }, headers });
+  expect(made.ok()).toBeTruthy();
+  await page.request.patch('/api/v1/me', { data: { setup_completed: true }, headers });
+
+  const device = await context.newCDPSession(page);
+  await device.send('WebAuthn.enable');
+  const { authenticatorId } = await device.send('WebAuthn.addVirtualAuthenticator', {
+    options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+  });
+
+  // The link in the first email.
+  await page.goto('/settings');
+  await expect(page.getByText('Not confirmed')).toBeVisible();
+  await page.goto(await linkFor(email, 'verify-email'));
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.getByText('Email confirmed')).toBeVisible();
+
+  // A passkey, and the lock that uses it.
+  await page.goto('/settings');
+  await expect(page.getByText('Confirmed', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Add a passkey' }).click();
+  await page.getByLabel('Your password').fill(password);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Passkey added')).toBeVisible();
+  await page.getByRole('switch', { name: 'Lock on this device' }).check();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Locked' })).toBeVisible();
+  await expect(page.getByText(email)).toHaveCount(0);
+  await device.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false });
+  await page.getByRole('button', { name: 'Unlock' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await device.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: true });
+  await page.getByRole('button', { name: 'Unlock' }).click();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+
+  // Without a connection the device checks by itself.
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Locked' })).toBeVisible();
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByRole('button', { name: 'Unlock' }).click();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await context.setOffline(false);
+
+  // Two-step sign-in.
+  await page.reload();
+  await page.getByRole('button', { name: 'Unlock' }).click();
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  await page.getByLabel('Your password').fill(password);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByText('Type the key by hand').click();
+  const secret = ((await page.locator('details p').textContent()) ?? '').replaceAll(' ', '');
+  await page.getByLabel('Verification code').fill(code(secret));
+  await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(10);
+  const recovery = (await page.getByRole('dialog').getByRole('listitem').first().textContent()) ?? '';
+  await page.getByRole('button', { name: 'I have kept them' }).click();
+  await expect(page.getByRole('button', { name: 'Turn off' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await signIn(page, email, password);
+  await page.getByLabel('Verification code').fill(code(secret, 1));
+  await expect(page).toHaveURL('/');
+
+  // Out again, then in with the passkey alone.
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.getByRole('button', { name: 'Use fingerprint or face' }).click();
+  await expect(page).toHaveURL('/');
+
+  // A forgotten password. The recovery code stands in for the phone.
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.getByRole('link', { name: 'Forgot password?' }).click();
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Send link' }).click();
+  await expect(page.getByText('Check your email')).toBeVisible();
+  await page.goto(await linkFor(email, 'reset-password'));
+  const next = randomUUID();
+  await page.getByLabel('New password').fill(next);
+  await page.getByRole('button', { name: 'Change password' }).click();
+  await signIn(page, email, next);
+  await page.getByRole('button', { name: 'Use a recovery code' }).click();
+  await page.getByLabel('Recovery code').fill(recovery);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL('/');
+});

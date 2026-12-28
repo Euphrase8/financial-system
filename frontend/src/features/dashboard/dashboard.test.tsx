@@ -14,7 +14,7 @@ import { noticeOf } from './home';
 
 const me: Me = {
   id: 'u1', name: 'Asha Juma', email: 'asha@example.com', currency: 'TZS', time_zone: 'Africa/Dar_es_Salaam',
-  daily_limit: 1_500_000, emergency_minimum: 0, setup_completed_at: '2026-12-01T08:00:00Z', created_at: '2026-12-01T08:00:00Z',
+  daily_limit: 1_500_000, emergency_minimum: 0, setup_completed_at: '2026-12-01T08:00:00Z', created_at: '2026-12-01T08:00:00Z', email_verified: true, two_step: false,
 };
 const home: Home = {
   today: '2026-12-28', free_to_spend: 12_500_000, total: 170_000_000, set_aside: 20_000_000, emergency: 50_000_000, daily_limit: 1_500_000,

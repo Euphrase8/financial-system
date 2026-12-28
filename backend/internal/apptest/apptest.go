@@ -5,6 +5,7 @@ package apptest
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
@@ -14,6 +15,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -23,6 +25,7 @@ import (
 	"financial-system/backend/internal/app"
 	"financial-system/backend/internal/platform/config"
 	"financial-system/backend/internal/platform/database"
+	"financial-system/backend/internal/platform/mail"
 )
 
 const (
@@ -36,8 +39,40 @@ func init() {
 }
 
 type Server struct {
-	Handler http.Handler
-	DB      *gorm.DB
+	Handler *gin.Engine
+	DB      *gorm.DB // may do everything, to prepare and to look
+	API     *gorm.DB // the connections of the API itself
+	Mail    *Mailbox
+}
+
+// Mailbox keeps the messages instead of sending them.
+type Mailbox struct{ sent chan mail.Message }
+
+func (m *Mailbox) Send(_ context.Context, message mail.Message) error {
+	m.sent <- message
+	return nil
+}
+
+// Next waits for the next message.
+func (m *Mailbox) Next(t testing.TB) mail.Message {
+	t.Helper()
+	select {
+	case message := <-m.sent:
+		return message
+	case <-time.After(5 * time.Second):
+		t.Fatal("no message was sent")
+		return mail.Message{}
+	}
+}
+
+// Empty is true when nothing arrives for a moment.
+func (m *Mailbox) Empty() bool {
+	select {
+	case <-m.sent:
+		return false
+	case <-time.After(200 * time.Millisecond):
+		return true
+	}
 }
 
 // Start needs TEST_DATABASE_URL to name a migrated database that holds nothing of value.
@@ -57,7 +92,28 @@ func StartAt(t testing.TB, now func() time.Time) *Server {
 	if test, ok := t.(*testing.T); ok {
 		test.Parallel()
 	}
-	db, err := database.Open(t.Context(), url)
+	join := "?"
+	if strings.Contains(url, "?") {
+		join = "&"
+	}
+	// The API gets no more rights than in production, so a missing grant fails a test.
+	limited := open(t, url+join+"role=finance_identity", 3)
+	pool, err := limited.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = pool.Close() })
+	mailbox := &Mailbox{sent: make(chan mail.Message, 100)}
+	handler, err := app.NewWith(config.Config{Env: "test", AllowedOrigin: Origin, SecretKey: make([]byte, 32)}, limited, now, mailbox)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &Server{Handler: handler, API: limited, DB: owner(t, url), Mail: mailbox}
+}
+
+func open(t testing.TB, url string, connections int) *gorm.DB {
+	t.Helper()
+	db, err := database.Open(context.Background(), url) // the shared pool outlives this test
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,13 +121,24 @@ func StartAt(t testing.TB, now func() time.Time) *Server {
 	if err != nil {
 		t.Fatal(err)
 	}
-	pool.SetMaxOpenConns(4)
-	t.Cleanup(func() { _ = pool.Close() })
-	handler, err := app.NewAt(config.Config{Env: "test", AllowedOrigin: Origin}, db, now)
-	if err != nil {
-		t.Fatal(err)
+	pool.SetMaxOpenConns(connections)
+	return db
+}
+
+var shared struct {
+	sync.Mutex
+	db *gorm.DB
+}
+
+// owner is one pool for all tests of a package. PostgreSQL has room for about a hundred connections.
+func owner(t testing.TB, url string) *gorm.DB {
+	t.Helper()
+	shared.Lock()
+	defer shared.Unlock()
+	if shared.db == nil {
+		shared.db = open(t, url, 3)
 	}
-	return &Server{Handler: handler, DB: db}
+	return shared.db
 }
 
 // Client is one device: its own address and its own cookies.

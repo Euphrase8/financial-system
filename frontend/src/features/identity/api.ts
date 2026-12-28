@@ -12,6 +12,29 @@ export interface Me {
   emergency_minimum: number;
   setup_completed_at: string | null;
   created_at: string;
+  email_verified: boolean;
+  two_step: boolean;
+}
+
+export interface Device {
+  id: string;
+  name: string;
+  current: boolean;
+  signed_in_at: string;
+  last_seen_at: string;
+}
+
+export interface Passkey {
+  id: string;
+  name: string;
+  created_at: string;
+  last_used_at: string | null;
+}
+
+export interface TwoStepStart {
+  secret: string;
+  /** Opens an authenticator app that is on the same phone. */
+  link: string;
 }
 
 export interface MeChanges {
@@ -28,4 +51,13 @@ export const identityApi = {
   signOut: () => api<void>('/auth/sign-out', { method: 'POST' }),
   exportAll: () => api<Record<string, unknown>>('/me/export', { timeoutMs: 60_000 }),
   remove: (password: string) => api<void>('/me', { method: 'DELETE', body: { password } }),
+  sendVerification: () => api<void>('/me/email/verify', { method: 'POST' }),
+  devices: async (signal?: AbortSignal) => (await api<Single<Device[]>>('/me/devices', { signal })).data,
+  signOutDevice: (id: string) => api<void>(`/me/devices/${id}`, { method: 'DELETE' }),
+  passkeys: async (signal?: AbortSignal) => (await api<Single<Passkey[]>>('/me/passkeys', { signal })).data,
+  removePasskey: (id: string) => api<void>(`/me/passkeys/${id}`, { method: 'DELETE' }),
+  startTwoStep: async (password: string) => (await api<Single<TwoStepStart>>('/me/two-step', { method: 'POST', body: { password } })).data,
+  confirmTwoStep: async (code: string) =>
+    (await api<Single<{ recovery_codes: string[] }>>('/me/two-step/confirm', { method: 'POST', body: { code } })).data.recovery_codes,
+  stopTwoStep: (password: string) => api<void>('/me/two-step', { method: 'DELETE', body: { password } }),
 };

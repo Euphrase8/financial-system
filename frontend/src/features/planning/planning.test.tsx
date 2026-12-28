@@ -13,7 +13,7 @@ import { PlanPage } from './PlanPage';
 
 const me: Me = {
   id: 'u1', name: 'Asha Juma', email: 'asha@example.com', currency: 'TZS', time_zone: 'Africa/Dar_es_Salaam',
-  daily_limit: 1_500_000, emergency_minimum: 0, setup_completed_at: '2026-12-01T08:00:00Z', created_at: '2026-12-01T08:00:00Z',
+  daily_limit: 1_500_000, emergency_minimum: 0, setup_completed_at: '2026-12-01T08:00:00Z', created_at: '2026-12-01T08:00:00Z', email_verified: true, two_step: false,
 };
 const daily: Daily = {
   limit: 1_500_000, spent_today: 400_000, left_today: 1_100_000, average: null, record_days: 0, prediction: 1_500_000,

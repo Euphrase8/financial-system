@@ -14,6 +14,8 @@ type User struct {
 	EmergencyMinimum int64
 	SetupCompletedAt *time.Time
 	CreatedAt        time.Time
+	EmailVerified    bool
+	TwoStep          bool
 }
 
 // Settings are the money settings other modules need.

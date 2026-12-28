@@ -15,7 +15,7 @@ import { readReceipt } from './receipt';
 
 const me: Me = {
   id: 'u1', name: 'Asha Juma', email: 'asha@example.com', currency: 'TZS', time_zone: 'Africa/Dar_es_Salaam',
-  daily_limit: 0, emergency_minimum: 0, setup_completed_at: '2026-12-01T08:00:00Z', created_at: '2026-12-01T08:00:00Z',
+  daily_limit: 0, emergency_minimum: 0, setup_completed_at: '2026-12-01T08:00:00Z', created_at: '2026-12-01T08:00:00Z', email_verified: true, two_step: false,
 };
 const accounts = [account({ id: 'crdb', name: 'CRDB' }), account({ id: 'mpesa', name: 'M-Pesa' })];
 const categories = [category({ id: 'other', name: 'Other' }), category({ id: 'food', name: 'Food' }), category({ id: 'income', name: 'Other income', direction: 'in' })];

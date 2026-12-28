@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { forgetDevice } from '@/lib/device';
+import { unlock } from '@/lib/lock';
 import { forgetShared } from '@/lib/shared';
 import { identityApi } from './api';
 import { useMe } from './queries';
@@ -18,5 +19,6 @@ export function useSignOut() {
     await client.cancelQueries();
     client.clear();
     await Promise.all([forgetShared(), forgetDevice(id)]);
+    unlock();
   }, [client, id, navigate]);
 }

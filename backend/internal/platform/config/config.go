@@ -2,6 +2,7 @@
 package config
 
 import (
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"net/netip"
@@ -16,7 +17,12 @@ type Config struct {
 	DatabaseURL   string
 	AllowedOrigin string
 	TrustedProxy  []string // addresses or ranges that may name the real client
+	SecretKey     []byte   // encrypts the secrets of two-step sign-in; empty leaves it out
+	Mail          Mail
 }
+
+// Mail is empty when nothing can be sent.
+type Mail struct{ Server, User, Password, From string }
 
 func (c Config) Production() bool { return c.Env == "production" }
 
@@ -55,6 +61,19 @@ func Load() (Config, error) {
 			break
 		}
 		cfg.TrustedProxy = append(cfg.TrustedProxy, proxy)
+	}
+	if raw := os.Getenv("SECRET_KEY"); raw != "" {
+		key, err := base64.StdEncoding.DecodeString(raw)
+		if err != nil || len(key) != 32 {
+			problems = append(problems, errors.New("SECRET_KEY must be 32 bytes in base64"))
+		}
+		cfg.SecretKey = key
+	}
+	if cfg.Mail.Server = os.Getenv("MAIL_SERVER"); cfg.Mail.Server != "" {
+		cfg.Mail.From, cfg.Mail.User, cfg.Mail.Password = required("MAIL_FROM"), os.Getenv("MAIL_USER"), os.Getenv("MAIL_PASSWORD")
+	}
+	if cfg.Production() {
+		required("SECRET_KEY")
 	}
 	return cfg, errors.Join(problems...)
 }

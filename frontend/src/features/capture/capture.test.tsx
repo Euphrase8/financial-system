@@ -14,7 +14,7 @@ import { draftOf, mergeOf, pasteSummary } from './messages';
 
 const me: Me = {
   id: 'u1', name: 'Asha Juma', email: 'asha@example.com', currency: 'TZS', time_zone: 'Africa/Dar_es_Salaam',
-  daily_limit: 0, emergency_minimum: 0, setup_completed_at: '2026-12-01T08:00:00Z', created_at: '2026-12-01T08:00:00Z',
+  daily_limit: 0, emergency_minimum: 0, setup_completed_at: '2026-12-01T08:00:00Z', created_at: '2026-12-01T08:00:00Z', email_verified: true, two_step: false,
 };
 const message = (over: Partial<Message> = {}, reading: Partial<Message['reading']> = {}): Message => ({
   id: 'm1', body: 'You paid TZS 8,000 to MAMA NEEMA <b>now</b>', created_at: '2026-12-27T10:05:00Z', kind: 'new', account_id: 'mpesa', to_account_id: '', category_id: 'food',
