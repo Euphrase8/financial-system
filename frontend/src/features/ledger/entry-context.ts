@@ -1,0 +1,18 @@
+import { createContext, use } from 'react';
+import type { Transaction } from './api';
+import type { Draft } from './entry';
+
+export interface EntryActions {
+  /** Opens the Add form, with some answers already known. */
+  add: (start?: Partial<Draft>) => void;
+  correct: (entry: Transaction) => void;
+  show: (entry: Transaction) => void;
+}
+
+export const EntryContext = createContext<EntryActions | null>(null);
+
+export function useEntries(): EntryActions {
+  const actions = use(EntryContext);
+  if (!actions) throw new Error('useEntries needs EntryProvider above it');
+  return actions;
+}

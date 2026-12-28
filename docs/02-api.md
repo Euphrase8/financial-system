@@ -48,6 +48,10 @@ POST /transactions
   "attachment_id": null, "message_id": null
 }
 ```
+The list takes `q`, `account_id`, `category_id`, `type`, `from`, `to`, `corrections=true`, `page` and `limit`, and adds `days` with the change of each whole day. With `account_id` each row has the `balance` after it. `GET /accounts?at=` gives the balances of a moment.
+`plan_item_id`, `period`, `distribution`, `attachment_id` and `message_id` are refused until the module that owns them exists.
+Accounts, categories and checks use their `client_id` as `id`. An account also takes `opening_balance` and `opening_on`.
+
 `type` is `income`, `expense` or `transfer`. `distribution` is only for income and cannot be more than its amount. A repeated `client_id` answers 200 with the first transaction instead of 201.
 
 ## Can I buy this?

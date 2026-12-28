@@ -56,6 +56,8 @@ interface ConfirmDialogProps {
   /** States the consequence. */
   children: ReactNode;
   confirmText: string;
+  /** Needed when the action itself is called Cancel. */
+  dismissText?: string;
   loadingText: string;
   successText: string;
   onConfirm: () => Promise<unknown>;
@@ -87,6 +89,7 @@ function ConfirmContent({
   title,
   children,
   confirmText,
+  dismissText = 'Cancel',
   loadingText,
   successText,
   onConfirm,
@@ -123,7 +126,7 @@ function ConfirmContent({
       )}
       <div className="mt-6 flex justify-end gap-2">
         <Alert.Cancel asChild>
-          <Button>Cancel</Button>
+          <Button>{dismissText}</Button>
         </Alert.Cancel>
         <Button
           variant="destructive"

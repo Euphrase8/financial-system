@@ -7,6 +7,10 @@ import { authApi } from '@/features/auth/api';
 import { RequireSession } from '@/features/identity/RequireSession';
 import { SettingsPage } from '@/features/identity/SettingsPage';
 import { InstallGate } from '@/features/install/InstallGate';
+import { AccountPage } from '@/features/ledger/AccountPage';
+import { AccountsPage } from '@/features/ledger/AccountsPage';
+import { ActivityPage } from '@/features/ledger/ActivityPage';
+import { SetupPage } from '@/features/ledger/SetupPage';
 import { ApiError } from '@/lib/api';
 import { SignedIn } from './SignedIn';
 import { brand } from './product';
@@ -38,10 +42,14 @@ const router = createBrowserRouter([
       {
         element: <RequireSession />,
         children: [
+          { path: '/setup', element: <SetupPage /> },
           {
             element: <SignedIn />,
             children: [
-              { path: '/', element: <Navigate to="/settings" replace /> },
+              { path: '/', element: <Navigate to="/accounts" replace /> },
+              { path: '/accounts', element: <AccountsPage /> },
+              { path: '/accounts/:id', element: <AccountPage /> },
+              { path: '/activity', element: <ActivityPage /> },
               { path: '/settings', element: <SettingsPage /> },
             ],
           },

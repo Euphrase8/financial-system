@@ -5,6 +5,14 @@ import { cn } from '@/lib/cn';
 import { overlay } from './Dialog';
 import { IconButton } from './IconButton';
 
+/** A panel made for typing marks its first field with `data-autofocus`. */
+function focusMarked(event: Event) {
+  const field = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('[data-autofocus]');
+  if (!field) return;
+  event.preventDefault();
+  field.focus();
+}
+
 interface SidePanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -23,6 +31,7 @@ export function SidePanel({ open, onOpenChange, title, children, footer, wide = 
         <Radix.Overlay className={overlay} />
         <Radix.Content
           aria-describedby={undefined}
+          onOpenAutoFocus={focusMarked}
           className={cn(
             'fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-line bg-surface text-sm text-ink shadow-float outline-none data-[state=closed]:animate-panel-out data-[state=open]:animate-panel-in',
             wide ? 'sm:max-w-2xl' : 'sm:max-w-md',
