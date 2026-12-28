@@ -18,7 +18,7 @@ export function SetupPage() {
   if (me.setup_completed_at) return <Navigate to="/" replace />;
   return (
     <main className="min-h-dvh bg-canvas pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-14">
+      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-16">
         <img src="/icon.svg" alt="" className="size-10 rounded-lg" />
         <h1 className="mt-6 mb-8 text-2xl font-semibold tracking-tight">Where is your money, {me.name.split(' ')[0]}?</h1>
         {data && <Setup existing={data} />}
@@ -82,7 +82,7 @@ function Setup({ existing }: { existing: Account[] }) {
           return (
             <label
               key={id}
-              className="grid cursor-pointer gap-5 rounded-lg border border-line p-4 text-muted transition-[border-color,box-shadow,color] duration-150 hover:border-control has-checked:border-accent has-checked:text-accent has-checked:shadow-[0_0_0_1px_var(--accent)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+              className="grid cursor-pointer gap-6 rounded-lg border border-line p-4 text-muted transition-[border-color,box-shadow,color] duration-150 hover:border-control has-checked:border-accent has-checked:text-accent has-checked:shadow-[0_0_0_1px_var(--accent)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
             >
               <input
                 type="checkbox"
@@ -100,7 +100,7 @@ function Setup({ existing }: { existing: Account[] }) {
         })}
       </div>
       {chosen.includes('other') && (
-        <div className="mt-5 max-w-sm">
+        <div className="mt-6 max-w-sm">
           <FormField label="Name of the other account">
             {(control) => <Input {...control} maxLength={60} value={otherName} onChange={(event) => setOtherName(event.target.value)} />}
           </FormField>
@@ -128,7 +128,7 @@ function Setup({ existing }: { existing: Account[] }) {
           id: 'balances',
           label: 'Balance in each, today',
           content: (
-            <div className="grid max-w-sm gap-5">
+            <div className="grid max-w-sm gap-6">
               {picked.map((provider) => (
                 <FormField key={provider.id} label={nameOf(provider)}>
                   {(control) => (
@@ -153,7 +153,7 @@ function Setup({ existing }: { existing: Account[] }) {
           id: 'limits',
           label: 'Your limits',
           content: (
-            <div className="grid max-w-sm gap-5">
+            <div className="grid max-w-sm gap-6">
               <FormField label="Daily limit" hint="What you plan to spend on an ordinary day">
                 {(control) => <MoneyInput {...control} currency={me.currency} placeholder="0" value={limit} onChange={setLimit} />}
               </FormField>

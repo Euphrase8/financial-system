@@ -32,7 +32,7 @@ export function MoneySettings({ me }: { me: Me }) {
   };
 
   return (
-    <form noValidate onSubmit={submit} className="grid gap-5">
+    <form noValidate onSubmit={submit} className="grid gap-6">
       <FormField label="Name" error={errors.name}>
         {(control) => <Input {...control} autoComplete="name" maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />}
       </FormField>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { cn } from '@/lib/cn';
+import { fieldLook } from './field-look';
 
 type TextareaProps = Omit<ComponentProps<'textarea'>, 'ref'> & { ref?: (element: HTMLTextAreaElement | null) => void };
 
@@ -28,7 +29,8 @@ export function Textarea({ className, maxLength, onChange, ref, ...props }: Text
           onChange?.(event);
         }}
         className={cn(
-          'block field-sizing-content max-h-80 min-h-24 w-full min-w-0 resize-none rounded-[min(var(--corner),12px)] border border-control bg-surface px-3 py-2.5 text-base leading-6 placeholder:text-muted disabled:opacity-50 aria-invalid:border-danger sm:py-2 sm:text-sm',
+          fieldLook,
+          'block field-sizing-content max-h-80 min-h-24 w-full min-w-0 resize-none rounded-[min(var(--corner),12px)] px-3.5 py-3 leading-6 sm:px-3 sm:py-2 sm:leading-6',
           near && 'pb-7 sm:pb-7',
           className,
         )}

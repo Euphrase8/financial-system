@@ -1,6 +1,6 @@
 import { Download, EllipsisVertical, Share, SquarePlus, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { BrandScene } from '@/components/motion/BrandScene';
+import { MonthBars } from '@/components/motion/MonthScene';
 import { SuccessCheck } from '@/components/motion/SuccessCheck';
 import { Button } from '@/components/ui/Button';
 import { toast } from '@/components/ui/toast';
@@ -37,7 +37,7 @@ const steps: Record<Exclude<Device, 'desktop'>, Step[]> = {
 
 function Steps({ items }: { items: Step[] }) {
   return (
-    <ol className="grid gap-5">
+    <ol className="grid gap-6">
       {items.map(({ icon: Icon, text }, index) => (
         <li
           key={text}
@@ -85,15 +85,17 @@ export function InstallGate({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative isolate flex min-h-dvh flex-col bg-brand text-brand-ink">
-      <BrandScene className="-z-10" />
-      <header className="flex flex-1 flex-col justify-end gap-4 px-6 pt-[max(2.5rem,env(safe-area-inset-top))] pb-8">
-        <img src="/icon.svg" alt="" className="size-16 animate-enter rounded-2xl" />
-        <h1 className="max-w-sm animate-enter text-4xl leading-[1.1] font-semibold tracking-tight text-balance [animation-delay:80ms]">
+      <header className="flex flex-1 flex-col px-6 pt-[max(2rem,env(safe-area-inset-top))]">
+        <img src="/icon.svg" alt="" className="-ml-3 size-14 animate-enter" />
+        <h1 className="mt-4 max-w-sm animate-enter text-4xl leading-[1.1] font-semibold tracking-tight text-balance [animation-delay:80ms]">
           {brand.headline}
         </h1>
+        <div className="relative mt-8 min-h-24 flex-1">
+          <MonthBars className="absolute inset-0" />
+        </div>
       </header>
-      <main className="animate-enter rounded-t-3xl bg-surface px-6 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-hero">
-        <div className="mx-auto grid max-w-md gap-7">
+      <main className="relative -mt-4 animate-enter rounded-t-3xl bg-surface px-6 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-hero">
+        <div className="mx-auto grid max-w-md gap-8">
           {isInstalled ? (
             <div role="status" className="grid justify-items-center gap-4 py-4 text-center">
               <SuccessCheck />

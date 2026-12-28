@@ -94,7 +94,7 @@ function CheckSteps({ account, close }: { account: Account; close: () => void })
   return (
     <form
       noValidate
-      className="grid gap-5"
+      className="grid gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         if (actual === '') return setError('Type the balance');

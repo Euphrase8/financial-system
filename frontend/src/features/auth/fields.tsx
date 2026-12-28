@@ -1,36 +1,47 @@
-import { ArrowRight, Eye, EyeOff } from 'lucide-react';
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { ArrowRight, LockKeyhole, type LucideIcon } from 'lucide-react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { FormField, Input } from '@/components/ui/FormField';
-import { IconButton } from '@/components/ui/IconButton';
-import { cn } from '@/lib/cn';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 
-const large = 'h-12 rounded-lg px-3.5 sm:h-12 sm:text-[15px] transition-colors';
+/** Brand pages have room for larger fields than the work screens. */
+const large = 'h-13 rounded-xl pl-11 sm:h-12 sm:pl-11 sm:text-[15px]';
 
 type FieldProps = Omit<ComponentProps<'input'>, 'id'> & { label: string; error?: string; hint?: string };
 
-export function TextField({ label, error, hint, ...props }: FieldProps) {
+function WithIcon({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <div className="group/field relative">
+      {children}
+      <Icon
+        aria-hidden
+        size={18}
+        strokeWidth={1.75}
+        className="pointer-events-none absolute inset-y-0 left-4 my-auto text-muted transition-colors group-focus-within/field:text-accent"
+      />
+    </div>
+  );
+}
+
+export function TextField({ label, error, hint, icon, ...props }: FieldProps & { icon: LucideIcon }) {
   return (
     <FormField label={label} error={error} hint={hint}>
-      {(control) => <Input {...control} {...props} className={large} />}
+      {(control) => (
+        <WithIcon icon={icon}>
+          <Input {...control} {...props} className={large} />
+        </WithIcon>
+      )}
     </FormField>
   );
 }
 
 export function PasswordField({ label, error, hint, ...props }: FieldProps) {
-  const [visible, setVisible] = useState(false);
   return (
     <FormField label={label} error={error} hint={hint}>
       {(control) => (
-        <div className="relative">
-          <Input {...control} {...props} type={visible ? 'text' : 'password'} className={cn(large, 'pr-12')} />
-          <IconButton
-            icon={visible ? EyeOff : Eye}
-            label={visible ? 'Hide password' : 'Show password'}
-            className="absolute top-0.5 right-0.5 sm:size-11"
-            onClick={() => setVisible((current) => !current)}
-          />
-        </div>
+        <WithIcon icon={LockKeyhole}>
+          <PasswordInput {...control} {...props} className={large} />
+        </WithIcon>
       )}
     </FormField>
   );
@@ -39,7 +50,7 @@ export function PasswordField({ label, error, hint, ...props }: FieldProps) {
 export function Heading({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <header className="mb-8">
-      <h1 tabIndex={-1} className="text-[28px] leading-tight font-semibold tracking-tight outline-none">
+      <h1 tabIndex={-1} className="text-[28px] leading-tight sm:text-[32px] font-semibold tracking-tight outline-none">
         {title}
       </h1>
       {children && <p className="mt-2 text-[15px] leading-6 text-muted">{children}</p>}
@@ -73,7 +84,7 @@ export function SubmitButton({ loading, loadingText, children }: SubmitButtonPro
       iconMotion="forward"
       loading={loading}
       loadingText={loadingText}
-      className="mt-1 w-full"
+      className="h-13 w-full rounded-xl sm:h-12"
     >
       {children}
     </Button>

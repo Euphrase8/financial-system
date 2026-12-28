@@ -70,12 +70,12 @@ export function SearchBar({ label, value, onSearch, loading = false, folding = f
       <div
         inert={folded}
         className={cn(
-          'absolute inset-0 overflow-hidden rounded-control border border-control bg-surface transition-[clip-path,opacity,border-color]',
-          'focus-within:border-accent focus-within:shadow-[0_0_0_1px_var(--accent)]',
+          'absolute inset-0 overflow-hidden rounded-control border border-control bg-surface transition-[clip-path,opacity,border-color,box-shadow] hover:border-ink',
+          'focus-within:border-accent focus-within:shadow-field',
           ease,
           folded
             ? cn('opacity-0', side === 'right' ? '[clip-path:inset(0_0_0_calc(100%-36px))]' : '[clip-path:inset(0_calc(100%-36px)_0_0)]')
-            : '[clip-path:inset(-2px)]',
+            : '[clip-path:inset(-4px)]',
         )}
       >
         <input

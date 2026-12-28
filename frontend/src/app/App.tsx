@@ -29,7 +29,7 @@ function AuthPage() {
   };
   return (
     <Suspense>
-      <AuthRoutes api={authApi} brand={brand} layout="immersive" onSignedIn={enter} />
+      <AuthRoutes api={authApi} brand={brand} layout="month" onSignedIn={enter} />
     </Suspense>
   );
 }

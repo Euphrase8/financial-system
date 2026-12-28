@@ -1,13 +1,16 @@
 import { Check } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { BrandScene } from '@/components/motion/BrandScene';
+import { MonthScene } from '@/components/motion/MonthScene';
 import { cn } from '@/lib/cn';
 import { AccessIllustration } from './AccessIllustration';
 
-export type AuthLayout = 'split' | 'card' | 'spotlight' | 'immersive';
+export type AuthLayout = 'split' | 'card' | 'spotlight' | 'month';
 
 export interface AuthBrand {
   name: string;
+  /** Address of the app icon, shown beside the name. */
+  mark?: string;
   /** Logo for light backgrounds. The name is set in type when missing. */
   logo?: ReactNode;
   /** Logo for dark panels and photographs. */
@@ -37,7 +40,10 @@ interface AuthShellProps {
 function Logo({ brand, onDark = false }: { brand: AuthBrand; onDark?: boolean }) {
   return (
     (onDark ? brand.logoOnDark : brand.logo) ?? (
-      <span className="text-lg font-semibold tracking-tight">{brand.name}</span>
+      <span className="flex items-center gap-3 text-base font-semibold tracking-tight">
+        {brand.mark && <img src={brand.mark} alt="" className="size-9 rounded-lg" />}
+        {brand.name}
+      </span>
     )
   );
 }
@@ -146,21 +152,27 @@ export function AuthShell({ layout, brand, step, recovery = false, tools, footer
     );
   }
 
-  if (layout === 'immersive') {
+  if (layout === 'month') {
     return (
-      <div className="relative isolate flex min-h-dvh flex-col bg-brand text-brand-ink lg:flex-row">
-        <div className="absolute inset-0 -z-10">
-          <Backdrop brand={brand} />
-        </div>
-        <aside className="flex flex-1 flex-col justify-between gap-16 p-6 sm:p-10 xl:p-14">
-          <Logo brand={brand} onDark />
-          <div className="hidden lg:block">
+      <div className="flex min-h-dvh flex-col bg-canvas lg:flex-row">
+        <aside className="relative isolate h-[24svh] max-h-60 min-h-44 shrink-0 overflow-hidden rounded-b-3xl bg-brand text-brand-ink lg:order-2 lg:sticky lg:top-4 lg:m-4 lg:ml-0 lg:h-[calc(100dvh-2rem)] lg:max-h-none lg:flex-1 lg:rounded-3xl">
+          <MonthScene className="-z-10" />
+          {/* The icon is as dark as the panel, so only its lines show. They start where the form does. */}
+          <div className="pr-6 pl-4 pt-[max(1.5rem,env(safe-area-inset-top))] lg:hidden">
+            <Logo brand={brand} onDark />
+          </div>
+          <div className="hidden p-12 lg:block">
             <Message brand={brand} />
           </div>
         </aside>
-        <main className="flex flex-1 animate-enter flex-col items-center gap-8 rounded-t-3xl bg-surface px-6 py-10 text-ink shadow-hero lg:m-4 lg:w-[500px] lg:flex-none lg:rounded-3xl lg:px-12">
-          {tools && <div className="self-end">{tools}</div>}
-          <div className="flex w-full flex-1 justify-center lg:items-center">{form}</div>
+        <main className="flex flex-1 flex-col px-6 pt-10 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-12 lg:w-[44%] lg:max-w-[640px] lg:flex-none lg:py-12">
+          <div className="mx-auto flex w-full max-w-[400px] items-center justify-between gap-4">
+            <div className="max-lg:hidden">
+              <Logo brand={brand} />
+            </div>
+            {tools}
+          </div>
+          <div className="flex flex-1 justify-center lg:items-center lg:py-12">{form}</div>
           {foot}
         </main>
       </div>

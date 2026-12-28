@@ -55,10 +55,10 @@ export function MoneyShell({ areas, name, onAdd, children }: MoneyShellProps) {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
       >
-        <ul className="mx-auto flex h-16 max-w-lg items-stretch">
+        <div className="mx-auto flex h-16 max-w-lg items-stretch">
           <Tabs areas={areas} shown={areas.slice(0, half)} />
           {onAdd && (
-            <li className="flex flex-1 items-center justify-center">
+            <div className="flex w-20 items-center justify-center">
               <button
                 type="button"
                 aria-label="Add"
@@ -67,10 +67,10 @@ export function MoneyShell({ areas, name, onAdd, children }: MoneyShellProps) {
               >
                 <Plus aria-hidden size={26} strokeWidth={2} />
               </button>
-            </li>
+            </div>
           )}
           <Tabs areas={areas} shown={areas.slice(half)} />
-        </ul>
+        </div>
       </nav>
     </div>
   );
@@ -78,7 +78,7 @@ export function MoneyShell({ areas, name, onAdd, children }: MoneyShellProps) {
 
 function Tabs({ areas, shown }: { areas: NavArea[]; shown: NavArea[] }) {
   const { area: current } = useCurrent(areas);
-  return shown.map((area) => {
+  const tabs = shown.map((area) => {
     const { label, to, icon: Icon } = area;
     return (
       <li key={to} className="flex flex-1">
@@ -96,4 +96,6 @@ function Tabs({ areas, shown }: { areas: NavArea[]; shown: NavArea[] }) {
       </li>
     );
   });
+  // Equal halves keep the Add button in the middle whatever the number of areas.
+  return <ul className="flex flex-1">{tabs}</ul>;
 }

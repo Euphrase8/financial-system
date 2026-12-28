@@ -52,7 +52,7 @@ export function MoneyInput({
       {currency && (
         <span
           id={currencyId}
-          className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-base text-muted sm:text-[13px]"
+          className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-base text-muted sm:left-3 sm:text-[13px]"
         >
           {currency}
         </span>

@@ -19,6 +19,7 @@
 - Attempts are counted in the memory of the one API process. More than one process needs a shared store.
 - An opening balance is dated at the start of its day. The Add form warns when an entry is from before it.
 - `/` opens Accounts until Home exists in Module 06.
+- Sign-in and install screens show a month of bars, what is left on each day. All fields share one look in `field-look.ts`.
 - Sign-up signs the person in at once. Email verification comes in Module 11.
 - Sign-up says when an email is already used, because there is no email to say it privately yet.
 
@@ -37,4 +38,5 @@
 | Known vulnerabilities | `govulncheck ./...`, `npm ci` audit | none | 2026-12-28 |
 | Web types, lint, 102 tests, build | see `AGENTS.md` | passed | 2026-12-28 |
 | Setup, expense in 3 taps, transfer preview, correction, balance check, statement | browser, 390x844 and 1366x820, light and dark | passed | 2026-12-28 |
+| New sign-in design: sign in, focused field, forms, install screen | browser, 360x640, 390x844 and 1366x820 | passed | 2026-12-28 |
 | Sign up, set daily limit, reload | browser, 390x844 and 1366x820, light and dark | passed | 2026-12-28 |

@@ -44,7 +44,7 @@ function FrameSkeleton() {
         <Skeleton className="w-28" />
         <Skeleton className="w-20" />
       </div>
-      <div className="grid flex-1 content-start gap-5 p-6">
+      <div className="grid flex-1 content-start gap-6 p-6">
         <Skeleton className="h-6 w-28" />
         <Skeleton className="h-10 w-56" />
         <Skeleton />

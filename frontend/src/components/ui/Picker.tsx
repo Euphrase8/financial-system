@@ -2,6 +2,7 @@ import * as Radix from '@radix-ui/react-popover';
 import { ChevronDown, X, type LucideIcon } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { fieldLook } from './field-look';
 import type { ControlProps } from './FormField';
 
 /** What every picker accepts. Spread the `control` from FormField, or give `aria-label`. */
@@ -55,7 +56,8 @@ export function Picker({
             aria-controls={open ? panel : undefined}
             disabled={disabled}
             className={cn(
-              'flex h-11 w-full min-w-0 items-center gap-2 rounded-control border border-control bg-surface pr-9 pl-3 text-left text-base transition-[border-color,box-shadow] duration-150 hover:border-ink disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger data-[state=open]:border-accent data-[state=open]:shadow-[0_0_0_1px_var(--accent)] sm:h-9 sm:text-sm',
+              fieldLook,
+              'flex h-12 w-full min-w-0 items-center gap-2 pr-10 pl-3.5 text-left data-[state=open]:border-accent data-[state=open]:shadow-field sm:h-10 sm:pl-3',
               clearable && 'pr-16',
             )}
             {...aria}

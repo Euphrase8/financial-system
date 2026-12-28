@@ -34,14 +34,14 @@ export function CodeInput({ value, onChange, error, accepted = false, disabled }
             autoComplete="one-time-code"
             className="absolute inset-0 z-10 size-full cursor-text bg-transparent text-base text-transparent caret-transparent outline-none selection:bg-transparent"
           />
-          <div aria-hidden className="grid grid-cols-6 gap-2 sm:gap-2.5">
+          <div aria-hidden className="grid grid-cols-6 gap-2">
             {Array.from({ length: CODE_LENGTH }, (_, index) => (
               <span
                 key={index}
                 className={cn(
-                  'grid h-14 place-items-center rounded-lg border border-control text-xl font-semibold tabular-nums transition-colors',
+                  'grid h-14 place-items-center rounded-xl border border-control bg-surface text-xl font-semibold tabular-nums transition-[border-color,box-shadow]',
                   index === Math.min(value.length, CODE_LENGTH - 1) &&
-                    'group-focus-within:border-accent group-focus-within:ring-2 group-focus-within:ring-accent/25',
+                    'group-focus-within:border-accent group-focus-within:shadow-field',
                   error && 'border-danger',
                   accepted && 'border-success text-success',
                 )}

@@ -43,7 +43,7 @@ function Statement({ account }: { account: Account }) {
           <h1 className="min-w-0 truncate text-lg font-semibold">{account.name}</h1>
           <AccountMenu account={account} />
         </div>
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
           <div>
             <p className={cn('text-[36px] leading-none font-semibold tracking-tight tabular-nums', account.balance < 0 && 'text-danger')}>
               <span className="mr-2 text-base font-medium text-muted">{me.currency}</span>

@@ -129,17 +129,17 @@ export function Wizard({ label, steps, finishText, loadingText, successText, onF
         className="mt-8"
       >
         <div key={step.id} className={back ? 'animate-previous' : 'animate-next'}>
-          <h2 ref={heading} tabIndex={-1} className="mb-5 text-base font-semibold outline-none">
+          <h2 ref={heading} tabIndex={-1} className="mb-6 text-base font-semibold outline-none">
             {step.label}
           </h2>
           {step.content}
         </div>
         {error && (
-          <p role="alert" className="mt-5 text-danger">
+          <p role="alert" className="mt-6 text-danger">
             {error}
           </p>
         )}
-        <div className="mt-8 flex items-center justify-between gap-2 border-t border-line pt-5">
+        <div className="mt-8 flex items-center justify-between gap-2 border-t border-line pt-6">
           {at > 0 ? (
             <Button variant="ghost" icon={ArrowLeft} iconMotion="back" disabled={state !== 'idle'} onClick={() => go(at - 1)}>
               Back

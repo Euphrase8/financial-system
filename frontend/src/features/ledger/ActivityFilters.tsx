@@ -56,7 +56,7 @@ export function ActivityFilters({ value, onChange, timeZone }: ActivityFiltersPr
       >
         <form
           id="activity-filters"
-          className="grid gap-5"
+          className="grid gap-6"
           onSubmit={(event) => {
             event.preventDefault();
             onChange(draft);

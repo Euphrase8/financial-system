@@ -35,7 +35,7 @@ export function EntryFields({ draft, errors, accounts, categories, correcting, c
   const short = correcting ? undefined : belowZero(draft, accounts);
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-6">
       <FormField label="Amount" error={errors.amount}>
         {(control) => (
           <MoneyInput
@@ -113,7 +113,7 @@ function RecentAmounts({ draft, onPick }: { draft: Draft; onPick: (amount: strin
   const amounts = recent(data?.pages[0]?.data ?? [], ({ amount }) => amount, 4);
   if (amounts.length === 0 || draft.amount !== '') return null;
   return (
-    <ul aria-label="Recent amounts" className="-mt-2 flex animate-fade-in flex-wrap justify-end gap-x-5">
+    <ul aria-label="Recent amounts" className="-mt-2 flex animate-fade-in flex-wrap justify-end gap-x-6">
       {amounts.map((amount) => (
         <li key={amount}>
           <button type="button" onClick={() => onPick(fromMinor(amount))} className="h-9 text-[13px] font-medium text-accent tabular-nums hover:text-accent-hover">
@@ -157,7 +157,7 @@ function More({ draft, errors, change }: PartProps & { errors: DraftErrors }) {
         <ChevronDown aria-hidden size={16} strokeWidth={1.75} className={cn('transition-transform duration-200', open && 'rotate-180')} />
       </button>
       {open && (
-        <div id={id} className="mt-3 grid animate-fade-in gap-5">
+        <div id={id} className="mt-3 grid animate-fade-in gap-6">
           {draft.type === 'expense' && <Fee draft={draft} error={errors.fee} change={change} />}
           {!transfer && (
             <FormField label={draft.type === 'income' ? 'From whom' : 'Paid to'} error={errors.payee}>

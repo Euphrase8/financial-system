@@ -48,7 +48,7 @@ export function EntryList({ pages, statement = false, more }: EntryListProps) {
         </section>
       ))}
       {more && (
-        <div className="grid place-items-center p-5">
+        <div className="grid place-items-center p-6">
           <Button loading={more.loading} loadingText="Loading" onClick={more.load}>
             Show older
           </Button>

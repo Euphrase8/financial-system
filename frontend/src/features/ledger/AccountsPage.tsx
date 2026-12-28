@@ -46,7 +46,7 @@ export function AccountsPage() {
       {!data && error && <ErrorState message={error.message} onRetry={() => void refetch()} />}
       {data && open.length === 0 && <EmptyState art="directory" title="No accounts yet" />}
       {open.length > 0 && (
-        <section aria-label="Total" className={cn('grid gap-6 px-4 py-7 sm:px-6', canSplit && 'lg:grid-cols-2 lg:items-center lg:gap-12')}>
+        <section aria-label="Total" className={cn('grid gap-6 px-4 py-8 sm:px-6', canSplit && 'lg:grid-cols-2 lg:items-center lg:gap-12')}>
           <div>
             <p className="text-[13px] text-muted">Money in all accounts</p>
             <p className={cn('mt-2 text-[36px] leading-none font-semibold tracking-tight tabular-nums', total < 0 && 'text-danger')}>

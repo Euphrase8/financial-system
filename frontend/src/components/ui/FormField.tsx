@@ -1,5 +1,6 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { fieldLook } from './field-look';
 
 export interface ControlProps {
   id: string;
@@ -21,7 +22,7 @@ export function FormField({ label, error, hint, required, children }: FormFieldP
   const messageId = `${id}-message`;
   const message = error ?? hint;
   return (
-    <div className="grid gap-1.5">
+    <div className="grid gap-2">
       <label htmlFor={id} className="text-[13px] font-medium">
         {label}
         {required && (
@@ -48,7 +49,8 @@ export function Input({ className, ...props }: ComponentProps<'input'>) {
   return (
     <input
       className={cn(
-        'h-11 w-full min-w-0 rounded-control border border-control bg-surface px-3 text-base placeholder:text-muted disabled:opacity-50 aria-invalid:border-danger sm:h-9 sm:text-sm',
+        fieldLook,
+        'h-12 w-full min-w-0 px-3.5 sm:h-10 sm:px-3',
         className,
       )}
       {...props}

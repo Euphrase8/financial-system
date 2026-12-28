@@ -9,7 +9,7 @@ import { useAction } from './use-action';
 export const overlay =
   'fixed inset-0 z-40 bg-brand/40 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in';
 export const panel =
-  'fixed inset-x-3 top-3 z-50 mx-auto max-h-[calc(100dvh-1.5rem)] max-w-md overflow-y-auto rounded-lg border border-line bg-surface p-5 text-sm text-ink shadow-float outline-none data-[state=closed]:animate-drop-out data-[state=open]:animate-drop-in sm:top-6 sm:max-h-[calc(100dvh-3rem)] sm:p-6';
+  'fixed inset-x-3 top-3 z-50 mx-auto max-h-[calc(100dvh-1.5rem)] max-w-md overflow-y-auto rounded-lg border border-line bg-surface p-6 text-sm text-ink shadow-float outline-none data-[state=closed]:animate-drop-out data-[state=open]:animate-drop-in sm:top-6 sm:max-h-[calc(100dvh-3rem)] sm:p-6';
 
 /** Forms start in their first field instead of on the close button. */
 function focusFirstField(event: Event) {
@@ -35,7 +35,7 @@ export function Dialog({ open, onOpenChange, title, children }: DialogProps) {
       <Radix.Portal>
         <Radix.Overlay className={overlay} />
         <Radix.Content aria-describedby={undefined} onOpenAutoFocus={focusFirstField} className={panel}>
-          <div className="mb-5 flex items-center justify-between gap-4">
+          <div className="mb-6 flex items-center justify-between gap-4">
             <Radix.Title className="text-base font-semibold">{title}</Radix.Title>
             <Radix.Close asChild>
               <IconButton icon={X} label="Close" motion="turn" className="-mr-2" />

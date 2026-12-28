@@ -29,7 +29,7 @@
   --brand: #0a0f1e;
   --brand-ink: #ffffff;
   --brand-muted: #b4bccd;
-  --brand-glow: #4f7cff;
+  --brand-glow: #34c26e;
   color-scheme: light;
 }
 
@@ -69,7 +69,7 @@
   --primary: var(--accent);
   --primary-hover: var(--accent-hover);
   --primary-ink: var(--accent-ink);
-  --corner: 6px;
+  --corner: 10px;
   --tint: 10%;
 }
 [data-theme='dark'] {
@@ -150,6 +150,7 @@
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
+  --shadow-field: 0 0 0 1px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
   --shadow-float: 0 4px 16px rgb(0 0 0 / 0.08);
   --shadow-hero: 0 24px 80px rgb(10 15 30 / 0.1);
 
@@ -346,6 +347,16 @@
       animation-range: entry 10% cover 45%;
     }
   }
+}
+
+/* Keeps the field's own colors when the browser fills it in. */
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  transition:
+    background-color 99999s,
+    border-color 150ms,
+    box-shadow 150ms;
 }
 
 @layer base {

@@ -37,14 +37,14 @@ export function SidePanel({ open, onOpenChange, title, children, footer, wide = 
             wide ? 'sm:max-w-2xl' : 'sm:max-w-md',
           )}
         >
-          <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line pr-3 pl-5">
+          <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line pr-2 pl-4 sm:pr-4 sm:pl-6">
             <Radix.Title className="truncate text-base font-semibold">{title}</Radix.Title>
             <Radix.Close asChild>
               <IconButton icon={X} label="Close" motion="turn" />
             </Radix.Close>
           </header>
-          <div className="scroll-y min-h-0 flex-1 p-5">{children}</div>
-          {footer && <footer className="flex shrink-0 justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>}
+          <div className="scroll-y min-h-0 flex-1 px-4 py-6 sm:px-6">{children}</div>
+          {footer && <footer className="flex shrink-0 justify-end gap-2 border-t border-line px-4 py-3 sm:px-6">{footer}</footer>}
         </Radix.Content>
       </Radix.Portal>
     </Radix.Root>

@@ -60,7 +60,7 @@ function Fields({ account, onDone }: { account?: Account; onDone: () => void }) 
   return (
     <form
       noValidate
-      className="grid gap-5"
+      className="grid gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         if (name.trim() === '') return setErrors({ name: 'Name the account' });

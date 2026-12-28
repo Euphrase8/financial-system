@@ -66,7 +66,7 @@ export function EntryDetail({ entry, open, onOpenChange }: EntryDetailProps) {
           <Amount entry={entry} currency={me.currency} />
         </p>
         {entry.voided_at && <p className="mt-3 font-medium text-danger">Cancelled {momentText(entry.voided_at, me.time_zone)}</p>}
-        <dl className="mt-7 divide-y divide-line border-y border-line">
+        <dl className="mt-8 divide-y divide-line border-y border-line">
           {rows
             .filter(([, value]) => value)
             .map(([name, value]) => (

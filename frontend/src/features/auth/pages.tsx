@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Mail, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -91,9 +91,10 @@ export function SignInPage({ api, productName, onSignedIn }: SignInPageProps) {
   return (
     <>
       <Heading title="Welcome back">Sign in to {productName}</Heading>
-      <form noValidate className="grid gap-5" onSubmit={(event) => void submit(event)}>
+      <form noValidate className="grid gap-6" onSubmit={(event) => void submit(event)}>
         <TextField
           label="Email"
+          icon={Mail}
           type="email"
           autoComplete="username"
           error={errors.email?.message}
@@ -246,10 +247,11 @@ export function RegisterPage({ submit: send, onRegistered }: RegisterPageProps) 
   return (
     <>
       <Heading title="Create your account" />
-      <form noValidate className="grid gap-5" onSubmit={(event) => void submit(event)}>
-        <TextField label="Full name" autoComplete="name" error={errors.name?.message} {...register('name')} />
+      <form noValidate className="grid gap-6" onSubmit={(event) => void submit(event)}>
+        <TextField label="Full name" icon={UserRound} autoComplete="name" error={errors.name?.message} {...register('name')} />
         <TextField
           label="Email"
+          icon={Mail}
           type="email"
           autoComplete="username"
           error={errors.email?.message}
@@ -313,9 +315,10 @@ export function ForgotPasswordPage({ submit: send }: { submit: NonNullable<AuthA
   return (
     <>
       <Heading title="Reset your password">We'll email you a link to choose a new one.</Heading>
-      <form noValidate className="grid gap-5" onSubmit={(event) => void submit(event)}>
+      <form noValidate className="grid gap-6" onSubmit={(event) => void submit(event)}>
         <TextField
           label="Email"
+          icon={Mail}
           type="email"
           autoComplete="username"
           error={errors.email?.message}
@@ -367,7 +370,7 @@ export function ResetPasswordPage({ submit: send }: { submit: NonNullable<AuthAp
   return (
     <>
       <Heading title="Choose a new password" />
-      <form noValidate className="grid gap-5" onSubmit={(event) => void submit(event)}>
+      <form noValidate className="grid gap-6" onSubmit={(event) => void submit(event)}>
         <PasswordField
           label="New password"
           autoComplete="new-password"

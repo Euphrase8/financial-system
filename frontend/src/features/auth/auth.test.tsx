@@ -39,7 +39,7 @@ async function signIn() {
 const needsCode = { status: 'code_required', challenge: 'c1', destination: 'a***@example.com' } as const;
 
 describe('auth pages', () => {
-  it.each<AuthLayout>(['split', 'card', 'spotlight', 'immersive'])('signs in with the %s layout', async (layout) => {
+  it.each<AuthLayout>(['split', 'card', 'spotlight', 'month'])('signs in with the %s layout', async (layout) => {
     const { api, onSignedIn } = setup({}, '/auth/sign-in', layout);
     await signIn();
     expect(await screen.findByRole('status')).toHaveTextContent("You're signed in");

@@ -2,7 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/Button';
-import { FormField, Input } from '@/components/ui/FormField';
+import { FormField } from '@/components/ui/FormField';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { toast } from '@/components/ui/toast';
 import { messageFor, newPassword } from '@/features/auth/api';
 import { ApiError } from '@/lib/api';
@@ -32,14 +33,14 @@ export function PasswordForm({ email }: { email: string }) {
   });
 
   return (
-    <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-5">
+    <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-6">
       {/* Tells password managers which account this is. */}
       <input type="text" hidden readOnly autoComplete="username" value={email} />
       <FormField label="Current password" error={errors.current?.message}>
-        {(control) => <Input {...control} type="password" autoComplete="current-password" {...register('current')} />}
+        {(control) => <PasswordInput {...control} autoComplete="current-password" {...register('current')} />}
       </FormField>
       <FormField label="New password" hint="At least 12 characters" error={errors.new?.message}>
-        {(control) => <Input {...control} type="password" autoComplete="new-password" {...register('new')} />}
+        {(control) => <PasswordInput {...control} autoComplete="new-password" {...register('new')} />}
       </FormField>
       {errors.root && (
         <p role="alert" className="text-danger">

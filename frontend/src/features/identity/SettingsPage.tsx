@@ -8,7 +8,8 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Dialog';
-import { FormField, Input } from '@/components/ui/FormField';
+import { FormField } from '@/components/ui/FormField';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { RadioGroup } from '@/components/ui/Radio';
 import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api';
@@ -22,7 +23,7 @@ import { useSignOut } from './useSignOut';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-4 border-b border-line py-7 last:border-b-0 md:grid-cols-[200px_minmax(0,420px)] md:gap-10">
+    <section className="grid gap-4 border-b border-line py-8 last:border-b-0 md:grid-cols-[200px_minmax(0,420px)] md:gap-12">
       <h2 className="text-sm font-semibold">{title}</h2>
       <div className="min-w-0">{children}</div>
     </section>
@@ -114,7 +115,7 @@ function DeleteAccount({ open, onOpenChange }: { open: boolean; onOpenChange: (o
       field={
         <FormField label="Your password">
           {(control) => (
-            <Input {...control} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+            <PasswordInput {...control} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
           )}
         </FormField>
       }
