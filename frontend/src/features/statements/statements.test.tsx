@@ -71,6 +71,21 @@ test('exports the statement that is on screen', async () => {
   save.mockRestore();
 });
 
+test('a phone chooses a format in a sheet and sees the file being made', async () => {
+  const save = vi.spyOn(files, 'save').mockImplementation(() => undefined);
+  const media = window.matchMedia;
+  window.matchMedia = vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as unknown as MediaQueryList);
+  open('/statements', { 'GET /statements/account/export': () => new Response('x', { headers: { 'Content-Disposition': 'attachment; filename="CRDB.xlsx"' } }) });
+  await userEvent.click(await screen.findByRole('button', { name: 'Export' }));
+  await userEvent.click(await screen.findByRole('button', { name: /Excel/ }));
+  expect(await screen.findByText('Making your Excel')).toBeVisible();
+  expect(await screen.findByText('Your Excel is ready')).toBeVisible();
+  expect(save).toHaveBeenCalledWith(expect.any(File), 'CRDB.xlsx');
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  window.matchMedia = media;
+  save.mockRestore();
+});
+
 test('a refused file says why', async () => {
   serve({ 'GET /statements/all/export': () => refuse(429, 'Too many attempts.') });
   await expect(apiFile('/statements/all/export')).rejects.toThrow(ApiError);

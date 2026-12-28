@@ -1,5 +1,6 @@
 import { Download, FileSpreadsheet, Printer } from 'lucide-react';
 import { useRef } from 'react';
+import { ExportIcon } from '@/components/motion/ExportIcon';
 import { Button } from '@/components/ui/Button';
 import { Menu, MenuItem, MenuSeparator } from '@/components/ui/Menu';
 import { toast } from '@/components/ui/toast';
@@ -30,7 +31,7 @@ export function ExportMenu({ all, results, selected, onExport }: ExportMenuProps
   return (
     <Menu
       trigger={
-        <Button icon={Download} iconMotion="down" state={state} loadingText="Exporting" successText="Exported">
+        <Button icon={Download} iconMotion="down" busyIcon={<ExportIcon />} state={state} loadingText="Exporting" successText="Exported">
           Export
         </Button>
       }

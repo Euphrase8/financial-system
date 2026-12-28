@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { DataTable, type Column } from '@/components/shared/DataTable';
 import { EmptyState } from '@/components/shared/States';
 import { useMe } from '@/features/identity/queries';
@@ -15,7 +16,7 @@ interface Numbered {
 /** These wait for a wider screen, and empty ones are left out. The files always have every column. */
 const later = ['reference', 'note', 'source', 'from', 'to'];
 
-export function ReportView({ report }: { report: Report }) {
+export function ReportView({ report, action }: { report: Report; /** Below the totals. */ action?: ReactNode }) {
   const zone = useMe().time_zone;
   const wide = useWide();
   const { summary, rows, row_count, totals, columns } = report;
@@ -38,6 +39,7 @@ export function ReportView({ report }: { report: Report }) {
           </div>
         ))}
       </dl>
+      {action && <div className="border-b border-line px-4 py-3 sm:px-6 print:hidden">{action}</div>}
       {rows.length === 0 && <EmptyState art="activity" title="Nothing in this period" />}
       {rows.length > 0 && wide && (
         <DataTable

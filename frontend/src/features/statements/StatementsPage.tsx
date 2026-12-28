@@ -12,7 +12,9 @@ import { useAccounts } from '@/features/ledger/queries';
 import { useDebts, useGoals, useInvestments } from '@/features/wealth/queries';
 import { cn } from '@/lib/cn';
 import { today } from '@/lib/dates';
+import { useDesk } from '@/lib/use-wide';
 import { statementsApi, type StatementQuery, type StatementType } from './api';
+import { ExportSheet } from './ExportSheet';
 import { ReportView } from './ReportView';
 import { ShareMenu } from './ShareMenu';
 import { isType, periodNames, periodOf, statementTypes, type PeriodName } from './statements';
@@ -40,6 +42,7 @@ function useSubjects(type: StatementType): { label: string; options: Option[] } 
 /** Every choice lives in the address, so a statement can be opened again. */
 export function StatementsPage() {
   const me = useMe();
+  const desk = useDesk();
   const now = today(me.time_zone);
   const [params, setParams] = useSearchParams();
   const asked = params.get('type');
@@ -70,7 +73,7 @@ export function StatementsPage() {
 
   return (
     <>
-      <PageHeader title="Statements" actions={ready && <ShareMenu query={query} />} />
+      <PageHeader title="Statements" actions={ready && desk && <ShareMenu query={query} />} />
       {bar}
       <div className={cn('grid gap-5 px-4 py-6 sm:px-6 lg:grid-cols-4 lg:gap-4 lg:border-b lg:border-line lg:py-5', only('options'))}>
         <FormField label="Statement">
@@ -93,7 +96,7 @@ export function StatementsPage() {
       <div className={only('statement')}>
         {report.isPending && ready && <LoadingState label="Loading statement" rows={8} />}
         {report.isError && !shown && <ErrorState message={report.error.message} onRetry={() => void report.refetch()} />}
-        {shown && <ReportView report={shown} />}
+        {shown && <ReportView report={shown} action={ready && !desk && <ExportSheet query={query} title={shown.title} />} />}
         {!ready && (accounts.isPending ? <LoadingState label="Loading accounts" rows={8} /> : <EmptyState art="activity" title="No accounts yet" />)}
       </div>
     </>

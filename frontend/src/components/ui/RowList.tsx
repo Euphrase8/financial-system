@@ -2,6 +2,7 @@ import { ChevronRight, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/cn';
+import type { LineIcon } from './line-icons';
 
 /** Large rows to press, joined in one soft card. */
 export function RowList({ children }: { children: ReactNode }) {
@@ -9,7 +10,7 @@ export function RowList({ children }: { children: ReactNode }) {
 }
 
 interface RowProps {
-  icon: LucideIcon;
+  icon: LucideIcon | LineIcon;
   /** A text color class for the icon. */
   tone?: string;
   label: ReactNode;
@@ -25,7 +26,7 @@ export function Row({ icon: Icon, tone, label, detail, to, onClick, end }: RowPr
   const press = 'active:bg-field-line/60 [@media(hover:hover)]:hover:bg-field-line/40';
   const inside = (
     <>
-      <Icon aria-hidden size={21} strokeWidth={1.75} className={cn('shrink-0', tone)} />
+      <Icon aria-hidden size={23} strokeWidth={1.5} className={cn('shrink-0', tone)} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-medium">{label}</span>
         {detail && <span className="block truncate text-[13px] text-muted">{detail}</span>}

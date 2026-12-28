@@ -1,39 +1,37 @@
-import {
-  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarCheck, ChartSpline, FileText, HandCoins, LayoutGrid, MessageSquareText, PiggyBank, ScanLine, Settings, ShoppingBag, Sprout, Wallet, type LucideIcon,
-} from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { beside } from '@/components/shared/use-opened';
 import { BottomSheet } from '@/components/ui/BottomSheet';
+import { lineIcons, type LineIcon } from '@/components/ui/line-icons';
 import { Row, RowList } from '@/components/ui/RowList';
 import { useEntries } from '@/features/ledger/entry-context';
 import { cn } from '@/lib/cn';
 
 interface Action {
   label: string;
-  icon: LucideIcon;
-  tone: string;
+  icon: LineIcon;
   to?: string;
   add?: 'expense' | 'income' | 'transfer';
 }
 
 /** What people do most. The rest is one press further. */
 const first: Action[] = [
-  { label: 'Spend', icon: ArrowUpRight, tone: 'text-danger', add: 'expense' },
-  { label: 'Receive', icon: ArrowDownLeft, tone: 'text-success', add: 'income' },
-  { label: 'Transfer', icon: ArrowLeftRight, tone: 'text-chart-1', add: 'transfer' },
-  { label: 'Can I buy?', icon: ShoppingBag, tone: 'text-chart-3', to: '/plan/buy' },
-  { label: 'Messages', icon: MessageSquareText, tone: 'text-chart-2', to: '/capture' },
-  { label: 'Receipt', icon: ScanLine, tone: 'text-chart-1', to: '/receipt' },
-  { label: 'Statements', icon: FileText, tone: 'text-chart-4', to: '/statements' },
+  { label: 'Spend', icon: lineIcons.spend, add: 'expense' },
+  { label: 'Receive', icon: lineIcons.receive, add: 'income' },
+  { label: 'Transfer', icon: lineIcons.transfer, add: 'transfer' },
+  { label: 'Can I buy?', icon: lineIcons.buy, to: '/plan/buy' },
+  { label: 'Messages', icon: lineIcons.messages, to: '/capture' },
+  { label: 'Receipt', icon: lineIcons.receipt, to: '/receipt' },
+  { label: 'Statements', icon: lineIcons.statements, to: '/statements' },
 ];
 const more: Action[] = [
-  { label: 'Accounts', icon: Wallet, tone: 'text-chart-2', to: '/accounts' },
-  { label: 'Plan and bills', icon: CalendarCheck, tone: 'text-chart-3', to: '/plan' },
-  { label: 'Investments', icon: Sprout, tone: 'text-success', to: '/wealth?view=investments' },
-  { label: 'Debts', icon: HandCoins, tone: 'text-danger', to: '/wealth?view=debts' },
-  { label: 'Akiba', icon: PiggyBank, tone: 'text-chart-4', to: '/wealth?view=akiba' },
-  { label: 'Charts', icon: ChartSpline, tone: 'text-chart-4', to: '/?view=charts' },
-  { label: 'Settings', icon: Settings, tone: 'text-muted', to: '/settings' },
+  { label: 'Accounts', icon: lineIcons.accounts, to: '/accounts' },
+  { label: 'Plan and bills', icon: lineIcons.plan, to: '/plan' },
+  { label: 'Investments', icon: lineIcons.investments, to: '/wealth?view=investments' },
+  { label: 'Debts', icon: lineIcons.debts, to: '/wealth?view=debts' },
+  { label: 'Akiba', icon: lineIcons.akiba, to: '/wealth?view=akiba' },
+  { label: 'Charts', icon: lineIcons.charts, to: '/?view=charts' },
+  { label: 'Settings', icon: lineIcons.settings, to: '/settings' },
 ];
 
 export function Actions({ waiting }: { /** Messages that need an answer. */ waiting: number }) {
@@ -43,20 +41,20 @@ export function Actions({ waiting }: { /** Messages that need an answer. */ wait
   const run = (action: Action) => {
     setAll(false);
     if (action.add) add({ type: action.add });
-    else if (action.to) void navigate(action.to);
+    else if (action.to) void navigate(action.to, beside);
   };
   return (
-    <section aria-label="Actions" className="px-1 py-3">
-      <ul className="grid grid-cols-4 gap-y-2">
+    <section aria-label="Actions" className="px-2 py-2">
+      <ul className="grid grid-cols-4">
         {first.map((action) => (
           <Tile key={action.label} {...action} badge={action.to === '/capture' ? waiting : 0} onClick={() => run(action)} />
         ))}
-        <Tile label="More" icon={LayoutGrid} tone="text-muted" onClick={() => setAll(true)} />
+        <Tile label="More" icon={lineIcons.more} onClick={() => setAll(true)} />
       </ul>
       <BottomSheet open={all} onOpenChange={setAll} title="Everything you can do">
         <RowList>
           {[...first, ...more].map((action) => (
-            <Row key={action.label} icon={action.icon} tone={action.tone} label={action.label} onClick={() => run(action)} />
+            <Row key={action.label} icon={action.icon} label={action.label} onClick={() => run(action)} />
           ))}
         </RowList>
       </BottomSheet>
@@ -64,15 +62,13 @@ export function Actions({ waiting }: { /** Messages that need an answer. */ wait
   );
 }
 
-function Tile({ label, icon: Icon, tone, badge = 0, onClick }: Pick<Action, 'label' | 'icon' | 'tone'> & { badge?: number; onClick: () => void }) {
+function Tile({ label, icon: Icon, badge = 0, onClick }: Pick<Action, 'label' | 'icon'> & { badge?: number; onClick: () => void }) {
   return (
     <li>
-      <button type="button" onClick={onClick} className="group flex w-full flex-col items-center gap-1.5 rounded-lg py-1 text-xs font-medium">
-        <span className={cn('relative grid size-11 place-items-center rounded-lg transition-[scale] duration-150 ease-out group-active:scale-90 motion-reduce:group-active:scale-100', tone)}>
-          {/* A tint of the color of the icon. */}
-          <span aria-hidden className="absolute inset-0 rounded-lg bg-current opacity-10" />
-          <Icon aria-hidden size={21} strokeWidth={1.75} />
-          {badge > 0 && <Badge count={badge} className="absolute -top-1.5 -right-1.5" />}
+      <button type="button" onClick={onClick} className="group flex w-full flex-col items-center gap-2 rounded-lg py-2.5 text-xs font-medium transition-colors duration-150 active:bg-sunken">
+        <span className="relative transition-[scale] duration-150 ease-out group-active:scale-90 motion-reduce:group-active:scale-100">
+          <Icon size={28} />
+          {badge > 0 && <Badge count={badge} className="absolute -top-2 -right-3" />}
         </span>
         <span className="max-w-full truncate px-0.5">{label}</span>
       </button>

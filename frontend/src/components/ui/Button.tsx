@@ -35,6 +35,8 @@ interface ActionProps {
   /** Shorthand for `state="loading"`. */
   loading?: boolean;
   state?: ButtonState;
+  /** Moves while loading, in place of the ring. */
+  busyIcon?: ReactNode;
   /** What is happening: "Saving". Without it only the indicator shows. */
   loadingText?: string;
   /** What happened: "Saved". */
@@ -69,6 +71,7 @@ function ActionableButton({
   iconMotion: motion,
   loading = false,
   state = loading ? 'loading' : 'idle',
+  busyIcon,
   loadingText,
   successText,
   errorText,
@@ -113,7 +116,7 @@ function ActionableButton({
           {IconEnd && <IconEnd {...glyph} className={moving} />}
         </Layer>
         <Layer shown={state === 'loading'} named={state === 'loading'}>
-          {state === 'loading' && <LoaderCircle {...glyph} className="shrink-0 animate-spin" />}
+          {state === 'loading' && (busyIcon ?? <LoaderCircle {...glyph} className="shrink-0 animate-spin" />)}
           {state !== 'loading' && loadingText && <span className="size-4" />}
           {loadingText}
         </Layer>

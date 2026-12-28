@@ -1,5 +1,6 @@
 import { Download, FileSpreadsheet, FileText, Table } from 'lucide-react';
 import { useRef } from 'react';
+import { ExportIcon } from '@/components/motion/ExportIcon';
 import { Button } from '@/components/ui/Button';
 import { Menu, MenuItem } from '@/components/ui/Menu';
 import { toast } from '@/components/ui/toast';
@@ -20,7 +21,7 @@ export function ShareMenu({ query }: { query: StatementQuery }) {
   return (
     <Menu
       trigger={
-        <Button variant="primary" icon={Download} iconMotion="down" state={state} loadingText="Preparing" successText="Ready">
+        <Button variant="primary" icon={Download} iconMotion="down" busyIcon={<ExportIcon />} state={state} loadingText="Preparing" successText="Ready">
           Export
         </Button>
       }
